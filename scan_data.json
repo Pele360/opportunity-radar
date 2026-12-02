@@ -1,14 +1,14 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-02",
   "items": [
     {
       "name": "KKKKhazix/agent-autoloop",
       "score": 100,
-      "stars": 6912,
-      "velocity": 256.0,
+      "stars": 7000,
+      "velocity": 250.0,
       "description": "\u8ba9\u4f60\u7684\u547d\u4ee4\u884c Agent \u5728\u540e\u53f0\u81ea\u5df1\u63a5\u6d3b\u3001\u81ea\u5df1\u8ddf\u8fdb\u5230\u5e95\uff1b\u5e73\u65f6\u4e0d\u70e6\u4f60\uff0c\u9047\u5230\u62ff\u4e0d\u51c6\u7684\u4e8b\u624d\u53d1\u5361\u7247\u627e\u4f60\u62cd\u677f\u3002",
       "reasons": [
-        "explosive growth (256 stars/day)",
+        "explosive growth (250 stars/day)",
         "rich ecosystem angle (agent, mcp, claude, workflow)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -23,11 +23,11 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 100,
-      "stars": 26829,
-      "velocity": 515.9,
-      "description": "Actively maintained ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
+      "stars": 28814,
+      "velocity": 533.6,
+      "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (516 stars/day)",
+        "explosive growth (534 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -41,11 +41,11 @@
     {
       "name": "erkamyaman/rust-anything",
       "score": 90,
-      "stars": 12004,
-      "velocity": 857.4,
+      "stars": 12769,
+      "velocity": 851.3,
       "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin and PowerShell.",
       "reasons": [
-        "explosive growth (857 stars/day)",
+        "explosive growth (851 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -58,11 +58,11 @@
     {
       "name": "ersinkoc/phonebox",
       "score": 90,
-      "stars": 9405,
-      "velocity": 408.9,
+      "stars": 10218,
+      "velocity": 425.8,
       "description": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 lang",
       "reasons": [
-        "explosive growth (409 stars/day)",
+        "explosive growth (426 stars/day)",
         "rich ecosystem angle (claude, template, automation, assistant)",
         "very new (early-mover window)"
       ],
@@ -73,31 +73,31 @@
       "found_via": "New repos, last 30 days"
     },
     {
-      "name": "XinaTian/MROffice",
+      "name": "EL4CTEO/fast-anything",
       "score": 90,
-      "stars": 6083,
-      "velocity": 304.1,
-      "description": "MR Office \u2014 the open-source editors of the AI office suite closest to Microsoft Office: documents, spreadsheets, presentations, PDF and code in the browser. Copilot in every editor edits real Word, Ex",
+      "stars": 5340,
+      "velocity": 534.0,
+      "description": "Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same. Python, JS/TS, Ruby, Java, Kotlin, Go, PHP, C/C++, C#",
       "reasons": [
-        "explosive growth (304 stars/day)",
-        "rich ecosystem angle (agent, mcp, claude)",
+        "explosive growth (534 stars/day)",
+        "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
       "ideas": [
         "Sell config/skill packs or setup guides on Gumroad",
         "Offer paid setup/integration service on Fiverr/Upwork"
       ],
-      "url": "https://github.com/XinaTian/MROffice",
+      "url": "https://github.com/EL4CTEO/fast-anything",
       "found_via": "New repos, last 30 days"
     },
     {
       "name": "wangzan101/Mika",
       "score": 90,
-      "stars": 10401,
-      "velocity": 325.0,
+      "stars": 10590,
+      "velocity": 320.9,
       "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
       "reasons": [
-        "explosive growth (325 stars/day)",
+        "explosive growth (321 stars/day)",
         "rich ecosystem angle (agent, automation, llm)",
         "very new (early-mover window)"
       ],
@@ -111,11 +111,11 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 10192,
-      "velocity": 328.8,
+      "stars": 10414,
+      "velocity": 325.4,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
-        "explosive growth (329 stars/day)",
+        "explosive growth (325 stars/day)",
         "rich ecosystem angle (agent, skill, claude, plugin)",
         "very new (early-mover window)"
       ],
@@ -129,11 +129,11 @@
     {
       "name": "janestreet/agent_skills",
       "score": 85,
-      "stars": 12587,
-      "velocity": 466.2,
+      "stars": 13873,
+      "velocity": 495.5,
       "description": "Agent skills",
       "reasons": [
-        "explosive growth (466 stars/day)",
+        "explosive growth (495 stars/day)",
         "ecosystem angle (agent, skill)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -146,13 +146,31 @@
       "found_via": "New repos, last 30 days"
     },
     {
+      "name": "XinaTian/MROffice",
+      "score": 85,
+      "stars": 4935,
+      "velocity": 235.0,
+      "description": "MR Office \u2014 the open-source editors of the AI office suite closest to Microsoft Office: documents, spreadsheets, presentations, PDF and code in the browser. Copilot in every editor edits real Word, Ex",
+      "reasons": [
+        "explosive growth (235 stars/day)",
+        "rich ecosystem angle (agent, mcp, claude)",
+        "very new (early-mover window)"
+      ],
+      "ideas": [
+        "Sell config/skill packs or setup guides on Gumroad",
+        "Offer paid setup/integration service on Fiverr/Upwork"
+      ],
+      "url": "https://github.com/XinaTian/MROffice",
+      "found_via": "New repos, last 30 days"
+    },
+    {
       "name": "deepseek-ai/dsh-superagent-prototype",
       "score": 85,
-      "stars": 24874,
-      "velocity": 829.1,
+      "stars": 24999,
+      "velocity": 806.4,
       "description": "Towards a More Autonomous Agent System",
       "reasons": [
-        "explosive growth (829 stars/day)",
+        "explosive growth (806 stars/day)",
         "ecosystem angle (agent)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -167,11 +185,11 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 24178,
-      "velocity": 755.6,
+      "stars": 24904,
+      "velocity": 754.7,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
-        "explosive growth (756 stars/day)",
+        "explosive growth (755 stars/day)",
         "ecosystem angle (skill, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -186,7 +204,7 @@
     {
       "name": "Jakeschincariol/day-trader-skill",
       "score": 85,
-      "stars": 10259,
+      "stars": 10510,
       "velocity": 250.2,
       "description": "11 Claude skills for day trading: scan thousands of charts, track breaking news, time every entry and exit, and replay every outcome before you risk a dollar.",
       "reasons": [
@@ -200,23 +218,6 @@
         "Offer paid setup/integration service on Fiverr/Upwork"
       ],
       "url": "https://github.com/Jakeschincariol/day-trader-skill",
-      "found_via": "Agent/MCP ecosystem"
-    },
-    {
-      "name": "yetone/magpie",
-      "score": 80,
-      "stars": 43694,
-      "velocity": 642.6,
-      "description": "Pool every plan you pay for \u2014 Claude, ChatGPT, Copilot, GLM Coding Plan, Kimi Code and more \u2014 and use them in any agent: Claude Code, Codex, Claude Desktop\u2026 When one runs out, the next takes over.",
-      "reasons": [
-        "explosive growth (643 stars/day)",
-        "rich ecosystem angle (agent, claude, llm)"
-      ],
-      "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
-      ],
-      "url": "https://github.com/yetone/magpie",
       "found_via": "Agent/MCP ecosystem"
     }
   ]
