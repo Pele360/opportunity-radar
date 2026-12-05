@@ -1,14 +1,14 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "items": [
     {
       "name": "BaaRai/ARTEX",
       "score": 100,
-      "stars": 32027,
-      "velocity": 571.9,
+      "stars": 32667,
+      "velocity": 573.1,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (572 stars/day)",
+        "explosive growth (573 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -22,11 +22,11 @@
     {
       "name": "erkamyaman/rust-anything",
       "score": 90,
-      "stars": 13765,
-      "velocity": 764.7,
+      "stars": 14300,
+      "velocity": 752.6,
       "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin, PowerShell and Swift.",
       "reasons": [
-        "explosive growth (765 stars/day)",
+        "explosive growth (753 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -39,11 +39,11 @@
     {
       "name": "ersinkoc/phonebox",
       "score": 90,
-      "stars": 11836,
-      "velocity": 455.2,
+      "stars": 12302,
+      "velocity": 439.4,
       "description": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 lang",
       "reasons": [
-        "explosive growth (455 stars/day)",
+        "explosive growth (439 stars/day)",
         "rich ecosystem angle (claude, template, automation, assistant)",
         "very new (early-mover window)"
       ],
@@ -56,11 +56,11 @@
     {
       "name": "EL4CTEO/fast-anything",
       "score": 90,
-      "stars": 6364,
-      "velocity": 489.5,
+      "stars": 6605,
+      "velocity": 471.8,
       "description": "Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same. Python, JS/TS, Ruby, Java, Kotlin, Go, PHP, C/C++, C#",
       "reasons": [
-        "explosive growth (490 stars/day)",
+        "explosive growth (472 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -74,11 +74,11 @@
     {
       "name": "simplexai-labs/linger",
       "score": 90,
-      "stars": 6082,
-      "velocity": 253.4,
+      "stars": 6169,
+      "velocity": 246.8,
       "description": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech\u2019s grip on AI by bringing powerful local AI to everyday computers through efficient model\u2013harness co-design",
       "reasons": [
-        "explosive growth (253 stars/day)",
+        "explosive growth (247 stars/day)",
         "rich ecosystem angle (agent, mcp, llm, assistant)",
         "very new (early-mover window)"
       ],
@@ -92,11 +92,11 @@
     {
       "name": "XinaTian/MROffice",
       "score": 90,
-      "stars": 5041,
-      "velocity": 219.2,
+      "stars": 5065,
+      "velocity": 211.0,
       "description": "MR Office is now part of MRNote \u2192 github.com/mrnote-ai/MRNote. The open-source editors closest to Microsoft Office (documents, spreadsheets, presentations, PDF, code) continue there with the MRNote AI",
       "reasons": [
-        "explosive growth (219 stars/day)",
+        "explosive growth (211 stars/day)",
         "rich ecosystem angle (agent, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -110,11 +110,11 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 11123,
-      "velocity": 317.8,
+      "stars": 11329,
+      "velocity": 314.7,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
-        "explosive growth (318 stars/day)",
+        "explosive growth (315 stars/day)",
         "rich ecosystem angle (agent, skill, claude, plugin)",
         "very new (early-mover window)"
       ],
@@ -128,11 +128,11 @@
     {
       "name": "wangzan101/Mika",
       "score": 90,
-      "stars": 10768,
-      "velocity": 299.1,
+      "stars": 10822,
+      "velocity": 292.5,
       "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
       "reasons": [
-        "explosive growth (299 stars/day)",
+        "explosive growth (292 stars/day)",
         "rich ecosystem angle (agent, automation, llm)",
         "very new (early-mover window)"
       ],
@@ -146,11 +146,11 @@
     {
       "name": "wrong-nebula/forma",
       "score": 85,
-      "stars": 7141,
-      "velocity": 7141.0,
+      "stars": 9148,
+      "velocity": 4574.0,
       "description": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents \u2014 3D B-rep modeling engine, CLI, and MCP server",
       "reasons": [
-        "explosive growth (7141 stars/day)",
+        "explosive growth (4574 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -165,11 +165,11 @@
     {
       "name": "alesha-pro/llm.asm",
       "score": 85,
-      "stars": 5742,
-      "velocity": 638.0,
-      "description": "Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, zero dependencies.",
+      "stars": 5992,
+      "velocity": 599.2,
+      "description": "Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-re",
       "reasons": [
-        "explosive growth (638 stars/day)",
+        "explosive growth (599 stars/day)",
         "ecosystem angle (llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -184,11 +184,11 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 26072,
-      "velocity": 724.2,
+      "stars": 26438,
+      "velocity": 714.5,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
-        "explosive growth (724 stars/day)",
+        "explosive growth (715 stars/day)",
         "ecosystem angle (skill, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -203,11 +203,11 @@
     {
       "name": "deepseek-ai/dsh-superagent-prototype",
       "score": 85,
-      "stars": 25141,
-      "velocity": 739.4,
+      "stars": 25170,
+      "velocity": 719.1,
       "description": "Towards a More Autonomous Agent System",
       "reasons": [
-        "explosive growth (739 stars/day)",
+        "explosive growth (719 stars/day)",
         "ecosystem angle (agent)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
