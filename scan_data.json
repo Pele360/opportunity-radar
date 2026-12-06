@@ -5,8 +5,8 @@
     {
       "name": "nexu-io/opengame",
       "score": 100,
-      "stars": 5766,
-      "velocity": 524.2,
+      "stars": 5767,
+      "velocity": 524.3,
       "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
       "reasons": [
         "explosive growth (524 stars/day)",
@@ -25,7 +25,7 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 100,
-      "stars": 33179,
+      "stars": 33183,
       "velocity": 572.1,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
@@ -45,8 +45,8 @@
     {
       "name": "erkamyaman/rust-anything",
       "score": 90,
-      "stars": 14576,
-      "velocity": 728.8,
+      "stars": 14577,
+      "velocity": 728.9,
       "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin, PowerShell and Swift.",
       "reasons": [
         "explosive growth (729 stars/day)",
@@ -64,8 +64,8 @@
     {
       "name": "ersinkoc/phonebox",
       "score": 90,
-      "stars": 12811,
-      "velocity": 457.5,
+      "stars": 12816,
+      "velocity": 457.7,
       "description": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 lang",
       "reasons": [
         "explosive growth (458 stars/day)",
@@ -140,7 +140,7 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 11496,
+      "stars": 11497,
       "velocity": 310.7,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
@@ -159,7 +159,7 @@
     {
       "name": "wangzan101/Mika",
       "score": 90,
-      "stars": 10864,
+      "stars": 10865,
       "velocity": 285.9,
       "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
       "reasons": [
@@ -178,11 +178,11 @@
     {
       "name": "wrong-nebula/forma",
       "score": 85,
-      "stars": 10789,
-      "velocity": 3596.3,
+      "stars": 10793,
+      "velocity": 3597.7,
       "description": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents \u2014 3D B-rep modeling engine, CLI, and MCP server",
       "reasons": [
-        "explosive growth (3596 stars/day)",
+        "explosive growth (3598 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -218,7 +218,7 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 26788,
+      "stars": 26789,
       "velocity": 724.0,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
