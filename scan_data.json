@@ -1,20 +1,43 @@
 {
-  "date": "2026-12-05",
+  "date": "2026-12-06",
+  "tonight": "nexu-io/opengame",
   "items": [
+    {
+      "name": "nexu-io/opengame",
+      "score": 100,
+      "stars": 5766,
+      "velocity": 524.2,
+      "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
+      "reasons": [
+        "explosive growth (524 stars/day)",
+        "rich ecosystem angle (agent, skill, mcp, claude)",
+        "very new (early-mover window)",
+        "no official site yet (gap for guides/tools)"
+      ],
+      "ideas": [
+        "Sell a $15-$39 asset/effect pack made with it",
+        "Offer custom asset commissions on Fiverr using the tool",
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
+      ],
+      "url": "https://github.com/nexu-io/opengame",
+      "found_via": "New repos, last 30 days"
+    },
     {
       "name": "BaaRai/ARTEX",
       "score": 100,
-      "stars": 32667,
-      "velocity": 573.1,
+      "stars": 33179,
+      "velocity": 572.1,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (573 stars/day)",
+        "explosive growth (572 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
       ],
       "ideas": [
-        "Create a paid course/guide or complementary tool"
+        "Sell a $29 'Run it safely on your own lab' setup guide + hardened config (Gumroad)",
+        "Offer $300-$1,500 fixed-price 'AI pentest report for your own app' service (authorized targets only)",
+        "Sell a $15-$39 asset/effect pack made with it"
       ],
       "url": "https://github.com/BaaRai/ARTEX",
       "found_via": "AI repos, last 90 days"
@@ -22,16 +45,18 @@
     {
       "name": "erkamyaman/rust-anything",
       "score": 90,
-      "stars": 14300,
-      "velocity": 752.6,
+      "stars": 14576,
+      "velocity": 728.8,
       "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin, PowerShell and Swift.",
       "reasons": [
-        "explosive growth (753 stars/day)",
+        "explosive growth (729 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
       "ideas": [
-        "Create a paid course/guide or complementary tool"
+        "Offer a $500-$2,000 fixed-price 'speed up your hot path' audit using the tool (Upwork / X DMs)",
+        "Publish a before/after benchmark case study and sell the prompts/workflow as a $19 pack",
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
       ],
       "url": "https://github.com/erkamyaman/rust-anything",
       "found_via": "New repos, last 30 days"
@@ -39,16 +64,18 @@
     {
       "name": "ersinkoc/phonebox",
       "score": 90,
-      "stars": 12302,
-      "velocity": 439.4,
+      "stars": 12811,
+      "velocity": 457.5,
       "description": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 lang",
       "reasons": [
-        "explosive growth (439 stars/day)",
+        "explosive growth (458 stars/day)",
         "rich ecosystem angle (claude, template, automation, assistant)",
         "very new (early-mover window)"
       ],
       "ideas": [
-        "Build premium template variants"
+        "Sell a $15-$39 asset/effect pack made with it",
+        "Offer custom asset commissions on Fiverr using the tool",
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
       ],
       "url": "https://github.com/ersinkoc/phonebox",
       "found_via": "New repos, last 30 days"
@@ -56,17 +83,18 @@
     {
       "name": "EL4CTEO/fast-anything",
       "score": 90,
-      "stars": 6605,
-      "velocity": 471.8,
+      "stars": 6767,
+      "velocity": 451.1,
       "description": "Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same. Python, JS/TS, Ruby, Java, Kotlin, Go, PHP, C/C++, C#",
       "reasons": [
-        "explosive growth (472 stars/day)",
+        "explosive growth (451 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
       "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
+        "Offer a $500-$2,000 fixed-price 'speed up your hot path' audit using the tool (Upwork / X DMs)",
+        "Publish a before/after benchmark case study and sell the prompts/workflow as a $19 pack",
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
       ],
       "url": "https://github.com/EL4CTEO/fast-anything",
       "found_via": "New repos, last 30 days"
@@ -74,17 +102,18 @@
     {
       "name": "simplexai-labs/linger",
       "score": 90,
-      "stars": 6169,
-      "velocity": 246.8,
+      "stars": 6257,
+      "velocity": 240.7,
       "description": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech\u2019s grip on AI by bringing powerful local AI to everyday computers through efficient model\u2013harness co-design",
       "reasons": [
-        "explosive growth (247 stars/day)",
+        "explosive growth (241 stars/day)",
         "rich ecosystem angle (agent, mcp, llm, assistant)",
         "very new (early-mover window)"
       ],
       "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)",
+        "Offer $150-$500 'install + customize for your team' setup service",
+        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs"
       ],
       "url": "https://github.com/simplexai-labs/linger",
       "found_via": "New repos, last 30 days"
@@ -92,17 +121,18 @@
     {
       "name": "XinaTian/MROffice",
       "score": 90,
-      "stars": 5065,
-      "velocity": 211.0,
+      "stars": 5076,
+      "velocity": 203.0,
       "description": "MR Office is now part of MRNote \u2192 github.com/mrnote-ai/MRNote. The open-source editors closest to Microsoft Office (documents, spreadsheets, presentations, PDF, code) continue there with the MRNote AI",
       "reasons": [
-        "explosive growth (211 stars/day)",
+        "explosive growth (203 stars/day)",
         "rich ecosystem angle (agent, mcp, claude)",
         "very new (early-mover window)"
       ],
       "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
+        "Sell a $15-$39 asset/effect pack made with it",
+        "Offer custom asset commissions on Fiverr using the tool",
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
       ],
       "url": "https://github.com/XinaTian/MROffice",
       "found_via": "AI repos, last 90 days"
@@ -110,17 +140,18 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 11329,
-      "velocity": 314.7,
+      "stars": 11496,
+      "velocity": 310.7,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
-        "explosive growth (315 stars/day)",
+        "explosive growth (311 stars/day)",
         "rich ecosystem angle (agent, skill, claude, plugin)",
         "very new (early-mover window)"
       ],
       "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
+        "Sell a $15-$39 asset/effect pack made with it",
+        "Offer custom asset commissions on Fiverr using the tool",
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
       ],
       "url": "https://github.com/patch-gg/pixelfx",
       "found_via": "Agent/MCP ecosystem"
@@ -128,17 +159,18 @@
     {
       "name": "wangzan101/Mika",
       "score": 90,
-      "stars": 10822,
-      "velocity": 292.5,
+      "stars": 10864,
+      "velocity": 285.9,
       "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
       "reasons": [
-        "explosive growth (292 stars/day)",
+        "explosive growth (286 stars/day)",
         "rich ecosystem angle (agent, automation, llm)",
         "very new (early-mover window)"
       ],
       "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
+        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs",
+        "Offer $200-$1,000 done-for-you setup on a client's machine or server",
+        "Sell $9-$19 premium template/widget packs for a specific niche (traders, streamers, devs)"
       ],
       "url": "https://github.com/wangzan101/Mika",
       "found_via": "Agent/MCP ecosystem"
@@ -146,18 +178,19 @@
     {
       "name": "wrong-nebula/forma",
       "score": 85,
-      "stars": 9148,
-      "velocity": 4574.0,
+      "stars": 10789,
+      "velocity": 3596.3,
       "description": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents \u2014 3D B-rep modeling engine, CLI, and MCP server",
       "reasons": [
-        "explosive growth (4574 stars/day)",
+        "explosive growth (3596 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
       ],
       "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
+        "Sell a $15-$39 asset/effect pack made with it",
+        "Offer custom asset commissions on Fiverr using the tool",
+        "Offer a $500-$2,000 fixed-price 'speed up your hot path' audit using the tool (Upwork / X DMs)"
       ],
       "url": "https://github.com/wrong-nebula/forma",
       "found_via": "New repos, last 30 days"
@@ -165,18 +198,19 @@
     {
       "name": "alesha-pro/llm.asm",
       "score": 85,
-      "stars": 5992,
-      "velocity": 599.2,
+      "stars": 6278,
+      "velocity": 570.7,
       "description": "Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-re",
       "reasons": [
-        "explosive growth (599 stars/day)",
+        "explosive growth (571 stars/day)",
         "ecosystem angle (llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
       ],
       "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
+        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs",
+        "Offer $200-$1,000 done-for-you setup on a client's machine or server",
+        "No official site: launch an SEO guide/docs site and capture search traffic"
       ],
       "url": "https://github.com/alesha-pro/llm.asm",
       "found_via": "New repos, last 30 days"
@@ -184,39 +218,21 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 26438,
-      "velocity": 714.5,
+      "stars": 26788,
+      "velocity": 724.0,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
-        "explosive growth (715 stars/day)",
+        "explosive growth (724 stars/day)",
         "ecosystem angle (skill, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
       ],
       "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)",
+        "Offer $150-$500 'install + customize for your team' setup service",
+        "No official site: launch an SEO guide/docs site and capture search traffic"
       ],
       "url": "https://github.com/heydamir/unslop",
-      "found_via": "Agent/MCP ecosystem"
-    },
-    {
-      "name": "deepseek-ai/dsh-superagent-prototype",
-      "score": 85,
-      "stars": 25170,
-      "velocity": 719.1,
-      "description": "Towards a More Autonomous Agent System",
-      "reasons": [
-        "explosive growth (719 stars/day)",
-        "ecosystem angle (agent)",
-        "very new (early-mover window)",
-        "no official site yet (gap for guides/tools)"
-      ],
-      "ideas": [
-        "Sell config/skill packs or setup guides on Gumroad",
-        "Offer paid setup/integration service on Fiverr/Upwork"
-      ],
-      "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
       "found_via": "Agent/MCP ecosystem"
     }
   ]
