@@ -19,7 +19,7 @@ tp_item = next((x for x in items if x["name"] == tp), None)
 tonight_html = ("<div class='card' style='border-color:#2743E3'><b style='color:#2743E3'>TONIGHT'S BEST PLAY</b><h2>" + html.escape(tp_item["name"]) + "</h2><p>" + html.escape(tp_item["ideas"][0]) + "</p>" + (("<a class='btn' href='" + html.escape(prem) + "'>Get the full step-by-step playbook</a>") if prem else "") + "</div>") if tp_item else ""
 cards_html = tonight_html + "".join([make_card(i, it) for i, it in enumerate(items, 1)])
 header = "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>" + html.escape(title) + "</title><style>" + CSS + "</style></head><body>"
-header += "<div style='color:#2743E3;font-weight:bold'>Scan date " + data["date"] + " - auto-updates daily</div><h1>" + html.escape(title) + "</h1><p>" + html.escape(tagline) + "</p>" + links
+header += "<div style='color:#2743E3;font-weight:bold'>Scan date " + data["date"] + " - auto-updates every 5 hours</div><h1>" + html.escape(title) + "</h1><p>" + html.escape(tagline) + "</p>" + links
 footer = "<footer>Score = momentum + ecosystem angle + commercial gap. Data: public GitHub API.</footer></body></html>"
 page = header + cards_html + footer
 os.makedirs("docs", exist_ok=True)

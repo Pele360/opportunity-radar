@@ -1,12 +1,16 @@
-name: Daily opportunity scan
+name: Opportunity scan + launch agent
 
 on:
   schedule:
-        - cron: "0 8 * * *"
+    - cron: "0 */5 * * *"   # every 5 hours (UTC)
   workflow_dispatch: {}
 
 permissions:
   contents: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
 
 jobs:
   scan:
@@ -19,7 +23,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install -r requirements.txt
 
       - name: Run scanner and rebuild site
         env:
@@ -28,10 +32,17 @@ jobs:
           python scanner.py
           python generate_site.py
 
-      - name: Commit and publish updated report
+      - name: Draft products and launch posts for new top picks
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MAX_NEW_DRAFTS: "5"
+        run: python agents/launch_agent.py
+
+      - name: Commit and publish
         run: |
           git config user.name "opportunity-radar-bot"
           git config user.email "actions@github.com"
           git add -A
-          git diff --staged --quiet || git commit -m "Daily scan"
+          git diff --staged --quiet || git commit -m "Scan + launch drafts"
           git push

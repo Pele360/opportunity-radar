@@ -34,3 +34,13 @@ people pay for tonight, then repeat it every week. This repo already finds the
 
 Avoid: anything promising guaranteed returns, crypto "signals", and posting the
 same link in many places (that gets you banned).
+
+## Automation (runs every 5 hours)
+GitHub Actions rescans GitHub, rebuilds the site, and the launch agent
+(`agents/launch_agent.py`) drafts a guide product + launch posts for up to 5
+new top picks into `products/` (index: `products/README.md`).
+- Turn it on: add an `ANTHROPIC_API_KEY` secret (repo Settings -> Secrets and
+  variables -> Actions). Without it, drafting is skipped.
+- Cost: only new repos get drafted, so it's roughly 0-5 API calls per run.
+- You still test each guide, upload it to Gumroad, and post the drafts
+  yourself. Auto-posting promo links gets accounts banned.
