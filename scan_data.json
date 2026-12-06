@@ -5,11 +5,11 @@
     {
       "name": "nexu-io/opengame",
       "score": 100,
-      "stars": 5767,
-      "velocity": 524.3,
+      "stars": 5807,
+      "velocity": 527.9,
       "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
       "reasons": [
-        "explosive growth (524 stars/day)",
+        "explosive growth (528 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -25,11 +25,11 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 100,
-      "stars": 33183,
-      "velocity": 572.1,
+      "stars": 33408,
+      "velocity": 566.2,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (572 stars/day)",
+        "explosive growth (566 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -45,11 +45,11 @@
     {
       "name": "erkamyaman/rust-anything",
       "score": 90,
-      "stars": 14577,
-      "velocity": 728.9,
+      "stars": 14666,
+      "velocity": 733.3,
       "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin, PowerShell and Swift.",
       "reasons": [
-        "explosive growth (729 stars/day)",
+        "explosive growth (733 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -64,11 +64,11 @@
     {
       "name": "ersinkoc/phonebox",
       "score": 90,
-      "stars": 12816,
-      "velocity": 457.7,
+      "stars": 13056,
+      "velocity": 450.2,
       "description": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 lang",
       "reasons": [
-        "explosive growth (458 stars/day)",
+        "explosive growth (450 stars/day)",
         "rich ecosystem angle (claude, template, automation, assistant)",
         "very new (early-mover window)"
       ],
@@ -83,11 +83,11 @@
     {
       "name": "EL4CTEO/fast-anything",
       "score": 90,
-      "stars": 6767,
-      "velocity": 451.1,
+      "stars": 6803,
+      "velocity": 453.5,
       "description": "Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same. Python, JS/TS, Ruby, Java, Kotlin, Go, PHP, C/C++, C#",
       "reasons": [
-        "explosive growth (451 stars/day)",
+        "explosive growth (454 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -102,11 +102,11 @@
     {
       "name": "simplexai-labs/linger",
       "score": 90,
-      "stars": 6257,
-      "velocity": 240.7,
+      "stars": 6292,
+      "velocity": 242.0,
       "description": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech\u2019s grip on AI by bringing powerful local AI to everyday computers through efficient model\u2013harness co-design",
       "reasons": [
-        "explosive growth (241 stars/day)",
+        "explosive growth (242 stars/day)",
         "rich ecosystem angle (agent, mcp, llm, assistant)",
         "very new (early-mover window)"
       ],
@@ -119,32 +119,13 @@
       "found_via": "New repos, last 30 days"
     },
     {
-      "name": "XinaTian/MROffice",
-      "score": 90,
-      "stars": 5076,
-      "velocity": 203.0,
-      "description": "MR Office is now part of MRNote \u2192 github.com/mrnote-ai/MRNote. The open-source editors closest to Microsoft Office (documents, spreadsheets, presentations, PDF, code) continue there with the MRNote AI",
-      "reasons": [
-        "explosive growth (203 stars/day)",
-        "rich ecosystem angle (agent, mcp, claude)",
-        "very new (early-mover window)"
-      ],
-      "ideas": [
-        "Sell a $15-$39 asset/effect pack made with it",
-        "Offer custom asset commissions on Fiverr using the tool",
-        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
-      ],
-      "url": "https://github.com/XinaTian/MROffice",
-      "found_via": "AI repos, last 90 days"
-    },
-    {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 11497,
-      "velocity": 310.7,
+      "stars": 11558,
+      "velocity": 312.4,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
-        "explosive growth (311 stars/day)",
+        "explosive growth (312 stars/day)",
         "rich ecosystem angle (agent, skill, claude, plugin)",
         "very new (early-mover window)"
       ],
@@ -159,8 +140,8 @@
     {
       "name": "wangzan101/Mika",
       "score": 90,
-      "stars": 10865,
-      "velocity": 285.9,
+      "stars": 10884,
+      "velocity": 286.4,
       "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
       "reasons": [
         "explosive growth (286 stars/day)",
@@ -178,11 +159,11 @@
     {
       "name": "wrong-nebula/forma",
       "score": 85,
-      "stars": 10793,
-      "velocity": 3597.7,
+      "stars": 11125,
+      "velocity": 2781.2,
       "description": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents \u2014 3D B-rep modeling engine, CLI, and MCP server",
       "reasons": [
-        "explosive growth (3598 stars/day)",
+        "explosive growth (2781 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -198,11 +179,11 @@
     {
       "name": "alesha-pro/llm.asm",
       "score": 85,
-      "stars": 6278,
-      "velocity": 570.7,
+      "stars": 6364,
+      "velocity": 578.5,
       "description": "Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-re",
       "reasons": [
-        "explosive growth (571 stars/day)",
+        "explosive growth (579 stars/day)",
         "ecosystem angle (llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -218,11 +199,11 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 26789,
-      "velocity": 724.0,
+      "stars": 26928,
+      "velocity": 708.6,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
-        "explosive growth (724 stars/day)",
+        "explosive growth (709 stars/day)",
         "ecosystem angle (skill, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -233,6 +214,26 @@
         "No official site: launch an SEO guide/docs site and capture search traffic"
       ],
       "url": "https://github.com/heydamir/unslop",
+      "found_via": "Agent/MCP ecosystem"
+    },
+    {
+      "name": "deepseek-ai/dsh-superagent-prototype",
+      "score": 85,
+      "stars": 25221,
+      "velocity": 700.6,
+      "description": "Towards a More Autonomous Agent System",
+      "reasons": [
+        "explosive growth (701 stars/day)",
+        "ecosystem angle (agent)",
+        "very new (early-mover window)",
+        "no official site yet (gap for guides/tools)"
+      ],
+      "ideas": [
+        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs",
+        "Offer $200-$1,000 done-for-you setup on a client's machine or server",
+        "No official site: launch an SEO guide/docs site and capture search traffic"
+      ],
+      "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
       "found_via": "Agent/MCP ecosystem"
     }
   ]
