@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "tonight": "nexu-io/opengame",
   "items": [
     {
       "name": "nexu-io/opengame",
       "score": 100,
-      "stars": 5807,
-      "velocity": 527.9,
+      "stars": 5913,
+      "velocity": 537.5,
       "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
       "reasons": [
-        "explosive growth (528 stars/day)",
+        "explosive growth (538 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -25,11 +25,11 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 100,
-      "stars": 33408,
-      "velocity": 566.2,
+      "stars": 33631,
+      "velocity": 570.0,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (566 stars/day)",
+        "explosive growth (570 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -45,11 +45,11 @@
     {
       "name": "erkamyaman/rust-anything",
       "score": 90,
-      "stars": 14666,
-      "velocity": 733.3,
+      "stars": 14778,
+      "velocity": 738.9,
       "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin, PowerShell and Swift.",
       "reasons": [
-        "explosive growth (733 stars/day)",
+        "explosive growth (739 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -62,32 +62,13 @@
       "found_via": "New repos, last 30 days"
     },
     {
-      "name": "ersinkoc/phonebox",
-      "score": 90,
-      "stars": 13056,
-      "velocity": 450.2,
-      "description": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 lang",
-      "reasons": [
-        "explosive growth (450 stars/day)",
-        "rich ecosystem angle (claude, template, automation, assistant)",
-        "very new (early-mover window)"
-      ],
-      "ideas": [
-        "Sell a $15-$39 asset/effect pack made with it",
-        "Offer custom asset commissions on Fiverr using the tool",
-        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
-      ],
-      "url": "https://github.com/ersinkoc/phonebox",
-      "found_via": "New repos, last 30 days"
-    },
-    {
       "name": "EL4CTEO/fast-anything",
       "score": 90,
-      "stars": 6803,
-      "velocity": 453.5,
+      "stars": 6860,
+      "velocity": 457.3,
       "description": "Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same. Python, JS/TS, Ruby, Java, Kotlin, Go, PHP, C/C++, C#",
       "reasons": [
-        "explosive growth (454 stars/day)",
+        "explosive growth (457 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -102,11 +83,11 @@
     {
       "name": "simplexai-labs/linger",
       "score": 90,
-      "stars": 6292,
-      "velocity": 242.0,
+      "stars": 6319,
+      "velocity": 234.0,
       "description": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech\u2019s grip on AI by bringing powerful local AI to everyday computers through efficient model\u2013harness co-design",
       "reasons": [
-        "explosive growth (242 stars/day)",
+        "explosive growth (234 stars/day)",
         "rich ecosystem angle (agent, mcp, llm, assistant)",
         "very new (early-mover window)"
       ],
@@ -121,11 +102,11 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 11558,
-      "velocity": 312.4,
+      "stars": 11648,
+      "velocity": 306.5,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
-        "explosive growth (312 stars/day)",
+        "explosive growth (307 stars/day)",
         "rich ecosystem angle (agent, skill, claude, plugin)",
         "very new (early-mover window)"
       ],
@@ -140,11 +121,11 @@
     {
       "name": "wangzan101/Mika",
       "score": 90,
-      "stars": 10884,
-      "velocity": 286.4,
+      "stars": 10927,
+      "velocity": 287.6,
       "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
       "reasons": [
-        "explosive growth (286 stars/day)",
+        "explosive growth (288 stars/day)",
         "rich ecosystem angle (agent, automation, llm)",
         "very new (early-mover window)"
       ],
@@ -159,11 +140,11 @@
     {
       "name": "wrong-nebula/forma",
       "score": 85,
-      "stars": 11125,
-      "velocity": 2781.2,
+      "stars": 11728,
+      "velocity": 2932.0,
       "description": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents \u2014 3D B-rep modeling engine, CLI, and MCP server",
       "reasons": [
-        "explosive growth (2781 stars/day)",
+        "explosive growth (2932 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -179,11 +160,11 @@
     {
       "name": "alesha-pro/llm.asm",
       "score": 85,
-      "stars": 6364,
-      "velocity": 578.5,
+      "stars": 6460,
+      "velocity": 587.3,
       "description": "Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-re",
       "reasons": [
-        "explosive growth (579 stars/day)",
+        "explosive growth (587 stars/day)",
         "ecosystem angle (llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -199,11 +180,11 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 26928,
-      "velocity": 708.6,
+      "stars": 27076,
+      "velocity": 712.5,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
-        "explosive growth (709 stars/day)",
+        "explosive growth (713 stars/day)",
         "ecosystem angle (skill, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -219,8 +200,8 @@
     {
       "name": "deepseek-ai/dsh-superagent-prototype",
       "score": 85,
-      "stars": 25221,
-      "velocity": 700.6,
+      "stars": 25247,
+      "velocity": 701.3,
       "description": "Towards a More Autonomous Agent System",
       "reasons": [
         "explosive growth (701 stars/day)",
@@ -234,6 +215,26 @@
         "No official site: launch an SEO guide/docs site and capture search traffic"
       ],
       "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
+      "found_via": "Agent/MCP ecosystem"
+    },
+    {
+      "name": "janestreet/agent_skills",
+      "score": 85,
+      "stars": 17376,
+      "velocity": 526.5,
+      "description": "Agent skills",
+      "reasons": [
+        "explosive growth (527 stars/day)",
+        "ecosystem angle (agent, skill)",
+        "very new (early-mover window)",
+        "no official site yet (gap for guides/tools)"
+      ],
+      "ideas": [
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)",
+        "Offer $150-$500 'install + customize for your team' setup service",
+        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs"
+      ],
+      "url": "https://github.com/janestreet/agent_skills",
       "found_via": "Agent/MCP ecosystem"
     }
   ]
