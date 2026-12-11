@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "github-opportunity-radar",
+  "title": "GitHub Opportunity Radar",
+  "description": "Finds fast-rising GitHub repos, scores momentum and commercial gaps, and suggests concrete ways to build on or monetize each one.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}

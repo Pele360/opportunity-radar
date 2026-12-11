@@ -1,0 +1,14 @@
+{
+  "title": "GitHub Opportunity Radar input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "daysWindow": {"title": "Created in the last N days", "type": "integer", "default": 30, "minimum": 1, "maximum": 365, "editor": "number"},
+    "minStars": {"title": "Minimum stars", "type": "integer", "default": 300, "minimum": 10, "editor": "number"},
+    "topic": {"title": "Topic or keyword (optional)", "type": "string", "editor": "textfield", "description": "e.g. mcp, rag, voice agent, shopify"},
+    "maxResults": {"title": "Max results", "type": "integer", "default": 25, "minimum": 1, "maximum": 100, "editor": "number"},
+    "minScore": {"title": "Minimum opportunity score (0-100)", "type": "integer", "default": 0, "minimum": 0, "maximum": 100, "editor": "number"},
+    "ecosystemKeywords": {"title": "Ecosystem keywords that boost the score", "type": "array", "editor": "stringList", "prefill": ["agent", "mcp", "skill", "llm", "plugin", "template"]},
+    "githubToken": {"title": "GitHub token (optional, raises rate limits)", "type": "string", "editor": "textfield", "isSecret": true}
+  }
+}

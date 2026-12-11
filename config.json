@@ -1,7 +1,11 @@
 {
   "site_title": "Opportunity Radar",
-    "tagline": "Fast-rising GitHub projects, scored for the money-making gaps around them. Rescans itself every 5 hours.",
+  "tagline": "Fast-rising GitHub projects, scored for the money-making gaps around them. Rescans itself every 5 hours.",
+  "site_url": "https://pele360.github.io/opportunity-radar/",
   "newsletter_url": "",
-    "premium_url": "https://htoomee.gumroad.com/l/leumxa",
-  "sponsor_email": ""
+  "premium_url": "https://htoomee.gumroad.com/l/leumxa",
+  "premium_label": "Get the Solo Business Skill Pack ($19)",
+  "premium_blurb": "4 ready-to-use AI agent skills (copywriting, SEO blogging, support replies, social repurposing) for Claude, ChatGPT or coding agents.",
+  "sponsor_email": "",
+  "tools": []
 }

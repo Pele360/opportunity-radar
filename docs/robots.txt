@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pele360.github.io/opportunity-radar/sitemap.xml
