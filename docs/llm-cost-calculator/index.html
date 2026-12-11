@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM API Cost Calculator: Claude, GPT, Gemini prices compared (Dec 2026)</title>
+<meta name="description" content="Free LLM API cost calculator. Enter tokens per request and requests per day to see cost per request, day, month and year, and compare Claude, GPT and Gemini models side by side. Prices checked December 2026.">
+<link rel="canonical" href="https://pele360.github.io/opportunity-radar/llm-cost-calculator/">
+<meta property="og:title" content="LLM API Cost Calculator">
+<meta property="og:description" content="Compare monthly API costs for Claude, GPT and Gemini models for your exact workload.">
+<style>
+body{font-family:'IBM Plex Mono',Menlo,Consolas,monospace;background:#F5F7F2;color:#101915;max-width:820px;margin:0 auto;padding:36px 18px;line-height:1.5}
+h1{margin:.2em 0}.tag{color:#2743E3;font-weight:bold}
+.card{background:#fff;border:2px solid #101915;border-radius:6px;padding:18px;margin:16px 0}
+label{display:block;font-size:13px;color:#4a5751;margin-top:10px}
+input,select{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #101915;border-radius:4px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.out{font-size:22px;font-weight:bold;color:#2743E3}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #D8DED6;padding:6px 4px;text-align:left}
+a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:bold;margin:4px 8px 4px 0}
+.muted{color:#66746C;font-size:12px}
+</style>
+</head>
+<body>
+<div class="tag">FREE TOOL · by Opportunity Radar</div>
+<h1>LLM API Cost Calculator</h1>
+<p>See what your AI feature will cost per request, per day, per month and per year, and which model is cheapest for your exact workload.</p>
+
+<div class="card">
+  <label for="preset">Model</label>
+  <select id="preset"></select>
+  <div class="grid">
+    <div><label for="priceIn">Input price ($ per 1M tokens)</label><input id="priceIn" type="number" min="0" step="0.01"></div>
+    <div><label for="priceOut">Output price ($ per 1M tokens)</label><input id="priceOut" type="number" min="0" step="0.01"></div>
+  </div>
+  <div class="grid">
+    <div><label for="inTok">Input tokens per request</label><input id="inTok" type="number" min="0" value="2000"></div>
+    <div><label for="outTok">Output tokens per request</label><input id="outTok" type="number" min="0" value="500"></div>
+    <div><label for="perDay">Requests per day</label><input id="perDay" type="number" min="0" value="1000"></div>
+  </div>
+</div>
+
+<div class="card grid">
+  <div><div class="muted">Per request</div><div class="out" id="perReq">–</div></div>
+  <div><div class="muted">Per day</div><div class="out" id="perDayCost">–</div></div>
+  <div><div class="muted">Per month (30 days)</div><div class="out" id="perMonth">–</div></div>
+  <div><div class="muted">Per year</div><div class="out" id="perYear">–</div></div>
+</div>
+
+<div class="card">
+  <b>Same workload, every model (cheapest first)</b>
+  <table><thead><tr><th>Provider</th><th>Model</th><th>In / Out per 1M</th><th>Per month</th><th>vs cheapest</th></tr></thead>
+  <tbody id="compare"></tbody></table>
+  <p class="muted">Standard (non-batch, non-cached) list prices, checked <span id="checked"></span>. Batch, caching, long-context and regional pricing differ; always confirm on the official pages: <span id="sources"></span>. 1 token ≈ 0.75 English words.</p>
+</div>
+
+<div class="card">
+  <b>Building with these models?</b>
+  <p>The Solo Business Skill Pack gives Claude, ChatGPT or a coding agent 4 ready-made skills: copywriting, SEO blogging, support replies and social repurposing.</p>
+  <a class="btn" href="https://htoomee.gumroad.com/l/leumxa">Get the Skill Pack ($19)</a>
+  <a class="btn" href="../">See today's fastest-rising GitHub projects</a>
+</div>
+<p class="muted">Estimates only. Not affiliated with Anthropic, OpenAI or Google.</p>
+<script src="calc.js"></script>
+</body>
+</html>

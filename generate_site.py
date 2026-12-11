@@ -44,6 +44,8 @@ if prem:
     cta.append("<a class='btn' href='" + esc(prem) + "'>" + esc(prem_label) + "</a>")
 if spons:
     cta.append("<a class='btn alt' href='mailto:" + esc(spons) + "'>Sponsor this radar</a>")
+for t in tools:
+    cta.append("<a class='btn alt' href='" + esc(t["url"]) + "'>Free: " + esc(t["name"]) + "</a>")
 links = "".join(cta)
 blurb = ("<p class='muted'>" + esc(prem_blurb) + "</p>") if (prem and prem_blurb) else ""
 
@@ -143,7 +145,8 @@ json.dump({"date": data["date"], "generated_utc": now.isoformat(), "tonight": tp
 open("docs/sitemap.xml", "w").write(
     "<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
     "<url><loc>" + esc(site_url) + "</loc><lastmod>" + now.date().isoformat() + "</lastmod><changefreq>hourly</changefreq></url>"
-    "</urlset>"
+    + "".join("<url><loc>" + esc(site_url + t["url"]) + "</loc></url>" for t in tools if not t["url"].startswith("http"))
+    + "</urlset>"
 )
 open("docs/robots.txt", "w").write("User-agent: *\nAllow: /\nSitemap: " + site_url + "sitemap.xml\n")
 print("Site generated: docs/ (" + str(len(items)) + " items, RSS, data.json, sitemap)")

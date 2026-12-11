@@ -7,5 +7,10 @@
   "premium_label": "Get the Solo Business Skill Pack ($19)",
   "premium_blurb": "4 ready-to-use AI agent skills (copywriting, SEO blogging, support replies, social repurposing) for Claude, ChatGPT or coding agents.",
   "sponsor_email": "",
-  "tools": []
+  "tools": [
+    {
+      "name": "LLM API Cost Calculator",
+      "url": "llm-cost-calculator/"
+    }
+  ]
 }
