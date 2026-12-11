@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
-  "name": "github-opportunity-radar",
-  "title": "GitHub Opportunity Radar",
-  "description": "Finds fast-rising GitHub repos, scores momentum and commercial gaps, and suggests concrete ways to build on or monetize each one.",
+  "name": "github-breakout-repos",
+  "title": "GitHub Breakout Repos: Momentum & Monetization Scores",
+  "description": "Not another trending scraper: scores fast-rising GitHub repos for momentum, ecosystem fit and commercial gap, and returns concrete ways to build on or monetize each one.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",

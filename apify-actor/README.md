@@ -1,4 +1,4 @@
-# GitHub Opportunity Radar
+# GitHub Breakout Repos: Momentum & Monetization Scores
 
 Find fast-rising GitHub projects **before** everyone else builds on them. This Actor scans GitHub for
 repositories gaining stars fast, scores each one for momentum, ecosystem angle and commercial gap, and
@@ -13,6 +13,51 @@ tells you concrete ways to build on or monetize it.
 ## What you get (one row per opportunity)
 `repo`, `url`, `score` (0–100), `starsPerDay`, `stars`, `createdAt`, `language`, `topics`,
 `hasHomepage`, `description`, `whyItScored`, `moneyAngles`, `scannedAt`.
+
+## How it differs from GitHub trending scrapers
+Trending scrapers copy the trending page. This Actor ranks repos by **stars per day since creation**,
+adds an ecosystem/commercial-gap score (no official site yet, agent/MCP/skill fit, very new), and
+explains *why* each one scored and *what you could build or sell around it*.
+
+## Use cases
+- Weekly "what to build next" list for an indie hacker or agency (schedule it, send to Slack/Sheets)
+- Topic watch: set `topic` to `mcp`, `shopify`, `voice agent`… and get only breakouts in your niche
+- Content calendar: first-mover tutorial/video topics before a project gets a docs site
+- Scouting feed for dev-tool investors (momentum + homepage gap as a signal)
+
+## Sample output (real run, 2026-12-11, `maxResults: 5`, defaults otherwise)
+| repo | score | starsPerDay | stars | language | first money angle |
+|---|---|---|---|---|---|
+| nexu-io/opengame | 100 | 442.9 | 6,643 | TypeScript | Sell an asset/effect pack made with it |
+| DeadInternetStudios/100x-engineer-skill | 100 | 357.7 | 6,081 | JavaScript | Sell a pack of ready-made skills/configs built on it |
+| INK-Q/agy-fast | 100 | 241.8 | 5,320 | TypeScript | Offer a fixed-price performance audit using the tool |
+| erkamyaman/rust-anything | 90 | 666.8 | 16,004 | Rust | Offer a fixed-price performance audit using the tool |
+| microsoft/FreeHand | 90 | 432.4 | 9,945 | Python | Sell a 'zero to working agent in 30 minutes' setup guide with tested configs |
+
+One full row:
+```json
+{
+  "repo": "DeadInternetStudios/100x-engineer-skill",
+  "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
+  "score": 100,
+  "starsPerDay": 357.7,
+  "stars": 6081,
+  "createdAt": "2026-11-23T11:06:07Z",
+  "language": "JavaScript",
+  "hasHomepage": false,
+  "whyItScored": [
+    "explosive growth (358 stars/day)",
+    "rich ecosystem angle (agent, skill, claude)",
+    "very new (early-mover window)",
+    "no official site yet"
+  ],
+  "moneyAngles": [
+    "Sell a pack of ready-made skills/configs built on it",
+    "Offer an 'install + customize for your team' setup service",
+    "Sell a 'zero to working agent in 30 minutes' setup guide with tested configs"
+  ]
+}
+```
 
 ## Input
 | Field | Default | Notes |
@@ -40,6 +85,7 @@ Uses only the public GitHub search API. "Money angles" are ideas to research, no
    folder `apify-actor`, branch `main`. Build.
 3. Run once with defaults to confirm output.
 4. Publication → fill title/description from this README → Monetization → **Pay per event**,
-   event name `opportunity` (one per result row). Suggested starting price: USD 0.01–0.02 per
-   opportunity; adjust after the first users.
+   event name `opportunity` (one per result row). Suggested starting price: USD 0.003–0.005 per
+   opportunity (USD 3–5 per 1,000). Competing GitHub trending Actors charge USD 0.30–2 per 1,000 rows and
+   show 1–2 users each (checked 2026-12-11), so price for the scoring/angles premium, not above it.
 5. Publish to Apify Store.
