@@ -2,7 +2,10 @@ name: Opportunity scan + launch agent
 
 on:
   schedule:
-    - cron: "17 */5 * * *"   # every 5 hours (UTC), off the top of the hour so GitHub is less likely to drop it
+    # GitHub drops many scheduled runs (the old 5-hourly cron fired only every 10-17h).
+    # So we try every hour and let the gate below skip unless the last scan is >= 4.5h old.
+    # Net effect: one scan roughly every 5h, even when several hourly triggers are dropped.
+    - cron: "17 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -17,15 +20,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50   # enough history to find the last commit that touched scan_data.json
+
+      - name: Skip unless the last scan is 4.5h+ old
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "manual run: scanning"; echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          last=$(git log -1 --format=%ct -- scan_data.json)
+          age=$(( $(date +%s) - ${last:-0} ))
+          echo "last scan was ${age}s ago"
+          if [ "$age" -ge 16200 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
         with:
           python-version: "3.12"
 
       - name: Install dependencies
+        if: steps.gate.outputs.run == 'true'
         run: pip install -r requirements.txt
 
       - name: Run scanner and rebuild site
+        if: steps.gate.outputs.run == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -33,6 +52,7 @@ jobs:
           python generate_site.py
 
       - name: Draft products and launch posts for new top picks
+        if: steps.gate.outputs.run == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -40,9 +60,11 @@ jobs:
         run: python agents/launch_agent.py
 
       - name: Commit and publish
+        if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "opportunity-radar-bot"
           git config user.email "actions@github.com"
           git add -A
           git diff --staged --quiet || git commit -m "Scan + launch drafts"
+          git pull --rebase
           git push

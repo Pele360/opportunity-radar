@@ -99,8 +99,12 @@ def run():
             time.sleep(3)
         except Exception as e:
             print("warn: query failed (" + label + "): " + str(e), file=sys.stderr)
+    if not results:
+        # Every query failed (rate limit, outage): keep the last good scan instead of publishing an empty site.
+        print("error: no results from any query; keeping previous scan_data.json", file=sys.stderr)
+        sys.exit(1)
     results.sort(key=lambda x: -x[0])
-    lines = ["# GitHub Opportunity Report - " + today, "", "Score = momentum + ecosystem angle + commercial gap. 60+ is worth a close look.", ""]
+    lines =["# GitHub Opportunity Report - " + today, "", "Score = momentum + ecosystem angle + commercial gap. 60+ is worth a close look.", ""]
     for s, vel, repo, reasons, label in results[:12]:
         desc = (repo.get("description") or "No description")[:160]
         lines.append("## " + repo["full_name"] + " - Score: " + str(s) + "/100")
