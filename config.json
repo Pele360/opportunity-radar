@@ -15,6 +15,10 @@
     {
       "name": "Token Counter & Prompt Cost Estimator",
       "url": "token-counter/"
+    },
+    {
+      "name": "Which AI Model? Model Picker",
+      "url": "model-picker/"
     }
   ]
 }

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which AI Model Should I Use? Free LLM Model Picker (Claude, GPT, Gemini)</title>
+<meta name="description" content="Answer 4 questions about your job, budget and volume. Get a shortlist of Claude, GPT and Gemini API models with estimated monthly cost. Free, runs in your browser, no sign-up.">
+<link rel="canonical" href="https://pele360.github.io/opportunity-radar/model-picker/">
+<meta property="og:title" content="Which AI model should I use? Free LLM Model Picker">
+<meta property="og:description" content="4 questions, a shortlist of Claude, GPT and Gemini models, and the monthly cost of each for your volume.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+body{font-family:'IBM Plex Mono',Menlo,Consolas,monospace;background:#F5F7F2;color:#101915;max-width:820px;margin:0 auto;padding:36px 18px;line-height:1.5}
+h1{margin:.2em 0}.tag{color:#2743E3;font-weight:bold}
+.card{background:#fff;border:2px solid #101915;border-radius:6px;padding:18px;margin:16px 0}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:bold;margin-bottom:6px}
+.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14px;cursor:pointer}.opt input{margin-top:4px}
+label.f{display:block;font-size:13px;color:#4a5751;margin-top:10px}
+input[type=number],select{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #101915;border-radius:4px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.pick{border-color:#2743E3}.pick h2{color:#2743E3;margin:.2em 0}
+.out{font-size:22px;font-weight:bold;color:#2743E3}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #D8DED6;padding:6px 4px;text-align:left}
+tr.hit td{background:#EEF1FD;font-weight:bold}
+a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:bold;margin:4px 8px 4px 0}
+.muted{color:#66746C;font-size:12px}
+</style>
+</head>
+<body>
+<div class="tag">FREE TOOL · by Opportunity Radar</div>
+<h1>Which AI model should I use?</h1>
+<p>Answer 4 questions. Get a shortlist of Claude, GPT and Gemini API models and what each would cost you per month. Everything runs in your browser; nothing is uploaded.</p>
+
+<div class="card" id="quiz">
+  <fieldset>
+    <legend>1. What is the job?</legend>
+    <label class="opt"><input type="radio" name="job" value="fast"> <span><b>Simple and high-volume</b>: classify, tag, extract fields, route tickets, short replies</span></label>
+    <label class="opt"><input type="radio" name="job" value="balanced" checked> <span><b>Everyday work</b>: writing, summaries, customer support, typical coding help</span></label>
+    <label class="opt"><input type="radio" name="job" value="flagship"> <span><b>Hardest work</b>: deep reasoning, complex coding, long multi-step agent runs</span></label>
+  </fieldset>
+  <fieldset>
+    <legend>2. What matters most?</legend>
+    <label class="opt"><input type="radio" name="prio" value="cost"> <span><b>Lowest cost</b>: try one size smaller and test the quality</span></label>
+    <label class="opt"><input type="radio" name="prio" value="balance" checked> <span><b>Balance</b>: the size that matches the job</span></label>
+    <label class="opt"><input type="radio" name="prio" value="quality"> <span><b>Best quality</b>: one size bigger, cost is secondary</span></label>
+  </fieldset>
+  <fieldset>
+    <legend>3. Any provider preference?</legend>
+    <select id="provider" aria-label="Provider preference"><option value="">No preference</option></select>
+  </fieldset>
+  <fieldset>
+    <legend>4. How much will you use it?</legend>
+    <div class="grid">
+      <div><label class="f" for="perDay">Calls per day</label><input id="perDay" type="number" min="0" value="200"></div>
+      <div><label class="f" for="inTok">Input tokens per call</label><input id="inTok" type="number" min="0" value="1500"></div>
+      <div><label class="f" for="outTok">Output tokens per call</label><input id="outTok" type="number" min="0" value="400"></div>
+    </div>
+    <p class="muted">Not sure about tokens? About 750 English words is 1,000 tokens. Paste a real prompt into the <a href="../token-counter/">Token Counter</a> to check.</p>
+  </fieldset>
+</div>
+
+<div class="card pick" id="result" aria-live="polite">
+  <div class="muted">START WITH</div>
+  <h2 id="pickName">-</h2>
+  <div class="grid">
+    <div><div class="muted">Estimated cost per month</div><div class="out" id="pickMonth">-</div></div>
+    <div><div class="muted">Per 1,000 calls</div><div class="out" id="pickK">-</div></div>
+  </div>
+  <p id="why"></p>
+  <p id="alts" class="muted"></p>
+</div>
+
+<div class="card">
+  <b>Every model at your volume (cheapest first)</b>
+  <div class="tablewrap"><table><thead><tr><th>Provider</th><th>Model</th><th>Size class</th><th>Per 1,000 calls</th><th>Per month</th></tr></thead>
+  <tbody id="table"></tbody></table></div>
+  <p class="muted">Highlighted rows are in the size class you need (plus your pick). Per month = 30 days at your calls per day.
+  Standard (non-batch, non-cached) list prices, checked <span id="checked"></span>; confirm on the official pages: <span id="sources"></span>.</p>
+  <p class="muted">How "size class" is set: by each provider's own positioning of the model (flagship, balanced, or fast/small), not by our benchmarks.
+  This is a starting point, not a verdict. Run 20 to 50 of your real prompts through the top two picks before you commit; the smaller model is often good enough.</p>
+</div>
+
+<div class="card">
+  <b>Next step</b>
+  <p>Model a bigger workload, or compare batch and caching assumptions, in the <a href="../llm-cost-calculator/">LLM API Cost Calculator</a>.</p>
+  <p>The Solo Business Skill Pack gives Claude, ChatGPT or a coding agent 4 ready-made skills: copywriting, SEO blogging, support replies and social repurposing.</p>
+  <a class="btn" href="https://htoomee.gumroad.com/l/leumxa">Get the Skill Pack ($19)</a>
+  <a class="btn" href="../">See today's fastest-rising GitHub projects</a>
+</div>
+<p class="muted">Estimates only. Not affiliated with Anthropic, OpenAI or Google.</p>
+<script src="../prices.js"></script>
+<script src="picker.js"></script>
+</body>
+</html>
