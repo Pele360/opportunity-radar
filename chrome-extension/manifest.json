@@ -2,8 +2,15 @@
   "manifest_version": 3,
   "name": "LLM Cost Calculator: Claude, GPT, Gemini",
   "short_name": "LLM Cost",
-  "version": "1.0.0",
-  "description": "Estimate AI API costs per request, day, month and year, and compare Claude, GPT and Gemini models for your workload. Works offline.",
-  "action": { "default_popup": "popup.html", "default_title": "LLM Cost Calculator" },
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  "version": "1.1.0",
+  "description": "Estimate AI API costs and count prompt tokens. Compare Claude, GPT and Gemini per request, day, month and year. Works offline.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LLM Cost Calculator"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
 }
