@@ -11,6 +11,10 @@
     {
       "name": "LLM API Cost Calculator",
       "url": "llm-cost-calculator/"
+    },
+    {
+      "name": "Token Counter & Prompt Cost Estimator",
+      "url": "token-counter/"
     }
   ]
 }

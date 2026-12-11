@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Counter &amp; Prompt Cost Estimator: Claude, GPT, Gemini (free, no sign-up)</title>
+<meta name="description" content="Paste a prompt or document to estimate its token count and what it costs to send to Claude, GPT and Gemini models, per call, per 1,000 calls and per month. Free, runs in your browser, nothing is uploaded.">
+<link rel="canonical" href="https://pele360.github.io/opportunity-radar/token-counter/">
+<meta property="og:title" content="Token Counter & Prompt Cost Estimator">
+<meta property="og:description" content="Paste text, see estimated tokens and cost per call across Claude, GPT and Gemini. Runs in your browser.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+body{font-family:'IBM Plex Mono',Menlo,Consolas,monospace;background:#F5F7F2;color:#101915;max-width:820px;margin:0 auto;padding:36px 18px;line-height:1.5}
+h1{margin:.2em 0}.tag{color:#2743E3;font-weight:bold}
+.card{background:#fff;border:2px solid #101915;border-radius:6px;padding:18px;margin:16px 0}
+label{display:block;font-size:13px;color:#4a5751;margin-top:10px}
+input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #101915;border-radius:4px;background:#fff}
+textarea{min-height:200px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.out{font-size:22px;font-weight:bold;color:#2743E3}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #D8DED6;padding:6px 4px;text-align:left}
+a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:bold;margin:4px 8px 4px 0}
+.muted{color:#66746C;font-size:12px}
+</style>
+</head>
+<body>
+<div class="tag">FREE TOOL · by Opportunity Radar</div>
+<h1>Token Counter &amp; Prompt Cost Estimator</h1>
+<p>Paste a prompt, system message or document. See roughly how many tokens it is and what each call costs on Claude, GPT and Gemini. Everything runs in your browser; nothing is uploaded.</p>
+
+<div class="card">
+  <label for="text">Your prompt or document (or drop a .txt / .md file here)</label>
+  <textarea id="text" dir="auto" placeholder="Paste text here..."></textarea>
+  <div class="grid">
+    <div><label for="outTok">Expected reply length (output tokens)</label><input id="outTok" type="number" min="0" value="500"></div>
+    <div><label for="perDay">Calls per day</label><input id="perDay" type="number" min="0" value="100"></div>
+  </div>
+</div>
+
+<div class="card grid">
+  <div><div class="muted">Characters</div><div class="out" id="chars">0</div></div>
+  <div><div class="muted">Words</div><div class="out" id="words">0</div></div>
+  <div><div class="muted">Estimated input tokens</div><div class="out" id="tokens">0</div><div class="muted" id="range"></div></div>
+</div>
+
+<div class="card">
+  <b>Cost of sending this text, every model (cheapest first)</b>
+  <div class="tablewrap"><table><thead><tr><th>Provider</th><th>Model</th><th>Per call</th><th>Per 1,000 calls</th><th>Per month</th></tr></thead>
+  <tbody id="compare"></tbody></table></div>
+  <p class="muted">Per call = estimated input tokens + your expected reply length. Per month = 30 days at your calls per day.
+  Standard (non-batch, non-cached) list prices, checked <span id="checked"></span>; confirm on the official pages: <span id="sources"></span>.</p>
+  <p class="muted">How tokens are estimated: about 4 characters per token for English-style text (the common rule of thumb in provider docs),
+  and about 2 characters per token for other scripts such as Arabic, Chinese or emoji. Real tokenizers differ by model, so the range shown is ±25%.
+  For exact counts, use the provider's own token-counting API.</p>
+</div>
+
+<div class="card">
+  <b>Next step</b>
+  <p>Know your tokens? Model the whole workload (requests per day, per year) in the <a href="../llm-cost-calculator/">LLM API Cost Calculator</a>.</p>
+  <p>The Solo Business Skill Pack gives Claude, ChatGPT or a coding agent 4 ready-made skills: copywriting, SEO blogging, support replies and social repurposing.</p>
+  <a class="btn" href="https://htoomee.gumroad.com/l/leumxa">Get the Skill Pack ($19)</a>
+  <a class="btn" href="../">See today's fastest-rising GitHub projects</a>
+</div>
+<p class="muted">Estimates only. Not affiliated with Anthropic, OpenAI or Google.</p>
+<script src="../prices.js"></script>
+<script src="tokens.js"></script>
+</body>
+</html>
