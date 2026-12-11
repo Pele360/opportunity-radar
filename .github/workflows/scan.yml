@@ -2,7 +2,7 @@ name: Opportunity scan + launch agent
 
 on:
   schedule:
-    - cron: "0 */5 * * *"   # every 5 hours (UTC)
+    - cron: "17 */5 * * *"   # every 5 hours (UTC), off the top of the hour so GitHub is less likely to drop it
   workflow_dispatch: {}
 
 permissions:
