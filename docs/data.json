@@ -1,13 +1,13 @@
 {
   "date": "2026-12-12",
-  "generated_utc": "2026-12-12T22:31:07.118080+00:00",
+  "generated_utc": "2026-12-12T22:41:39.335518+00:00",
   "tonight": "nexu-io/opengame",
   "items": [
     {
       "name": "nexu-io/opengame",
       "score": 100,
-      "stars": 6771,
-      "velocity": 398.3,
+      "stars": 6772,
+      "velocity": 398.4,
       "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
       "reasons": [
         "explosive growth (398 stars/day)",
@@ -26,7 +26,7 @@
     {
       "name": "DeadInternetStudios/100x-engineer-skill",
       "score": 100,
-      "stars": 6496,
+      "stars": 6497,
       "velocity": 341.9,
       "description": "100x is a skill by a former Cursor engineer that turns prompts into formally verified, production-ready code",
       "reasons": [
@@ -65,8 +65,8 @@
     {
       "name": "microsoft/FreeHand",
       "score": 90,
-      "stars": 10923,
-      "velocity": 436.9,
+      "stars": 10925,
+      "velocity": 437.0,
       "description": "The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word prompt, a context the model manages itsel",
       "reasons": [
         "explosive growth (437 stars/day)",
@@ -83,8 +83,8 @@
     {
       "name": "EL4CTEO/fast-anything",
       "score": 90,
-      "stars": 7342,
-      "velocity": 349.6,
+      "stars": 7343,
+      "velocity": 349.7,
       "description": "Don't rewrite it in Rust. Rewrite the 5% that's slow: profile your app, port the hot functions with your coding agent, prove they behave the same.",
       "reasons": [
         "explosive growth (350 stars/day)",
@@ -102,8 +102,8 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 90,
-      "stars": 39102,
-      "velocity": 601.6,
+      "stars": 39113,
+      "velocity": 601.7,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
         "explosive growth (602 stars/day)",
@@ -121,7 +121,7 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 12434,
+      "stars": 12435,
       "velocity": 289.2,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
@@ -159,11 +159,11 @@
     {
       "name": "wrong-nebula/sculta",
       "score": 85,
-      "stars": 19447,
-      "velocity": 1944.7,
+      "stars": 19463,
+      "velocity": 1946.3,
       "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
       "reasons": [
-        "explosive growth (1945 stars/day)",
+        "explosive growth (1946 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -179,8 +179,8 @@
     {
       "name": "alesha-pro/llm.asm",
       "score": 85,
-      "stars": 7135,
-      "velocity": 419.7,
+      "stars": 7136,
+      "velocity": 419.8,
       "description": "Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-re",
       "reasons": [
         "explosive growth (420 stars/day)",
@@ -199,7 +199,7 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 29518,
+      "stars": 29521,
       "velocity": 670.9,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
