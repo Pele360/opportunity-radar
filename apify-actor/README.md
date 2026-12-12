@@ -83,9 +83,10 @@ Uses only the public GitHub search API. "Money angles" are ideas to research, no
 1. Create an Apify account and complete identity verification (needed for paid Actors).
 2. Apify Console → Actors → Create new → **Link Git repository** → `Pele360/opportunity-radar`,
    folder `apify-actor`, branch `main`. Build.
-3. Run once with defaults to confirm output.
-4. Publication → fill title/description from this README → Monetization → **Pay per event**,
+3. Settings → Environment variables: add `GITHUB_TOKEN` (a fine-grained GitHub token with no repository access; it only raises the public search limit) and mark it Secret. Buyers who give no token then use it.
+4. Run once with defaults to confirm output.
+5. Publication → fill title/description from this README → Monetization → **Pay per event**,
    event name `opportunity` (one per result row). Suggested starting price: USD 0.003–0.005 per
    opportunity (USD 3–5 per 1,000). Competing GitHub trending Actors charge USD 0.30–2 per 1,000 rows and
    show 1–2 users each (checked 2026-12-11), so price for the scoring/angles premium, not above it.
-5. Publish to Apify Store.
+6. Publish to Apify Store.
