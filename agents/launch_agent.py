@@ -19,8 +19,9 @@ SCHEMA = {
         "target_buyer": {"type": "string"},
         "guide_markdown": {"type": "string"},
         "launch_posts_markdown": {"type": "string"},
+        "listing_markdown": {"type": "string"},
     },
-    "required": ["product_title", "price_usd", "target_buyer", "guide_markdown", "launch_posts_markdown"],
+    "required": ["product_title", "price_usd", "target_buyer", "guide_markdown", "launch_posts_markdown", "listing_markdown"],
     "additionalProperties": False,
 }
 
@@ -29,7 +30,10 @@ Write a practical setup-and-use guide (install, first real result, configuration
 5 ready-to-use recipes or prompts, where it fits and where it does not). Base every technical claim on the
 README provided; where the README is silent, write "VERIFY:" before the step so the creator tests it.
 Then write launch post drafts: one X post, one Reddit post (note: check the subreddit's self-promo rules),
-one GitHub Discussions reply that gives real help first. No hype, no income claims, no fake testimonials.
+one GitHub Discussions reply that gives real help first. Then write a Gumroad listing ready to paste: Name, Price, a one-line Summary, a Description
+(what the buyer gets, who it is for, what it is not, a clear unofficial-guide notice), up to 5 Tags, and a
+refund line. No hype, no income claims, no fake testimonials. The creator has not tested anything yet: never
+call the guide, prompts or steps "tested", "verified" or "proven" in the guide, posts or listing.
 Respect the project's license and name it; the product sells the creator's own guide, not the project."""
 
 
@@ -71,6 +75,21 @@ def draft(client, item, text):
     return json.loads(next(b.text for b in resp.content if b.type == "text"))
 
 
+def listing_for(client, guide):
+    resp = client.beta.messages.create(
+        model=MODEL,
+        max_tokens=4000,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        output_config={"effort": "low"},
+        system=SYSTEM,
+        messages=[{"role": "user", "content": "Write only the Gumroad listing (Markdown) for this guide.\n\nGUIDE:\n" + guide[:60000]}],
+    )
+    if resp.stop_reason in ("refusal", "max_tokens"):
+        return None
+    return next((b.text for b in resp.content if b.type == "text"), None)
+
+
 def main():
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("launch agent: ANTHROPIC_API_KEY not set, skipping drafts")
@@ -92,9 +111,20 @@ def main():
         head = f"# {d['product_title']}\n\n> DRAFT for review. Suggested price ${d['price_usd']}. Buyer: {d['target_buyer']}.\n> Source project: {it['url']}\n\n"
         open(os.path.join(folder, "guide.md"), "w").write(head + d["guide_markdown"])
         open(os.path.join(folder, "launch_posts.md"), "w").write("# Launch post drafts (review before posting)\n\n" + d["launch_posts_markdown"])
+        open(os.path.join(folder, "listing.md"), "w").write("# Gumroad listing (paste after you test the guide)\n\n" + d["listing_markdown"])
         json.dump({"repo": it["name"], "title": d["product_title"], "price_usd": d["price_usd"], "drafted": datetime.date.today().isoformat()},
                   open(os.path.join(folder, "meta.json"), "w"), indent=2)
         print(f"drafted {it['name']}: {d['product_title']} (${d['price_usd']})")
+    for name in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
+        folder = os.path.join(OUT, name)
+        if os.path.exists(os.path.join(folder, "guide.md")) and not os.path.exists(os.path.join(folder, "listing.md")):
+            try:
+                lst = listing_for(client, open(os.path.join(folder, "guide.md")).read())
+            except anthropic.APIError as e:
+                print(f"skip listing {name}: API error {e}", file=sys.stderr); continue
+            if lst:
+                open(os.path.join(folder, "listing.md"), "w").write("# Gumroad listing (paste after you test the guide)\n\n" + lst)
+                print(f"listing written for {name}")
     rows = []
     for name in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
         mp = os.path.join(OUT, name, "meta.json")

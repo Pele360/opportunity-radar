@@ -33,7 +33,7 @@ Freehand (github.com/microsoft/FreeHand, MIT license) is getting a lot of attent
 
 **5. Platforms:** macOS and Linux; CLI and web UI work under WSL2; native Windows isn't supported yet. On macOS the desktop preview is unsigned, and the README gives `xattr -cr /Applications/Freehand.app` to clear quarantine.
 
-I turned my notes into a longer unofficial guide (fixes table, container setup, 5 tested prompts). It's paid ($29) and not affiliated with Microsoft; the tool itself is free: [LINK]. Happy to answer setup questions here either way.
+I turned my notes into a longer unofficial guide (fixes table, container setup, 5 ready-to-use prompts). It's paid ($29) and not affiliated with Microsoft; the tool itself is free: [LINK]. Happy to answer setup questions here either way.
 
 ---
 
