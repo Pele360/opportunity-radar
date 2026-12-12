@@ -7,5 +7,6 @@
   "buildTag": "latest",
   "input": "./input_schema.json",
   "dockerfile": "../Dockerfile",
-  "dockerContextDir": ".."
+  "dockerContextDir": "..",
+  "output": "./output_schema.json"
 }
