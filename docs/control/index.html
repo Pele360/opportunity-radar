@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar control</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6369,#9fb0ba);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb8d4);--pale:light-dark(#e3ecf0,#18262e);--rule:light-dark(#cfd8dc,#2a3a44);--ok:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#c0100a,#ff7a70)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--slate)}
+header,main{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:22px;border-bottom:1px solid var(--rule);padding-bottom:18px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;margin-bottom:12px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 8px}
+h2{font:600 24px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 12px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+section{padding:22px 0;border-bottom:1px solid var(--rule)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0;border:1px solid var(--rule)}
+.stat{padding:14px 16px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 -1px -1px 0}
+.stat b{display:block;font:600 26px/1.15 "Source Serif 4",Georgia,serif;overflow-wrap:anywhere}
+.stat span{color:var(--mute);font-size:14px}
+.on{color:var(--ok)}.off{color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pale);padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+input{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+input[type=password]{flex:1 1 240px}
+input[type=number]{width:80px}
+label{font-size:15px}
+#msg{min-height:24px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule);padding:6px 8px}
+td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:top}
+.pick{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.pick .sc{font:600 22px "Source Serif 4",serif;color:var(--red)}
+.pick small{color:var(--mute);display:block}
+.bar{height:6px;background:var(--rule);margin-top:6px}.bar i{display:block;height:100%;background:var(--slate)}
+.note{font-size:14px;color:var(--mute)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="tab">Opportunity Radar</div>
+  <h1>Radar control</h1>
+  <p>Run the scan and launch agent, pause or resume the schedule, and see what the radar found and drafted. Status loads without a token; actions need your GitHub token, which stays in this browser.</p>
+</header>
+<main>
+  <section>
+    <div class="grid" id="stats">
+      <div class="stat"><b id="s-sched">…</b><span>Schedule</span></div>
+      <div class="stat"><b id="s-last">…</b><span>Last scan</span></div>
+      <div class="stat"><b id="s-pick">…</b><span>Tonight's best play</span></div>
+      <div class="stat"><b id="s-drafts">…</b><span>Product drafts</span></div>
+      <div class="stat"><b id="s-key">…</b><span>Anthropic API key secret</span></div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="panel">
+      <h2>Actions</h2>
+      <form id="tokform" class="row">
+        <input type="password" id="tok" placeholder="GitHub token (github_pat_…)" autocomplete="off" aria-label="GitHub token">
+        <button type="submit">Connect</button>
+        <button type="button" id="forget">Forget</button>
+      </form>
+      <div class="row"><label><input type="checkbox" id="remember" style="min-height:auto"> Remember on this device</label></div>
+      <div class="row">
+        <label for="drafts">Drafts this run</label>
+        <input type="number" id="drafts" min="0" max="10" value="5">
+        <button class="go act" id="run">Run scan now</button>
+      </div>
+      <div class="row">
+        <button class="act" id="pause">Pause schedule</button>
+        <button class="act" id="resume">Resume schedule</button>
+        <button class="act" id="cancel">Stop running scan</button>
+        <button class="act" id="rerun">Retry last failed</button>
+      </div>
+      <div id="msg" role="status" aria-live="polite"></div>
+      <details>
+        <summary>How to make a token (2 minutes)</summary>
+        <ol class="note">
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new">GitHub's new fine-grained token page</a>.</li>
+          <li>Repository access: only <b>Pele360/opportunity-radar</b>. Expiration: 90 days.</li>
+          <li>Permissions: <b>Actions: Read and write</b>, <b>Contents: Read</b>, and optionally <b>Secrets: Read</b> (lets this page check the API key is set; it never sees the key itself).</li>
+          <li>Generate, paste it above, Connect.</li>
+        </ol>
+        <p class="note">The token is sent only to api.github.com, never to raw files or anywhere else. Unless you tick Remember, it is gone when you close the tab.</p>
+      </details>
+      <div class="row">
+        <a class="btn" href="https://github.com/Pele360/opportunity-radar/settings/secrets/actions">Add API key secret</a>
+        <a class="btn" href="https://github.com/Pele360/opportunity-radar/actions">Actions on GitHub</a>
+        <a class="btn" href="../">Public site</a>
+      </div>
+    </div>
+    <div>
+      <h2>Recent runs</h2>
+      <table class="stack"><thead><tr><th>When</th><th>Trigger</th><th>Result</th><th></th></tr></thead><tbody id="runs"><tr><td colspan="4">Loading…</td></tr></tbody></table>
+      <p class="note">Hourly runs that find a scan under 4.5 hours old end quickly without scanning; they still show as success.</p>
+    </div>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>Top picks from the last scan</h2>
+      <div id="picks">Loading…</div>
+    </div>
+    <div>
+      <h2>Product drafts to review</h2>
+      <div id="prods">Loading…</div>
+      <p class="note">Test each guide before selling it, then upload to your <a href="https://htoomee.gumroad.com/l/leumxa">Gumroad page</a> and post the launch drafts yourself.</p>
+    </div>
+  </section>
+</main>
+<footer>Talks only to GitHub (api.github.com and raw.githubusercontent.com). <button id="refresh" style="min-height:36px">Refresh</button></footer>
+
+<script>
+{
+const R='Pele360/opportunity-radar', WF='scan.yml', API='https://api.github.com/repos/'+R;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let token='', branch='main', runs=[];
+try{token=localStorage.getItem('rc_tok')||sessionStorage.getItem('rc_tok')||''}catch(e){}
+
+function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'off':'on'}
+async function gh(path,opt={}){
+  const h={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})};
+  if(token)h.Authorization='Bearer '+token;
+  const r=await fetch(API+path,{...opt,headers:h});
+  if(!r.ok){let d='';try{d=(await r.json()).message}catch(e){}throw new Error(r.status+(d?': '+d:''))}
+  return r.status===204?null:(opt.raw?r.text():r.json());
+}
+async function raw(f){const r=await fetch(`https://raw.githubusercontent.com/${R}/${branch}/${f}`,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.text()}
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+function lockActs(){for(const b of document.querySelectorAll('.act'))b.disabled=!token;$('forget').disabled=!token}
+
+async function load(){
+  lockActs();
+  try{const repo=await gh('');branch=repo.default_branch}catch(e){}
+  gh('/actions/workflows/'+WF).then(w=>{const on=w.state==='active';$('s-sched').textContent=on?'Running':'Paused';$('s-sched').className=on?'on':'off'}).catch(e=>{$('s-sched').textContent='Unknown'});
+  gh('/actions/workflows/'+WF+'/runs?per_page=10').then(d=>{
+    runs=d.workflow_runs;
+    $('runs').innerHTML=runs.map(r=>{const res=r.status!=='completed'?r.status.replace('_',' '):r.conclusion;const cls=res==='success'?'on':res==='failure'?'off':'';
+      return `<tr><td>${esc(ago(r.created_at))}</td><td>${esc(r.event==='workflow_dispatch'?'manual':r.event)}</td><td class="${cls}">${esc(res)}</td><td><a href="${esc(r.html_url)}">Log</a></td></tr>`}).join('')||'<tr><td colspan="4">No runs yet</td></tr>';
+  }).catch(e=>{$('runs').innerHTML=`<tr><td colspan="4">Could not load runs (${esc(e.message)})</td></tr>`});
+  raw('scan_data.json').then(t=>{
+    const d=JSON.parse(t), items=d.items||[], max=Math.max(1,...items.map(i=>+i.velocity||0));
+    $('s-last').textContent=d.date||'?';$('s-pick').textContent=(d.tonight||'—').split('/').pop();
+    $('picks').innerHTML=items.slice(0,8).map(i=>`<div class="pick"><div class="sc">${esc(i.score)}</div><div><a href="${esc(i.url)}">${esc(i.name)}</a>${i.name===d.tonight?' <b style="color:var(--red)">tonight</b>':''}<small>${esc(i.velocity)} stars/day · ${esc((i.ideas||[])[0]||'')}</small><div class="bar"><i style="width:${Math.max(2,Math.min(100,(+i.velocity||0)/max*100)).toFixed(1)}%"></i></div></div></div>`).join('');
+  }).catch(e=>{$('picks').textContent='Could not load the scan ('+e.message+')'});
+  raw('products/README.md').then(t=>{
+    const rows=[...t.matchAll(/^\| *([^|]+?) *\| *\[([^\]]+)\]\(([^)]+)\) *\| *([^|]+?) *\| *\[posts\]\(([^)]+)\) *\| *([^|]+?) *\|/gm)];
+    $('s-drafts').textContent=rows.length;
+    const u=f=>`https://github.com/${R}/blob/${esc(branch)}/products/${esc(f)}`;
+    $('prods').innerHTML=rows.length?'<table class="stack"><thead><tr><th>Product</th><th>Price</th><th>Drafted</th><th>Files</th></tr></thead><tbody>'+rows.map(m=>`<tr><td>${esc(m[2])}<br><small class="note">${esc(m[6])}</small></td><td>${esc(m[4])}</td><td>${esc(m[1])}</td><td><a href="${u(m[3])}">Guide</a> · <a href="${u(m[5])}">Posts</a></td></tr>`).join('')+'</tbody></table>':'None yet.';
+  }).catch(()=>{$('s-drafts').textContent='0';$('prods').innerHTML='None yet. The agent writes drafts once the <b>ANTHROPIC_API_KEY</b> secret is added.'});
+  if(token){gh('/actions/secrets').then(d=>{const has=d.secrets.some(s=>s.name==='ANTHROPIC_API_KEY');$('s-key').textContent=has?'Set':'Missing';$('s-key').className=has?'on':'off'}).catch(()=>{$('s-key').textContent='Can’t check'})}
+  else $('s-key').textContent='Connect to check';
+}
+
+async function act(label,fn){
+  for(const b of document.querySelectorAll('.act'))b.disabled=true;
+  say(label+'…');
+  try{await fn();say(label+': done.');setTimeout(load,4000)}catch(e){say(label+' failed ('+e.message+'). Check the token permissions.',true)}
+  lockActs();
+}
+$('tokform').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('tok').value.trim();if(!t)return;token=t;
+  try{await gh('/actions/workflows/'+WF);
+    try{($('remember').checked?localStorage:sessionStorage).setItem('rc_tok',t)}catch(e){}
+    $('tok').value='';say('Connected.');load()}
+  catch(err){token='';say('That token did not work ('+err.message+').',true);lockActs()}
+});
+$('forget').addEventListener('click',()=>{token='';try{localStorage.removeItem('rc_tok');sessionStorage.removeItem('rc_tok')}catch(e){}say('Token forgotten.');load()});
+$('run').addEventListener('click',()=>{const n=Math.max(0,Math.min(10,parseInt($('drafts').value,10)||0));
+  act('Starting scan',()=>gh('/actions/workflows/'+WF+'/dispatches',{method:'POST',body:JSON.stringify({ref:branch,inputs:{max_drafts:String(n)}})}))});
+$('pause').addEventListener('click',()=>act('Pausing schedule',()=>gh('/actions/workflows/'+WF+'/disable',{method:'PUT'})));
+$('resume').addEventListener('click',()=>act('Resuming schedule',()=>gh('/actions/workflows/'+WF+'/enable',{method:'PUT'})));
+$('cancel').addEventListener('click',()=>{const r=runs.find(x=>x.status!=='completed');
+  if(!r)return say('No scan is running right now.');act('Stopping scan',()=>gh('/actions/runs/'+r.id+'/cancel',{method:'POST'}))});
+$('rerun').addEventListener('click',()=>{const r=runs.find(x=>x.conclusion==='failure');
+  if(!r)return say('No failed run in the last 10.');act('Retrying failed run',()=>gh('/actions/runs/'+r.id+'/rerun-failed-jobs',{method:'POST'}))});
+$('refresh').addEventListener('click',load);
+load();
+}
+</script>
+</body>
+</html>
