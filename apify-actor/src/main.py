@@ -6,6 +6,7 @@ event per result row (configure the price in Apify Console > Publication > Monet
 """
 import asyncio
 import datetime
+import os
 
 import httpx
 from apify import Actor
@@ -97,7 +98,9 @@ async def main() -> None:
         min_score = int(inp.get("minScore", 0))
         topic = (inp.get("topic") or "").strip()
         keywords = inp.get("ecosystemKeywords") or DEFAULT_KEYWORDS
-        token = inp.get("githubToken")
+        # User token first; otherwise the owner's token set as a secret env var in Actor settings,
+        # so runs from shared Apify IPs don't hit GitHub's anonymous search limit.
+        token = inp.get("githubToken") or os.environ.get("GITHUB_TOKEN")
 
         headers = {"Accept": "application/vnd.github+json", "User-Agent": "opportunity-radar-actor"}
         if token:
@@ -109,7 +112,7 @@ async def main() -> None:
         else:
             queries.append(f"created:>{days_ago(max(window, 90))} stars:>{max(min_stars, 500)} agent OR mcp OR skill in:name,description")
 
-        seen, rows = set(), []
+        seen, rows, ok = set(), [], 0
         async with httpx.AsyncClient(timeout=30, headers=headers) as client:
             for q in queries:
                 r = await client.get("https://api.github.com/search/repositories",
@@ -117,6 +120,7 @@ async def main() -> None:
                 if r.status_code != 200:
                     Actor.log.warning(f"GitHub search failed ({r.status_code}) for: {q}")
                     continue
+                ok += 1
                 for repo in r.json().get("items", []):
                     if repo["full_name"] in seen:
                         continue
@@ -140,6 +144,10 @@ async def main() -> None:
                         "scannedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                     })
                 await asyncio.sleep(2)
+
+        if ok == 0:
+            await Actor.fail(status_message="GitHub search was unavailable (rate limit or outage). Nothing was charged. Add a GitHub token in the input or try again in a few minutes.")
+            return
 
         rows.sort(key=lambda x: -x["score"])
         rows = rows[:max_results]
