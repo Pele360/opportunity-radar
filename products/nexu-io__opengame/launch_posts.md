@@ -11,7 +11,7 @@ I got OpenGame (nexu-io/opengame, Apache-2.0) running with Claude Code and wrote
 - tools show as opendesign_* by default
 - keep MOTION_DATA_DIR outside the repo
 
-The free tool is on GitHub. My $19 setup guide plus 5 tested prompts: <link>
+The free tool is on GitHub. My $19 setup guide plus 5 ready-to-use prompts: <link>
 
 ---
 
