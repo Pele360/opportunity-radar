@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabic Token Tax: how many more AI tokens does Arabic use than English? (measured)</title>
+<meta name="description" content="Same text in English and Arabic, counted with OpenAI's open tokenizers. Arabic used 1.28x the tokens of English on o200k_base (GPT-4o family) and 3.09x on <bdi dir="ltr">cl100k_base</bdi> (<bdi dir="ltr">GPT-4</bdi>). Paste your own text to measure it. Free, runs in your browser.">
+<link rel="canonical" href="https://pele360.github.io/opportunity-radar/arabic-token-tax/">
+<meta property="og:title" content="The Arabic Token Tax, measured">
+<meta property="og:description" content="Arabic used 1.28x the tokens of English on GPT-4o's tokenizer and 3.09x on GPT-4's. Measure your own text, free.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+body{font-family:'IBM Plex Mono',Menlo,Consolas,monospace;background:#F5F7F2;color:#101915;max-width:820px;margin:0 auto;padding:36px 16px;line-height:1.5}
+h1{margin:.2em 0}h2{font-size:18px;margin:.2em 0 .6em}.tag{color:#2743E3;font-weight:bold}
+.ar{font-family:'IBM Plex Sans Arabic',Tahoma,'Segoe UI',Arial,sans-serif;direction:rtl;text-align:right}
+.card{background:#fff;border:2px solid #101915;border-radius:6px;padding:18px;margin:16px 0}
+.card.hl{border-color:#2743E3}
+label{display:block;font-size:13px;color:#4a5751;margin-top:10px}
+input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #101915;border-radius:4px;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.big{font-size:30px;font-weight:bold;color:#2743E3}.out{font-size:22px;font-weight:bold;color:#2743E3}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #D8DED6;padding:6px 4px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+details{margin:2px 0}summary{cursor:pointer}
+.pair{font-size:12px;color:#4a5751;margin:6px 0}
+a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:bold;margin:4px 8px 4px 0}
+button{font:inherit;font-weight:bold;background:#2743E3;color:#fff;border:0;border-radius:4px;padding:10px 16px;cursor:pointer;margin-top:10px}
+button[disabled]{background:#8a97c9;cursor:default}
+.muted{color:#66746C;font-size:12px}
+</style>
+</head>
+<body>
+<div class="tag">FREE TOOL · by Opportunity Radar</div>
+<h1>The Arabic Token Tax</h1>
+<p class="ar" lang="ar"><b>ضريبة التوكنات العربية:</b> كم توكناً إضافياً تستهلك اللغة العربية مقارنة بالإنجليزية في نماذج الذكاء الاصطناعي؟</p>
+<p>AI APIs charge per token, and tokenizers are trained mostly on English. So the same message in Arabic can cost more.
+We measured how much, with tokenizers anyone can run, on the same texts written in both languages.</p>
+
+<div class="card hl">
+  <h2>Result on our 6 parallel business texts</h2>
+  <div class="grid">
+    <div><div class="muted">o200k_base (GPT-4o family)</div><div class="big" id="r_o200k">–</div><div class="muted" id="d_o200k"></div></div>
+    <div><div class="muted">cl100k_base (GPT-4, GPT-3.5)</div><div class="big" id="r_cl100k">–</div><div class="muted" id="d_cl100k"></div></div>
+    <div><div class="muted">Claude, Gemini</div><div class="big">not measured</div><div class="muted">their tokenizers are not openly published; see method</div></div>
+  </div>
+  <p class="muted">Ratio = Arabic tokens ÷ English tokens for the same meaning. 1.00x would mean no tax.
+  Newer OpenAI tokenizers cut the Arabic tax sharply, but it has not gone to zero.</p>
+</div>
+
+<div class="card">
+  <h2>Per text</h2>
+  <div class="tablewrap"><table><thead><tr><th>Text (click to read both versions)</th><th class="n">EN o200k</th><th class="n">AR o200k</th><th class="n">Ratio</th><th class="n">EN cl100k</th><th class="n">AR cl100k</th><th class="n">Ratio</th></tr></thead>
+  <tbody id="rows"></tbody></table></div>
+  <p class="muted">Both versions of each text were written by us for this test (natural Modern Standard Arabic, not machine-literal). Measured <span id="measured"></span> with <span id="lib"></span>.</p>
+</div>
+
+<div class="card">
+  <h2>Measure your own text</h2>
+  <p>Paste the same content in both languages. Counting uses the real o200k_base tokenizer, run in your browser; nothing is uploaded.</p>
+  <label for="en">English version</label>
+  <textarea id="en" dir="ltr" placeholder="Paste English text..."></textarea>
+  <label for="ar" class="ar">النص العربي</label>
+  <textarea id="ar" dir="rtl" lang="ar" class="ar" placeholder="الصق النص العربي هنا..."></textarea>
+  <button id="load">Load exact tokenizer (about 1 MB, once)</button>
+  <div class="grid" style="margin-top:12px">
+    <div><div class="muted">English tokens (o200k)</div><div class="out" id="enTok">–</div></div>
+    <div><div class="muted">Arabic tokens (o200k)</div><div class="out" id="arTok">–</div></div>
+    <div><div class="muted">Your Arabic tax</div><div class="out" id="yourRatio">–</div></div>
+  </div>
+  <p class="muted" id="status">Tokenizer not loaded yet. Character counts work without it.</p>
+</div>
+
+<div class="card">
+  <h2>What it means for your bill</h2>
+  <label for="bill">Monthly spend on input + output tokens if your users wrote in English (USD)</label>
+  <input id="bill" type="number" min="0" step="1" value="500">
+  <div class="tablewrap"><table style="margin-top:10px"><thead><tr><th>Same workload in Arabic</th><th class="n">Ratio</th><th class="n">Monthly cost</th><th class="n">Extra per year</th></tr></thead>
+  <tbody id="bills"></tbody></table></div>
+  <p class="muted">Assumes input and output both scale by the token ratio and that prices are the same per token in both languages (true for list prices today). Your own ratio appears once you measure your text above.</p>
+</div>
+
+<div class="card ar" lang="ar">
+  <h2>الخلاصة بالعربية</h2>
+  <p>قسنا ستة نصوص أعمال مكتوبة بالعربية والإنجليزية بنفس المعنى. مع محلل التوكنات <bdi dir="ltr">o200k_base</bdi> (عائلة <bdi dir="ltr">GPT-4o</bdi>) احتاجت العربية <b id="ar_o200k">–</b> ضعف توكنات الإنجليزية، ومع <bdi dir="ltr">cl100k_base</bdi> (<bdi dir="ltr">GPT-4</bdi>) احتاجت <b id="ar_cl100k">–</b> ضعف. لم نقس Claude أو Gemini لأن محللاتهما غير منشورة.</p>
+  <p>نصيحة عملية: اختبر نصوصك الحقيقية في الأداة أعلاه قبل اختيار النموذج، فالفرق في التكلفة قد يكون كبيراً على النماذج الأقدم.</p>
+</div>
+
+<div class="card">
+  <h2>Method and limits</h2>
+  <ul class="muted" style="font-size:13px">
+    <li>Tokenizers: OpenAI's o200k_base and cl100k_base, via the open-source js-tiktoken library (MIT). The library's model map assigns GPT-4o, GPT-4o mini and the o1 models to o200k_base, and GPT-4, GPT-4 Turbo and GPT-3.5-turbo to cl100k_base. Which tokenizer newer OpenAI models use: check OpenAI's tiktoken repository.</li>
+    <li>Claude and Gemini: not measured. Anthropic and Google do not publish their current tokenizers; both offer token-counting API endpoints, which is the way to get exact numbers for those models.</li>
+    <li>Sample: 6 short parallel texts (support reply, product description, system prompt, marketing email, policy, meeting summary). A small sample: your ratio will vary with dialect, diacritics (tashkeel), names, numbers and formatting.</li>
+    <li>Reproduce it: the texts and script are in the <a href="https://github.com/Pele360/opportunity-radar/tree/main/tools/arabic-token-tax">repo</a> (tools/arabic-token-tax).</li>
+  </ul>
+</div>
+
+<div class="card">
+  <b>Next step</b>
+  <p>Count tokens and cost for any prompt across Claude, GPT and Gemini with the <a href="../token-counter/">Token Counter</a>, model a whole workload in the <a href="../llm-cost-calculator/">LLM API Cost Calculator</a>, or get a shortlist from the <a href="../model-picker/">Model Picker</a>.</p>
+  <p id="packCta" hidden></p>
+  <a class="btn" href="https://htoomee.gumroad.com/l/leumxa">Get the Solo Business Skill Pack ($19)</a>
+  <a class="btn" href="../">See today's fastest-rising GitHub projects</a>
+</div>
+<p class="muted">Measurements, not guarantees. Not affiliated with OpenAI, Anthropic or Google.</p>
+<script src="samples.js"></script>
+<script src="tax.js"></script>
+</body>
+</html>

@@ -19,6 +19,10 @@
     {
       "name": "Which AI Model? Model Picker",
       "url": "model-picker/"
+    },
+    {
+      "name": "Arabic Token Tax (measured)",
+      "url": "arabic-token-tax/"
     }
   ]
 }

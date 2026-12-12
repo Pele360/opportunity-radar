@@ -1,0 +1,38 @@
+[
+  {
+    "id": "support",
+    "label": "Customer support reply",
+    "en": "Thank you for contacting us. We are sorry that your order arrived late. We have refunded the shipping fee to your original payment method, and you should see it within five business days. If you need anything else, simply reply to this message and our team will help you.",
+    "ar": "شكراً لتواصلك معنا. نعتذر عن تأخر وصول طلبك. لقد أعدنا رسوم الشحن إلى وسيلة الدفع الأصلية، وستظهر لديك خلال خمسة أيام عمل. إذا احتجت إلى أي شيء آخر، فقط قم بالرد على هذه الرسالة وسيساعدك فريقنا."
+  },
+  {
+    "id": "product",
+    "label": "Product description",
+    "en": "This handmade leather wallet is slim enough for a front pocket and holds up to eight cards and folded cash. It is stitched by hand, ages beautifully with daily use, and comes in a gift box with free shipping across the Gulf.",
+    "ar": "هذه المحفظة الجلدية المصنوعة يدوياً نحيفة بما يكفي لتناسب الجيب الأمامي، وتتسع لثماني بطاقات مع النقود المطوية. خياطتها يدوية، ويزداد مظهرها جمالاً مع الاستخدام اليومي، وتأتي في علبة هدايا مع شحن مجاني إلى جميع دول الخليج."
+  },
+  {
+    "id": "system",
+    "label": "Chatbot system prompt",
+    "en": "You are a helpful assistant for an online store. Answer questions about orders, delivery times and returns politely and briefly. If you do not know the answer, say so and offer to connect the customer with a human agent. Never share other customers' information.",
+    "ar": "أنت مساعد مفيد لمتجر إلكتروني. أجب عن الأسئلة المتعلقة بالطلبات ومواعيد التوصيل والإرجاع بأدب وباختصار. إذا كنت لا تعرف الإجابة، فقل ذلك واعرض على العميل التواصل مع موظف بشري. لا تشارك أبداً معلومات العملاء الآخرين."
+  },
+  {
+    "id": "email",
+    "label": "Marketing email",
+    "en": "Ramadan is almost here. To help you prepare, our entire collection of home fragrances is fifteen percent off this week only. Order before Thursday to receive your package before the first day of the holy month.",
+    "ar": "رمضان على الأبواب. ولمساعدتك على الاستعداد، نقدم خصماً بنسبة خمسة عشر بالمئة على تشكيلتنا الكاملة من معطرات المنزل لهذا الأسبوع فقط. اطلب قبل يوم الخميس لتصلك شحنتك قبل أول أيام الشهر الفضيل."
+  },
+  {
+    "id": "policy",
+    "label": "Business policy text",
+    "en": "Employees may work from home up to two days per week with their manager's approval. Requests must be submitted at least one week in advance through the internal portal. The company may cancel this arrangement if business needs require it.",
+    "ar": "يجوز للموظفين العمل من المنزل لمدة تصل إلى يومين في الأسبوع بعد موافقة المدير المباشر. ويجب تقديم الطلبات قبل أسبوع على الأقل عبر البوابة الداخلية. ويحق للشركة إلغاء هذا الترتيب إذا اقتضت حاجة العمل ذلك."
+  },
+  {
+    "id": "meeting",
+    "label": "Meeting summary",
+    "en": "In today's meeting, the team agreed to launch the new mobile app in March. Sara will finalize the design by the end of January, and Omar will prepare the marketing plan. The budget will be reviewed again next week.",
+    "ar": "في اجتماع اليوم، اتفق الفريق على إطلاق تطبيق الجوال الجديد في شهر مارس. ستنهي سارة التصميم بحلول نهاية يناير، وسيعد عمر خطة التسويق. وستتم مراجعة الميزانية مرة أخرى الأسبوع المقبل."
+  }
+]
