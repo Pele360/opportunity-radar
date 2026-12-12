@@ -20,6 +20,7 @@ textarea{min-height:200px;resize:vertical}
 .out{font-size:22px;font-weight:bold;color:#2743E3}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #D8DED6;padding:6px 4px;text-align:left}
+button{font:inherit;font-size:12px;margin-top:6px;padding:6px 10px;border:2px solid #101915;border-radius:4px;background:#fff;cursor:pointer}button:disabled{cursor:default;opacity:.7}
 a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:bold;margin:4px 8px 4px 0}
 .muted{color:#66746C;font-size:12px}
 </style>
@@ -42,6 +43,9 @@ a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-de
   <div><div class="muted">Characters</div><div class="out" id="chars">0</div></div>
   <div><div class="muted">Words</div><div class="out" id="words">0</div></div>
   <div><div class="muted">Estimated input tokens</div><div class="out" id="tokens">0</div><div class="muted" id="range"></div></div>
+  <div><div class="muted">Exact OpenAI tokens (o200k_base)</div><div class="out" id="exact">–</div>
+  <button id="loadExact" type="button">Count exactly for GPT-5 models</button>
+  <div class="muted" id="exactNote">Downloads OpenAI's open tokenizer once (about 2 MB). Runs in your browser.</div></div>
 </div>
 
 <div class="card">
@@ -51,8 +55,11 @@ a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-de
   <p class="muted">Per call = estimated input tokens + your expected reply length. Per month = 30 days at your calls per day.
   Standard (non-batch, non-cached) list prices, checked <span id="checked"></span>; confirm on the official pages: <span id="sources"></span>.</p>
   <p class="muted">How tokens are estimated: about 4 characters per token for English-style text (the common rule of thumb in provider docs),
-  and about 2 characters per token for other scripts such as Arabic, Chinese or emoji. Real tokenizers differ by model, so the range shown is ±25%.
-  For exact counts, use the provider's own token-counting API.</p>
+  and about 2 characters per token for other scripts such as Arabic, Chinese or emoji. Real tokenizers differ by model, so the range shown is ±25%.</p>
+  <p class="muted">Exact counts for OpenAI: press "Count exactly" to load o200k_base, the open tokenizer that OpenAI's tiktoken library uses for GPT-5 models.
+  OpenAI rows marked "exact" then use that count. On our <a href="../arabic-token-tax/">Arabic/English test texts</a> o200k_base averaged about 5 characters per token
+  in English and 3.4 in Arabic, so the rule of thumb above runs high for OpenAI models, most of all for Arabic.
+  Anthropic and Google do not publish their current tokenizers, so their rows stay estimates; for exact counts use their token-counting APIs.</p>
 </div>
 
 <div class="card">

@@ -1,6 +1,8 @@
 // Token Counter & Prompt Cost Estimator. Model prices come from ../prices.js (load it first).
 // Token counts are a transparent heuristic, not a real tokenizer: ~4 chars/token for ASCII text,
 // ~2 chars/token for other scripts. Shown with a ±25% range.
+// Optional exact count for OpenAI rows: on click, lazy-loads ../arabic-token-tax/o200k.js
+// (js-tiktoken + o200k_base, the encoding tiktoken maps GPT-5 models to), which defines window.o200kCount.
 
 const $ = (id) => document.getElementById(id);
 const money = (v) =>
@@ -28,9 +30,28 @@ function countWords(text) {
   return m ? m.length : 0;
 }
 
+let exactFor = null, exactTokens = null, exactTimer = null;
+
+function updateExact() {
+  if (!window.o200kCount) return;
+  const text = $("text").value;
+  if (text === exactFor) return;
+  clearTimeout(exactTimer);
+  exactTimer = setTimeout(() => {
+    exactFor = text;
+    exactTokens = text ? window.o200kCount(text) : 0;
+    render();
+  }, text.length > 50000 ? 600 : 150);
+}
+
 function render() {
   const text = $("text").value;
   const tokens = estimateTokens(text);
+  const exact = window.o200kCount && exactFor === text ? exactTokens : null;
+  if (window.o200kCount) {
+    $("exact").textContent = exact === null ? "counting…" : exact.toLocaleString();
+    updateExact();
+  }
   const outTok = num("outTok"), perDay = num("perDay");
   $("chars").textContent = [...text].length.toLocaleString();
   $("words").textContent = countWords(text).toLocaleString();
@@ -39,11 +60,14 @@ function render() {
     Math.ceil(tokens * 1.25).toLocaleString() : "";
 
   const rows = PRESETS.map((m) => {
-    const call = (tokens * m.input + outTok * m.output) / 1e6;
-    return { ...m, call };
+    const isExact = exact !== null && m.provider === "OpenAI";
+    const inTok = isExact ? exact : tokens;
+    const call = (inTok * m.input + outTok * m.output) / 1e6;
+    return { ...m, call, isExact };
   }).sort((a, b) => a.call - b.call);
   $("compare").innerHTML = rows.map((r) =>
-    "<tr><td>" + r.provider + "</td><td>" + r.model + "</td><td>" + money(r.call) + "</td><td>" +
+    "<tr><td>" + r.provider + "</td><td>" + r.model + (r.isExact ? " <span class='muted'>(exact)</span>" : "") +
+    "</td><td>" + money(r.call) + "</td><td>" +
     money(r.call * 1000) + "</td><td><b>" + money(r.call * perDay * 30) + "</b></td></tr>").join("");
 }
 
@@ -64,6 +88,15 @@ function init() {
   ta.addEventListener("drop", (e) => {
     e.preventDefault();
     loadFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+  });
+  $("loadExact").addEventListener("click", function () {
+    const btn = this;
+    btn.disabled = true; btn.textContent = "Loading tokenizer…";
+    const s = document.createElement("script");
+    s.src = "../arabic-token-tax/o200k.js";
+    s.onload = () => { btn.textContent = "Tokenizer loaded"; $("exactNote").textContent = "Exact for GPT-5 models (o200k_base). OpenAI rows below use it."; render(); };
+    s.onerror = () => { btn.disabled = false; btn.textContent = "Load failed, try again"; };
+    document.head.appendChild(s);
   });
   render();
 }
