@@ -9,7 +9,7 @@ import anthropic, requests
 
 MODEL = "claude-opus-5-5"
 MAX_NEW = int(os.environ.get("MAX_NEW_DRAFTS", "5"))
-OUT = "products"
+OUT = os.environ.get("DRAFTS_DIR", "products")
 
 SCHEMA = {
     "type": "object",

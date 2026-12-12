@@ -65,7 +65,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--mute);font-size:1
       <div class="stat"><b id="s-last">…</b><span>Last scan</span></div>
       <div class="stat"><b id="s-pick">…</b><span>Tonight's best play</span></div>
       <div class="stat"><b id="s-drafts">…</b><span>Product drafts</span></div>
-      <div class="stat"><b id="s-key">…</b><span>Anthropic API key secret</span></div>
+      <div class="stat"><b id="s-key">…</b><span>Secrets the agent needs</span></div>
     </div>
   </section>
 
@@ -94,8 +94,8 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--mute);font-size:1
         <summary>How to make a token (2 minutes)</summary>
         <ol class="note">
           <li>Open <a href="https://github.com/settings/personal-access-tokens/new">GitHub's new fine-grained token page</a>.</li>
-          <li>Repository access: only <b>Pele360/opportunity-radar</b>. Expiration: 90 days.</li>
-          <li>Permissions: <b>Actions: Read and write</b>, <b>Contents: Read</b>, and optionally <b>Secrets: Read</b> (lets this page check the API key is set; it never sees the key itself).</li>
+          <li>Repository access: only <b>Pele360/opportunity-radar</b> and <b>Pele360/opportunity-radar-drafts</b>. Expiration: 90 days.</li>
+          <li>Permissions: <b>Actions: Read and write</b>, <b>Contents: Read</b> (lets you see the private drafts), and optionally <b>Secrets: Read</b> (lets this page check the API key is set; it never sees the key itself).</li>
           <li>Generate, paste it above, Connect.</li>
         </ol>
         <p class="note">The token is sent only to api.github.com, never to raw files or anywhere else. Unless you tick Remember, it is gone when you close the tab.</p>
@@ -129,7 +129,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--mute);font-size:1
 
 <script>
 {
-const R='Pele360/opportunity-radar', WF='scan.yml', API='https://api.github.com/repos/'+R;
+const R='Pele360/opportunity-radar', DR='Pele360/opportunity-radar-drafts', WF='scan.yml', API='https://api.github.com/repos/'+R;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 let token='', branch='main', runs=[];
@@ -161,13 +161,13 @@ async function load(){
     $('s-last').textContent=d.date||'?';$('s-pick').textContent=(d.tonight||'—').split('/').pop();
     $('picks').innerHTML=items.slice(0,8).map(i=>`<div class="pick"><div class="sc">${esc(i.score)}</div><div><a href="${esc(i.url)}">${esc(i.name)}</a>${i.name===d.tonight?' <b style="color:var(--red)">tonight</b>':''}<small>${esc(i.velocity)} stars/day · ${esc((i.ideas||[])[0]||'')}</small><div class="bar"><i style="width:${Math.max(2,Math.min(100,(+i.velocity||0)/max*100)).toFixed(1)}%"></i></div></div></div>`).join('');
   }).catch(e=>{$('picks').textContent='Could not load the scan ('+e.message+')'});
-  raw('products/README.md').then(t=>{
+  (token?fetch('https://api.github.com/repos/'+DR+'/contents/products/README.md',{headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+token}}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}):Promise.reject(new Error('no token'))).then(t=>{
     const rows=[...t.matchAll(/^\| *([^|]+?) *\| *\[([^\]]+)\]\(([^)]+)\) *\| *([^|]+?) *\| *\[posts\]\(([^)]+)\) *\| *([^|]+?) *\|/gm)];
     $('s-drafts').textContent=rows.length;
-    const u=f=>`https://github.com/${R}/blob/${esc(branch)}/products/${esc(f)}`;
+    const u=f=>`https://github.com/${DR}/blob/main/products/${esc(f)}`;
     $('prods').innerHTML=rows.length?'<table class="stack"><thead><tr><th>Product</th><th>Price</th><th>Drafted</th><th>Files</th></tr></thead><tbody>'+rows.map(m=>`<tr><td>${esc(m[2])}<br><small class="note">${esc(m[6])}</small></td><td>${esc(m[4])}</td><td>${esc(m[1])}</td><td><a href="${u(m[3])}">Guide</a> · <a href="${u(m[5])}">Posts</a> · <a href="${u(m[3].replace(/guide\.md$/,'listing.md'))}">Listing</a></td></tr>`).join('')+'</tbody></table>':'None yet.';
-  }).catch(()=>{$('s-drafts').textContent='0';$('prods').innerHTML='None yet. The agent writes drafts once the <b>ANTHROPIC_API_KEY</b> secret is added.'});
-  if(token){gh('/actions/secrets').then(d=>{const has=d.secrets.some(s=>s.name==='ANTHROPIC_API_KEY');$('s-key').textContent=has?'Set':'Missing';$('s-key').className=has?'on':'off'}).catch(()=>{$('s-key').textContent='Can’t check'})}
+  }).catch(e=>{$('s-drafts').textContent=token?'0':'Connect';$('prods').innerHTML=token?'None found. Drafts are saved to the private repo <b>opportunity-radar-drafts</b> once the <b>DRAFTS_TOKEN</b> and <b>ANTHROPIC_API_KEY</b> secrets are set, and your token can read that repo.':'Drafts are private. Connect with a token that can read <b>opportunity-radar-drafts</b> to see them.'});
+  if(token){gh('/actions/secrets').then(d=>{const n=d.secrets.map(s=>s.name),miss=['ANTHROPIC_API_KEY','DRAFTS_TOKEN'].filter(k=>!n.includes(k));$('s-key').textContent=miss.length?'Missing: '+miss.join(', '):'All set';$('s-key').className=miss.length?'off':'on'}).catch(()=>{$('s-key').textContent='Can’t check'})}
   else $('s-key').textContent='Connect to check';
 }
 
