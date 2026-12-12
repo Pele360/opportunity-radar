@@ -23,6 +23,8 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
+    env:
+      HAS_DRAFTS_TOKEN: ${{ secrets.DRAFTS_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,13 +58,33 @@ jobs:
           python scanner.py
           python generate_site.py
 
-      - name: Draft products and launch posts for new top picks
-        if: steps.gate.outputs.run == 'true'
+      # Drafts are paid products: they live in the PRIVATE repo, never in this public one.
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true' && env.HAS_DRAFTS_TOKEN == 'true'
+        with:
+          repository: Pele360/opportunity-radar-drafts
+          token: ${{ secrets.DRAFTS_TOKEN }}
+          path: drafts
+
+      - name: Draft products, launch posts and listings for new top picks
+        if: steps.gate.outputs.run == 'true' && env.HAS_DRAFTS_TOKEN == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           MAX_NEW_DRAFTS: ${{ inputs.max_drafts || '5' }}
+          DRAFTS_DIR: drafts/products
         run: python agents/launch_agent.py
+
+      - name: Save drafts to the private repo
+        if: steps.gate.outputs.run == 'true' && env.HAS_DRAFTS_TOKEN == 'true'
+        working-directory: drafts
+        run: |
+          git config user.name "opportunity-radar-bot"
+          git config user.email "actions@github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "New drafts"
+          git pull --rebase
+          git push
 
       - name: Commit and publish
         if: steps.gate.outputs.run == 'true'
