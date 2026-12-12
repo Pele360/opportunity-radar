@@ -60,14 +60,17 @@ jobs:
 
       # Drafts are paid products: they live in the PRIVATE repo, never in this public one.
       - uses: actions/checkout@v4
+        id: drafts
         if: steps.gate.outputs.run == 'true' && env.HAS_DRAFTS_TOKEN == 'true'
+        continue-on-error: true   # a drafts-token problem must never block publishing the scan
         with:
           repository: Pele360/opportunity-radar-drafts
           token: ${{ secrets.DRAFTS_TOKEN }}
           path: drafts
 
       - name: Draft products, launch posts and listings for new top picks
-        if: steps.gate.outputs.run == 'true' && env.HAS_DRAFTS_TOKEN == 'true'
+        if: steps.gate.outputs.run == 'true' && steps.drafts.outcome == 'success'
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -76,7 +79,8 @@ jobs:
         run: python agents/launch_agent.py
 
       - name: Save drafts to the private repo
-        if: steps.gate.outputs.run == 'true' && env.HAS_DRAFTS_TOKEN == 'true'
+        if: steps.gate.outputs.run == 'true' && steps.drafts.outcome == 'success'
+        continue-on-error: true
         working-directory: drafts
         run: |
           git config user.name "opportunity-radar-bot"
