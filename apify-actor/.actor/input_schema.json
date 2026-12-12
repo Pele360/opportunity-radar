@@ -3,12 +3,68 @@
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "daysWindow": {"title": "Created in the last N days", "type": "integer", "default": 30, "minimum": 1, "maximum": 365, "editor": "number"},
-    "minStars": {"title": "Minimum stars", "type": "integer", "default": 300, "minimum": 10, "editor": "number"},
-    "topic": {"title": "Topic or keyword (optional)", "type": "string", "editor": "textfield", "description": "e.g. mcp, rag, voice agent, shopify"},
-    "maxResults": {"title": "Max results", "type": "integer", "default": 25, "minimum": 1, "maximum": 100, "editor": "number"},
-    "minScore": {"title": "Minimum opportunity score (0-100)", "type": "integer", "default": 0, "minimum": 0, "maximum": 100, "editor": "number"},
-    "ecosystemKeywords": {"title": "Ecosystem keywords that boost the score", "type": "array", "editor": "stringList", "prefill": ["agent", "mcp", "skill", "llm", "plugin", "template"]},
-    "githubToken": {"title": "GitHub token (optional, raises rate limits)", "type": "string", "editor": "textfield", "isSecret": true}
-  }
+    "daysWindow": {
+      "title": "Created in the last N days",
+      "type": "integer",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 365,
+      "editor": "number",
+      "description": "Only include repos created within this many days."
+    },
+    "minStars": {
+      "title": "Minimum stars",
+      "type": "integer",
+      "default": 300,
+      "minimum": 10,
+      "editor": "number",
+      "description": "Only include repos with at least this many stars."
+    },
+    "topic": {
+      "title": "Topic or keyword (optional)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Optional keyword or topic to narrow the search, e.g. mcp, rag, voice agent, shopify."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 100,
+      "editor": "number",
+      "description": "Maximum number of repos to return. You are charged per repo returned."
+    },
+    "minScore": {
+      "title": "Minimum opportunity score (0-100)",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 100,
+      "editor": "number",
+      "description": "Drop repos whose opportunity score is below this value."
+    },
+    "ecosystemKeywords": {
+      "title": "Ecosystem keywords that boost the score",
+      "type": "array",
+      "editor": "stringList",
+      "prefill": [
+        "agent",
+        "mcp",
+        "skill",
+        "llm",
+        "plugin",
+        "template"
+      ],
+      "description": "Repos whose name, description or topics contain these words get a higher ecosystem-fit score."
+    },
+    "githubToken": {
+      "title": "GitHub token (optional, raises rate limits)",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Optional GitHub token. It only raises the public search rate limit; a fine-grained token with no repository access is enough."
+    }
+  },
+  "description": "Find GitHub repos created recently that are gaining stars fast, scored for momentum, ecosystem fit and commercial gap."
 }
