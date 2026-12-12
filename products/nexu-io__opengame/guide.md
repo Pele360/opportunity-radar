@@ -6,7 +6,7 @@
 # OpenGame Field Guide
 ### From clone to your first validated, remixed browser game
 
-> **Independent guide.** This guide is not affiliated with or endorsed by nexu-io, OpenDesign, or the OpenGame maintainers. OpenGame is open source under the **Apache License 2.0** and is free to use. You are paying for this guide, which covers setup notes, troubleshooting, and tested prompts. You are not paying for the software. Repo: https://github.com/nexu-io/opengame
+> **Independent guide.** This guide is not affiliated with or endorsed by nexu-io, OpenDesign, or the OpenGame maintainers. OpenGame is open source under the **Apache License 2.0** and is free to use. You are paying for this guide, which covers setup notes, troubleshooting, and ready-to-use prompts. You are not paying for the software. Repo: https://github.com/nexu-io/opengame
 >
 > **How to read this guide:** Every technical claim here comes from the project README as of writing. Any step marked **VERIFY:** is something the README does not state. Test it on your machine before relying on it. The project moves fast (thousands of stars in weeks), so re-check commands against the current README.
 
