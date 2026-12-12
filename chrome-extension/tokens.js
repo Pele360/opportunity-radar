@@ -38,7 +38,7 @@
   }
 
   function showTab(name) {
-    ["calc", "count"].forEach((t) => {
+    ["calc", "count", "pick"].forEach((t) => {
       const on = t === name;
       $("tab-" + t).setAttribute("aria-selected", on ? "true" : "false");
       $("panel-" + t).hidden = !on;
@@ -49,6 +49,7 @@
   function init() {
     $("tab-calc").addEventListener("click", () => showTab("calc"));
     $("tab-count").addEventListener("click", () => showTab("count"));
+    $("tab-pick").addEventListener("click", () => showTab("pick"));
     $("text").addEventListener("input", renderTokens);
     $("useTokens").addEventListener("click", () => {
       $("inTok").value = renderTokens();

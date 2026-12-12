@@ -9,10 +9,10 @@ input,select{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2p
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #D8DED6;padding:6px 4px;text-align:left}
 a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:bold;margin:4px 8px 4px 0}
 .muted{color:#66746C;font-size:12px}
-.tabs{display:flex;gap:6px;margin:10px 0 0}.tabs button{font:inherit;font-weight:bold;padding:8px 14px;border:2px solid #101915;border-radius:4px;background:#fff;color:#101915;cursor:pointer}.tabs button[aria-selected=true]{background:#2743E3;border-color:#2743E3;color:#fff}textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #101915;border-radius:4px;background:#fff;min-height:150px;resize:vertical}button.btn{font:inherit;background:#2743E3;color:#fff;border:0;padding:10px 16px;border-radius:4px;font-weight:bold;cursor:pointer;margin-top:10px}button.btn:disabled{background:#9aa6c9;cursor:default}
+.tabs{display:flex;gap:6px;margin:10px 0 0}.tabs button{font:inherit;font-weight:bold;padding:8px 14px;border:2px solid #101915;border-radius:4px;background:#fff;color:#101915;cursor:pointer}.tabs button[aria-selected=true]{background:#2743E3;border-color:#2743E3;color:#fff}fieldset{border:0;padding:0;margin:0 0 12px}legend{font-weight:bold;margin-bottom:4px}.opt{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px;color:#101915;margin:0;cursor:pointer}.opt input{width:auto;margin-top:4px}tr.hit td{background:#EEF1FD;font-weight:bold}textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #101915;border-radius:4px;background:#fff;min-height:150px;resize:vertical}button.btn{font:inherit;background:#2743E3;color:#fff;border:0;padding:10px 16px;border-radius:4px;font-weight:bold;cursor:pointer;margin-top:10px}button.btn:disabled{background:#9aa6c9;cursor:default}
 </style></head><body><h1 style='font-size:18px'>LLM API Cost Calculator</h1>
 <p>See what your AI feature will cost per request, per day, per month and per year, and which model is cheapest for your exact workload.</p>
-<div class="tabs" role="tablist"><button id="tab-calc" role="tab" aria-selected="true" aria-controls="panel-calc">Cost calculator</button><button id="tab-count" role="tab" aria-selected="false" aria-controls="panel-count">Token counter</button></div>
+<div class="tabs" role="tablist"><button id="tab-calc" role="tab" aria-selected="true" aria-controls="panel-calc">Cost calculator</button><button id="tab-count" role="tab" aria-selected="false" aria-controls="panel-count">Token counter</button><button id="tab-pick" role="tab" aria-selected="false" aria-controls="panel-pick">Model picker</button></div>
 <div id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
 
 <div class="card">
@@ -60,10 +60,44 @@ a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-de
 </div>
 </div>
 
+<div id="panel-pick" role="tabpanel" aria-labelledby="tab-pick" hidden>
+<div class="card">
+  <fieldset><legend>1. What is the job?</legend>
+    <label class="opt"><input type="radio" name="mp-job" value="fast"> <span><b>Simple, high-volume</b>: classify, extract, route, short replies</span></label>
+    <label class="opt"><input type="radio" name="mp-job" value="balanced" checked> <span><b>Everyday</b>: writing, summaries, support, typical coding</span></label>
+    <label class="opt"><input type="radio" name="mp-job" value="flagship"> <span><b>Hardest</b>: deep reasoning, complex coding, long agent runs</span></label>
+  </fieldset>
+  <fieldset><legend>2. What matters most?</legend>
+    <label class="opt"><input type="radio" name="mp-prio" value="cost"> <span><b>Lowest cost</b> (one size smaller)</span></label>
+    <label class="opt"><input type="radio" name="mp-prio" value="balance" checked> <span><b>Balance</b> (size matches the job)</span></label>
+    <label class="opt"><input type="radio" name="mp-prio" value="quality"> <span><b>Best quality</b> (one size bigger)</span></label>
+  </fieldset>
+  <label for="mp-provider">3. Provider preference</label>
+  <select id="mp-provider"><option value="">No preference</option></select>
+  <div class="grid">
+    <div><label for="mp-perDay">4. Calls per day</label><input id="mp-perDay" type="number" min="0" value="200"></div>
+    <div><label for="mp-inTok">Input tokens per call</label><input id="mp-inTok" type="number" min="0" value="1500"></div>
+    <div><label for="mp-outTok">Output tokens per call</label><input id="mp-outTok" type="number" min="0" value="400"></div>
+  </div>
+</div>
+<div class="card" style="border-color:#2743E3" aria-live="polite">
+  <div class="muted">START WITH</div>
+  <div class="out" id="mp-name">-</div>
+  <div class="grid">
+    <div><div class="muted">Per month (30 days)</div><div class="out" id="mp-month">-</div></div>
+    <div><div class="muted">Per 1,000 calls</div><div class="out" id="mp-k">-</div></div>
+  </div>
+  <p id="mp-why"></p>
+  <p class="muted" id="mp-alts"></p>
+  <table><thead><tr><th>Provider</th><th>Model</th><th>Size class</th><th>Per month</th></tr></thead><tbody id="mp-table"></tbody></table>
+  <p class="muted">Size class = each provider's own positioning of the model, not our benchmark. Run 20 to 50 of your real prompts through the top two picks before you commit.</p>
+</div>
+</div>
+
 <div class="card">
   <b>Building with these models?</b>
   <p>The Solo Business Skill Pack gives Claude, ChatGPT or a coding agent 4 ready-made skills: copywriting, SEO blogging, support replies and social repurposing.</p>
   <a class="btn" target="_blank" rel="noopener" href="https://htoomee.gumroad.com/l/leumxa">Get the Skill Pack ($19)</a>
   <a class="btn" target="_blank" rel="noopener" href="https://pele360.github.io/opportunity-radar/">See today's fastest-rising GitHub projects</a>
 </div>
-<p class='muted'>Estimates only. Not affiliated with Anthropic, OpenAI or Google.</p><script src='prices.js'></script><script src='calc.js'></script><script src='tokens.js'></script></body></html>
+<p class='muted'>Estimates only. Not affiliated with Anthropic, OpenAI or Google.</p><script src='prices.js'></script><script src='calc.js'></script><script src='tokens.js'></script><script src='picker.js'></script></body></html>

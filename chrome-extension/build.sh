@@ -7,5 +7,5 @@ here="$(cd "$(dirname "$0")" && pwd)"
 cp "$here/../docs/prices.js" "$here/prices.js"
 out="$here/../docs/llm-cost-calculator/llm-cost-calculator-extension.zip"
 rm -f "$out"
-(cd "$here" && zip -q -r "$out" manifest.json popup.html prices.js calc.js tokens.js icons)
+(cd "$here" && zip -q -r "$out" manifest.json popup.html prices.js calc.js tokens.js picker.js icons)
 echo "built $out (version $(python3 -c "import json;print(json.load(open('$here/manifest.json'))['version'])"))"
