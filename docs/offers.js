@@ -1,7 +1,7 @@
 // Paid "done for you" offers shown on the free tool pages. Leave a URL empty to keep its card hidden.
 // After the Gumroad product is live, paste its link here; every page with a matching card shows it.
 const OFFERS = {
-  "support-bot": "", // AI Support Bot, set up in 48 hours ($299 / $599)
+  "support-bot": "https://htoomee.gumroad.com/l/ai-support-bot", // AI Support Bot, set up in 48 hours ($299 / $599)
 };
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-offer]").forEach((card) => {
