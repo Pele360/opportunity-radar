@@ -60,17 +60,20 @@ jobs:
       # workflow, which reads scan_data.json from here. Nothing paid is written to this public repo.
 
       - name: Commit and publish
+        id: publish
         if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "opportunity-radar-bot"
           git config user.email "actions@github.com"
           git add -A
-          git diff --staged --quiet || git commit -m "Scan + launch drafts"
+          if git diff --staged --quiet; then echo "changed=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "Scan + launch drafts"
+          echo "changed=$(git diff --name-only HEAD~1 HEAD -- 'docs/*.html' 'docs/**/*.html' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           git pull --rebase
           git push
 
-      - name: Tell search engines the homepage changed (IndexNow)
-        if: steps.gate.outputs.run == 'true'
+      - name: Tell search engines which pages changed (IndexNow)
+        if: steps.gate.outputs.run == 'true' && steps.publish.outputs.changed != ''
         run: |
           sleep 90
-          python tools/indexnow.py docs/index.html
+          python tools/indexnow.py ${{ steps.publish.outputs.changed }}
