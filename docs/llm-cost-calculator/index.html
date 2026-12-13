@@ -33,7 +33,7 @@ a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-de
 
 <div class="card">
   <label for="preset">Model</label>
-  <select id="preset"></select>
+  <select id="preset"><option value="0">Anthropic · Claude Fable 5.2</option><option value="1">Anthropic · Claude Opus 5.5</option><option value="2">Anthropic · Claude Sonnet 5.5</option><option value="3">Anthropic · Claude Haiku 5.5 (prompts ≤100K tokens)</option><option value="4">OpenAI · GPT-6.3 Astra (prompts ≤272K tokens)</option><option value="5">OpenAI · GPT-6.2 Sol (prompts ≤272K tokens)</option><option value="6">OpenAI · GPT-6 Luna (prompts ≤272K tokens)</option><option value="7">OpenAI · GPT-5.5 (prompts ≤272K tokens)</option><option value="8">OpenAI · GPT-5.4 (prompts ≤272K tokens)</option><option value="9">OpenAI · GPT-5.4 mini</option><option value="10">Google · Gemini 4 Carbon</option><option value="11">Google · Gemini 4 Argon</option><option value="12">Google · Gemini 3.6 Flash</option><option value="-1">Custom prices</option></select>
   <div class="grid">
     <div><label for="priceIn">Input price ($ per 1M tokens)</label><input id="priceIn" type="number" min="0" step="0.01"></div>
     <div><label for="priceOut">Output price ($ per 1M tokens)</label><input id="priceOut" type="number" min="0" step="0.01"></div>
@@ -46,17 +46,17 @@ a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-de
 </div>
 
 <div class="card grid">
-  <div><div class="muted">Per request</div><div class="out" id="perReq">–</div></div>
-  <div><div class="muted">Per day</div><div class="out" id="perDayCost">–</div></div>
-  <div><div class="muted">Per month (30 days)</div><div class="out" id="perMonth">–</div></div>
-  <div><div class="muted">Per year</div><div class="out" id="perYear">–</div></div>
+  <div><div class="muted">Per request</div><div class="out" id="perReq">$0.0090</div></div>
+  <div><div class="muted">Per day</div><div class="out" id="perDayCost">$9.00</div></div>
+  <div><div class="muted">Per month (30 days)</div><div class="out" id="perMonth">$270</div></div>
+  <div><div class="muted">Per year</div><div class="out" id="perYear">$3,285</div></div>
 </div>
 
 <div class="card">
   <b>Same workload, every model (cheapest first)</b>
   <table><thead><tr><th>Provider</th><th>Model</th><th>In / Out per 1M</th><th>Per month</th><th>vs cheapest</th></tr></thead>
-  <tbody id="compare"></tbody></table>
-  <p class="muted">Standard (non-batch, non-cached) list prices, checked <span id="checked"></span>. Batch, caching, long-context and regional pricing differ; always confirm on the official pages: <span id="sources"></span>. 1 token ≈ 0.75 English words.</p>
+  <tbody id="compare"><tr><td>Anthropic</td><td>Claude Haiku 5.5 (prompts ≤100K tokens)</td><td>$0.1 / $0.5</td><td><b>$13.50</b></td><td>1.0×</td></tr><tr><td>OpenAI</td><td>GPT-6 Luna (prompts ≤272K tokens)</td><td>$0.1 / $0.5</td><td><b>$13.50</b></td><td>1.0×</td></tr><tr><td>Google</td><td>Gemini 3.6 Flash</td><td>$0.75 / $3.75</td><td><b>$101</b></td><td>7.5×</td></tr><tr><td>OpenAI</td><td>GPT-5.4 mini</td><td>$0.75 / $4.5</td><td><b>$113</b></td><td>8.3×</td></tr><tr><td>Anthropic</td><td>Claude Sonnet 5.5</td><td>$2 / $10</td><td><b>$270</b></td><td>20.0×</td></tr><tr><td>OpenAI</td><td>GPT-6.2 Sol (prompts ≤272K tokens)</td><td>$2 / $10</td><td><b>$270</b></td><td>20.0×</td></tr><tr><td>OpenAI</td><td>GPT-5.4 (prompts ≤272K tokens)</td><td>$2.5 / $15</td><td><b>$375</b></td><td>27.8×</td></tr><tr><td>Anthropic</td><td>Claude Opus 5.5</td><td>$4 / $20</td><td><b>$540</b></td><td>40.0×</td></tr><tr><td>Google</td><td>Gemini 4 Carbon</td><td>$4 / $20</td><td><b>$540</b></td><td>40.0×</td></tr><tr><td>Google</td><td>Gemini 4 Argon</td><td>$4 / $20</td><td><b>$540</b></td><td>40.0×</td></tr><tr><td>OpenAI</td><td>GPT-5.5 (prompts ≤272K tokens)</td><td>$5 / $30</td><td><b>$750</b></td><td>55.6×</td></tr><tr><td>Anthropic</td><td>Claude Fable 5.2</td><td>$8 / $40</td><td><b>$1,080</b></td><td>80.0×</td></tr><tr><td>OpenAI</td><td>GPT-6.3 Astra (prompts ≤272K tokens)</td><td>$8 / $40</td><td><b>$1,080</b></td><td>80.0×</td></tr></tbody></table>
+  <p class="muted">Standard (non-batch, non-cached) list prices, checked <span id="checked">2026-12-13</span>. Batch, caching, long-context and regional pricing differ; always confirm on the official pages: <span id="sources"><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic</a> · <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Google</a></span>. 1 token ≈ 0.75 English words.</p>
 </div>
 
 <div class="card">

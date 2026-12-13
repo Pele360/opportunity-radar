@@ -4,6 +4,8 @@
 // Gemini 4 Carbon from Google's 2026-11-10 launch post (both USD 4/20 from 2026-12-01). Gemini 3.6 Flash last checked 2026-12-11
 // (Google's pricing page was not reachable from the 2026-12-13 run). Every price is editable in the UI.
 // size = the provider's own positioning of the model (flagship / balanced / fast); used by the model picker.
+// AFTER EDITING: run `node tools/prerender/prerender.mjs` (copies the numbers into the tool pages' HTML for non-JS
+// crawlers; the "Prerender check" workflow fails if you forget) and `bash chrome-extension/build.sh`.
 // o200k = OpenAI model that tiktoken maps to the o200k_base encoding (GPT-5 family); only these rows get the exact count.
 const PRICES_CHECKED = "2026-12-13";
 const PRESETS = [

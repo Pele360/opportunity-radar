@@ -1,0 +1,32 @@
+# Fails if a free tool page's pre-rendered HTML no longer matches what its script shows
+# (e.g. docs/prices.js was edited without re-running the prerender). Read-only: never commits.
+# Fix: node tools/prerender/prerender.mjs, then commit the updated docs/*/index.html.
+name: Prerender check
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/prices.js"
+      - "docs/llm-cost-calculator/**"
+      - "docs/token-counter/**"
+      - "docs/model-picker/**"
+      - "docs/arabic-token-tax/**"
+      - "tools/prerender/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright + Chromium
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Check pre-rendered pages
+        run: node tools/prerender/prerender.mjs --check
