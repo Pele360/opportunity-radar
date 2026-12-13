@@ -16,6 +16,9 @@ on:
       - "docs/ai-translation-cost/**"
       - "docs/calc-common.js"
       - "tools/prerender/**"
+      - "tools/api/**"
+      - "docs/api/**"
+      - "mcp-server/**"
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,3 +37,17 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Check pre-rendered pages
         run: node tools/prerender/prerender.mjs --check
+  # Public price API (docs/api/llm-prices.json) + MCP server snapshot must match docs/prices.js,
+  # and the MCP server must pass its end-to-end test. No browser needed.
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Price API up to date
+        run: node tools/api/build-api.mjs --check
+      - name: MCP server end-to-end test (offline + live-list fallback)
+        run: node mcp-server/test.mjs

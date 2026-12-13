@@ -1,0 +1,14 @@
+{
+  "name": "llm-prices-mcp",
+  "version": "0.1.0",
+  "description": "MCP server: current Claude, GPT and Gemini API prices and cost estimates. Zero dependencies.",
+  "mcpName": "io.github.pele360/llm-prices",
+  "type": "module",
+  "bin": { "llm-prices-mcp": "llm-prices-mcp.mjs" },
+  "files": ["llm-prices-mcp.mjs", "llm-prices.json", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test.mjs" },
+  "keywords": ["mcp", "model-context-protocol", "llm", "pricing", "tokens", "claude", "gpt", "gemini", "cost"],
+  "homepage": "https://pele360.github.io/opportunity-radar/llm-cost-calculator/",
+  "repository": { "type": "git", "url": "git+https://github.com/Pele360/opportunity-radar.git", "directory": "mcp-server" }
+}
