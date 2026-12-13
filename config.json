@@ -10,31 +10,45 @@
   "tools": [
     {
       "name": "LLM API Cost Calculator",
-      "url": "llm-cost-calculator/"
+      "url": "llm-cost-calculator/",
+      "icon": "$",
+      "blurb": "Cost per request, day, month and year for every Claude, GPT and Gemini model, cheapest first."
     },
     {
       "name": "Token Counter & Prompt Cost Estimator",
-      "url": "token-counter/"
+      "url": "token-counter/",
+      "icon": "Tk",
+      "blurb": "Paste a prompt or document. See its tokens and what each call costs on every model."
     },
     {
       "name": "Which AI Model? Model Picker",
-      "url": "model-picker/"
+      "url": "model-picker/",
+      "icon": "?",
+      "blurb": "Answer 4 questions, get the cheapest model in the right size class and its monthly cost."
     },
     {
       "name": "Arabic Token Tax (measured)",
-      "url": "arabic-token-tax/"
+      "url": "arabic-token-tax/",
+      "icon": "ع",
+      "blurb": "How many more tokens Arabic uses than English, measured with real tokenizers."
     },
     {
       "name": "AI Chatbot Cost Calculator",
-      "url": "ai-chatbot-cost/"
+      "url": "ai-chatbot-cost/",
+      "icon": "Bot",
+      "blurb": "What a support chatbot costs per conversation and per month, vs a human team."
     },
     {
       "name": "AI Content Cost Calculator",
-      "url": "ai-content-cost/"
+      "url": "ai-content-cost/",
+      "icon": "Aa",
+      "blurb": "API cost per piece and per month for the content you publish, revisions included."
     },
     {
       "name": "AI Translation Cost Calculator",
-      "url": "ai-translation-cost/"
+      "url": "ai-translation-cost/",
+      "icon": "A文",
+      "blurb": "AI translation cost per 1,000 words and per month, next to human rates."
     }
   ]
 }

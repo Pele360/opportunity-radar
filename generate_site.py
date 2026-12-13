@@ -22,44 +22,36 @@ items = data["items"]
 maxv = max([x["velocity"] for x in items] or [1])
 esc = html.escape
 
-CSS = (
-    "body{font-family:'IBM Plex Mono',Menlo,Consolas,monospace;background:#F5F7F2;color:#101915;max-width:760px;margin:0 auto;padding:40px 20px;line-height:1.5}"
-    ".card{background:#fff;border:2px solid #101915;border-radius:6px;padding:20px;margin-bottom:18px}"
-    ".score{color:#2743E3;font-weight:bold;font-size:20px}"
-    ".bar{height:10px;background:#D8DED6;border:1px solid #101915;border-radius:2px}"
-    ".fill{height:100%;background:#2743E3}"
-    "a{color:#2743E3}"
-    "a.btn{display:inline-block;background:#2743E3;color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;margin:4px 8px 4px 0;font-weight:bold}"
-    "a.btn.alt{background:#fff;color:#2743E3;border:2px solid #2743E3}"
-    ".muted{color:#66746C;font-size:13px}"
-    "footer{margin-top:30px;font-size:13px;color:#66746C}"
-)
+import site_chrome  # shared header/footer/fonts; styles in docs/assets/site.css
 
-# Calls to action (labels say exactly what the buyer gets)
-cta = []
-if news:
-    cta.append("<a class='btn' href='" + esc(news) + "'>Get this weekly by email</a>")
-cta.append("<a class='btn alt' href='feed.xml'>Follow via RSS</a>")
-if prem:
-    cta.append("<a class='btn' href='" + esc(prem) + "'>" + esc(prem_label) + "</a>")
-if spons:
-    cta.append("<a class='btn alt' href='mailto:" + esc(spons) + "'>Sponsor this radar</a>")
-for t in tools:
-    cta.append("<a class='btn alt' href='" + esc(t["url"]) + "'>Free: " + esc(t["name"]) + "</a>")
-links = "".join(cta)
-blurb = ("<p class='muted'>" + esc(prem_blurb) + "</p>") if (prem and prem_blurb) else ""
+
+def fmt_num(v):
+    return ("{:,.0f}".format(v)) if v >= 100 else ("{:,.1f}".format(v).rstrip("0").rstrip("."))
+
+
+def split_name(name):
+    owner, _, repo = name.partition("/")
+    return (owner, repo) if repo else ("", name)
 
 
 def make_card(i, it):
     pct = max(min(it["velocity"] / maxv * 100, 100), 2)
+    owner, repo = split_name(it["name"])
     ideas_html = "".join("<li>" + esc(x) + "</li>" for x in it["ideas"])
-    reasons = esc("; ".join(it["reasons"]))
+    chips = "".join("<span>" + esc(r) + "</span>" for r in it["reasons"])
     return (
-        "<div class='card' id='p" + str(i) + "'><b>" + str(i).zfill(2) + "</b> <a href='" + esc(it["url"]) + "'>"
-        + esc(it["name"]) + "</a> <span class='score'>" + str(it["score"]) + "/100</span><p>" + esc(it["description"])
-        + "</p><div>Momentum: " + str(it["velocity"]) + " stars/day (" + str(it["stars"]) + " total)</div>"
-        "<div class='bar'><div class='fill' style='width:" + str(round(pct, 1)) + "%'></div></div>"
-        "<p class='muted'>" + reasons + "</p><b>Money angles</b><ul>" + ideas_html + "</ul></div>"
+        "<article class='card project' id='p" + str(i) + "'><div class='top'>"
+        "<span class='rank'>#" + str(i).zfill(2) + "</span>"
+        "<h3><a href='" + esc(it["url"]) + "'>" + ("<span class='owner'>" + esc(owner) + "/</span>" if owner else "")
+        + esc(repo) + "</a></h3>"
+        "<div class='ring' style='--p:" + str(it["score"]) + "' title='Score " + str(it["score"]) + "/100'><b>"
+        + str(it["score"]) + "</b></div></div>"
+        "<p class='desc'>" + esc(it["description"]) + "</p>"
+        "<div class='momentum'><strong>" + fmt_num(it["velocity"]) + "</strong> stars/day"
+        "<div class='track'><div class='fill' style='width:" + str(round(pct, 1)) + "%'></div></div>"
+        + "{:,}".format(it["stars"]) + " total</div>"
+        "<div class='chips'>" + chips + "</div>"
+        "<div class='angles'><h4>Money angles</h4><ul>" + ideas_html + "</ul></div></article>"
     )
 
 
@@ -68,10 +60,15 @@ tp_item = next((x for x in items if x["name"] == tp), None)
 tonight_html = ""
 if tp_item:
     tonight_html = (
-        "<div class='card' style='border-color:#2743E3'><b style='color:#2743E3'>TONIGHT'S BEST PLAY</b><h2>"
-        + esc(tp_item["name"]) + "</h2><p>" + esc(tp_item["ideas"][0]) + "</p>"
-        "<p class='muted'>Step-by-step: install it, get one real result, package your setup, post it honestly where the "
-        "project's users are.</p></div>"
+        "<section class='card feature play' aria-labelledby='tonight'><div>"
+        "<span class='chip'>Tonight's best play</span>"
+        "<h2 id='tonight'><a href='" + esc(tp_item["url"]) + "' style='color:inherit;text-decoration:none'>"
+        + esc(tp_item["name"]) + "</a></h2>"
+        "<p class='idea'>" + esc(tp_item["ideas"][0]) + "</p>"
+        "<ol class='steps'><li><span>1</span>Install it</li><li><span>2</span>Get one real result</li>"
+        "<li><span>3</span>Package your setup</li><li><span>4</span>Post it honestly where its users are</li></ol>"
+        "</div><div class='ring lg' style='--p:" + str(tp_item["score"]) + "'><div><b>" + str(tp_item["score"])
+        + "</b><small>/100</small></div></div></section>"
     )
 
 desc = (
@@ -101,23 +98,63 @@ head = (
     "<link rel='icon' href='favicon.svg' type='image/svg+xml'><link rel='icon' href='favicon.ico' sizes='32x32'>"
     "<link rel='apple-touch-icon' href='apple-touch-icon.png'>"
     "<script type='application/ld+json'>" + json.dumps(ld).replace("</", "<\\/") + "</script>"
-    "<style>" + CSS + "</style></head><body>"
+    + site_chrome.head_links("") + "</head><body>"
+)
+
+# Calls to action (labels say exactly what the visitor gets)
+cta = ["<a class='btn' href='#projects'>See today's top " + str(len(items)) + "</a>"]
+if news:
+    cta.append("<a class='btn' href='" + esc(news) + "'>Get this weekly by email</a>")
+cta.append("<a class='btn' href='feed.xml'>Follow via RSS</a>")
+if spons:
+    cta.append("<a class='btn' href='mailto:" + esc(spons) + "'>Sponsor this radar</a>")
+
+top_score = max([x["score"] for x in items] or [0])
+stats = (
+    "<div class='stats'>"
+    "<div class='stat'><div class='label'>Projects today</div><div class='value'>" + str(len(items)) + "</div></div>"
+    "<div class='stat'><div class='label'>Top momentum</div><div class='value'>" + fmt_num(maxv)
+    + "<span class='muted'> ★/day</span></div></div>"
+    "<div class='stat'><div class='label'>Top score</div><div class='value'>" + str(top_score)
+    + "<span class='muted'>/100</span></div></div>"
+    "<div class='stat'><div class='label'>Rescans</div><div class='value'>5h</div></div></div>"
 )
 header = (
-    "<div style='color:#2743E3;font-weight:bold'>Scan date " + esc(data["date"]) + " - auto-updates every 5 hours</div>"
-    "<h1>" + esc(title) + "</h1><p>" + esc(tagline) + "</p>" + links + blurb
+    site_chrome.header("") + "<main class='page wide'><section class='hero'>"
+    "<span class='tag'>Scan " + esc(data["date"]) + " · auto-updates every 5 hours</span>"
+    "<h1>Today's fastest-rising GitHub projects, <span class='grad'>scored for the money-making gaps</span></h1>"
+    "<p class='lead'>Every 5 hours we find the GitHub projects gaining stars fastest, score each one for momentum, "
+    "ecosystem fit and the commercial gap around it, and list concrete money angles to research.</p><div>" + "".join(cta) + "</div>" + stats + "</section>"
+)
+projects_html = (
+    "<div class='section-head' id='projects'><h2>Today's top " + str(len(items)) + "</h2>"
+    "<p>Score = momentum + ecosystem angle + commercial gap · data: public GitHub API</p></div>"
+    "<div class='projects'>" + "".join(make_card(i, it) for i, it in enumerate(items, 1)) + "</div>"
 )
 tools_html = ""
 if tools:
-    tools_html = "<p><b>Free tools:</b> " + " · ".join(
-        "<a href='" + esc(t["url"]) + "'>" + esc(t["name"]) + "</a>" for t in tools) + "</p>"
+    tools_html = (
+        "<div class='section-head' id='tools'><h2>Free AI cost tools</h2>"
+        "<p>Run in your browser · nothing uploaded · prices checked monthly</p></div><div class='tools'>"
+        + "".join(
+            "<a class='tool' href='" + esc(t["url"]) + "'><span class='ico'>" + esc(t.get("icon", "→")) + "</span>"
+            "<b>" + esc(t["name"]) + "</b><span>" + esc(t.get("blurb", "")) + "</span><span class='go'>Open tool →</span></a>"
+            for t in tools)
+        + "</div>"
+    )
+band = ""
+if prem:
+    band = (
+        "<section class='band'><h2>Put these trends to work this week</h2><p>" + esc(prem_blurb or prem_label) + "</p>"
+        "<a class='btn' href='" + esc(prem) + "'>" + esc(prem_label) + "</a>"
+        + ("<a class='btn' href='#tools'>Browse the free tools</a>" if tools else "") + "</section>"
+    )
 footer = (
-    "<footer>" + tools_html + "<p>Score = momentum + ecosystem angle + commercial gap. Data: public GitHub API. "
-    "Raw data: <a href='data.json'>data.json</a> · <a href='feed.xml'>RSS</a></p>"
-    "<p>Money angles are ideas to research, not income promises.</p></footer></body></html>"
+    "<p class='muted' style='margin-top:28px'>Money angles are ideas to research, not income promises.</p></main>"
+    + site_chrome.footer("") + "</body></html>"
 )
 
-page = head + header + tonight_html + "".join(make_card(i, it) for i, it in enumerate(items, 1)) + footer
+page = head + header + tonight_html + projects_html + tools_html + band + footer
 os.makedirs("docs", exist_ok=True)
 open("docs/index.html", "w").write(page)
 
