@@ -11,6 +11,10 @@ on:
       - "docs/token-counter/**"
       - "docs/model-picker/**"
       - "docs/arabic-token-tax/**"
+      - "docs/ai-chatbot-cost/**"
+      - "docs/ai-content-cost/**"
+      - "docs/ai-translation-cost/**"
+      - "docs/calc-common.js"
       - "tools/prerender/**"
   workflow_dispatch:
 permissions:

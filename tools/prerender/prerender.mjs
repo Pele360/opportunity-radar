@@ -28,6 +28,9 @@ const PAGES = {
   "llm-cost-calculator": ["preset", "perReq", "perDayCost", "perMonth", "perYear", "compare", "checked", "sources"],
   "token-counter": ["compare", "checked", "sources"],
   "model-picker": ["pickName", "pickMonth", "pickK", "why", "alts", "table", "checked", "sources"],
+  "ai-chatbot-cost": ["preset", "perConv", "perMonth", "humanMonth", "share", "compare", "checked", "sources"],
+  "ai-content-cost": ["preset", "perPiece", "perMonth", "perYear", "wordsMonth", "compare", "checked", "sources"],
+  "ai-translation-cost": ["preset", "per1k", "perMonth", "humanMonth", "share", "compare", "checked", "sources"],
   "arabic-token-tax": ["r_o200k", "r_cl100k", "d_o200k", "d_cl100k", "ar_o200k", "ar_cl100k", "measured", "lib", "rows", "bills"],
 };
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
