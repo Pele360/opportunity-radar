@@ -61,7 +61,7 @@ a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-de
   <p class="muted">How tokens are estimated: about 4 characters per token for English-style text (the common rule of thumb in provider docs),
   and about 2 characters per token for other scripts such as Arabic, Chinese or emoji. Real tokenizers differ by model, so the range shown is ±25%.</p>
   <p class="muted">Exact counts for OpenAI: press "Count exactly" to load o200k_base, the open tokenizer that OpenAI's tiktoken library uses for GPT-5 models.
-  OpenAI rows marked "exact" then use that count. On our <a href="../arabic-token-tax/">Arabic/English test texts</a> o200k_base averaged about 5 characters per token
+  GPT-5 rows marked "exact" then use that count; GPT-6 rows stay estimates because OpenAI has not said which tokenizer GPT-6 uses. On our <a href="../arabic-token-tax/">Arabic/English test texts</a> o200k_base averaged about 5 characters per token
   in English and 3.4 in Arabic, so the rule of thumb above runs high for OpenAI models, most of all for Arabic.
   Anthropic and Google do not publish their current tokenizers, so their rows stay estimates; for exact counts use their token-counting APIs.</p>
 </div>

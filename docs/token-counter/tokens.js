@@ -3,6 +3,7 @@
 // ~2 chars/token for other scripts. Shown with a ±25% range.
 // Optional exact count for OpenAI rows: on click, lazy-loads ../arabic-token-tax/o200k.js
 // (js-tiktoken + o200k_base, the encoding tiktoken maps GPT-5 models to), which defines window.o200kCount.
+// Only rows flagged o200k: true in ../prices.js use it; OpenAI has not published GPT-6's tokenizer.
 
 const $ = (id) => document.getElementById(id);
 const money = (v) =>
@@ -60,7 +61,7 @@ function render() {
     Math.ceil(tokens * 1.25).toLocaleString() : "";
 
   const rows = PRESETS.map((m) => {
-    const isExact = exact !== null && m.provider === "OpenAI";
+    const isExact = exact !== null && m.o200k === true;
     const inTok = isExact ? exact : tokens;
     const call = (inTok * m.input + outTok * m.output) / 1e6;
     return { ...m, call, isExact };
