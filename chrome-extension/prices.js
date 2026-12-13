@@ -1,9 +1,12 @@
 // Shared model price list for the free tools (calculator, token counter, model picker). Prices are USD per 1M tokens, standard tier.
 // Checked 2026-12-13 against official pages: Anthropic pricing docs (all Claude rows); OpenAI developers pricing + model compare
 // pages (all OpenAI rows; short context = prompts up to 272K tokens); Google: Gemini 4 Argon from ai.google.dev latest-model doc,
-// Gemini 4 Carbon from Google's 2026-11-10 launch post (both USD 4/20 from 2026-12-01). Gemini 3.6 Flash last checked 2026-12-11
-// (Google's pricing page was not reachable from the 2026-12-13 run). Every price is editable in the UI.
+// Gemini 4 Carbon from Google's 2026-11-10 launch post (both USD 4/20 from 2026-12-01). Gemini 3.8 Flash checked 2026-12-13 on
+// Google Cloud's Vertex AI pricing page (global endpoint): USD 0.75/3.75 through 2026-12-31, USD 1.50/7.50 from 2027-01-01
+// (same for 3.6 and 3.7 Flash; 3.8 replaced the 3.6 row). UPDATE THIS ROW ON 2027-01-01. Every price is editable in the UI.
 // size = the provider's own positioning of the model (flagship / balanced / fast); used by the model picker.
+// AFTER EDITING: run `node tools/prerender/prerender.mjs` (copies the numbers into the tool pages' HTML for non-JS
+// crawlers; the "Prerender check" workflow fails if you forget) and `bash chrome-extension/build.sh`.
 // o200k = OpenAI model that tiktoken maps to the o200k_base encoding (GPT-5 family); only these rows get the exact count.
 const PRICES_CHECKED = "2026-12-13";
 const PRESETS = [
@@ -19,7 +22,7 @@ const PRESETS = [
   { provider: "OpenAI", model: "GPT-5.4 mini", input: 0.75, output: 4.5, size: "fast", o200k: true },
   { provider: "Google", model: "Gemini 4 Carbon", input: 4, output: 20, size: "flagship" },
   { provider: "Google", model: "Gemini 4 Argon", input: 4, output: 20, size: "flagship" },
-  { provider: "Google", model: "Gemini 3.6 Flash", input: 0.75, output: 3.75, size: "fast" },
+  { provider: "Google", model: "Gemini 3.8 Flash (to $1.50/$7.50 on 2027-01-01)", input: 0.75, output: 3.75, size: "fast" },
 ];
 const SOURCES = [
   ["Anthropic", "https://platform.claude.com/docs/en/about-claude/pricing"],
