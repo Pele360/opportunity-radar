@@ -1,0 +1,29 @@
+# Pings IndexNow (Bing, Yandex and others) with the site pages a push changed, a few minutes after
+# GitHub Pages has had time to deploy them. Scan commits made by the bot do not trigger workflows,
+# so scan.yml pings for the homepage itself.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**/*.html", "docs/*.html"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Wait for Pages to deploy
+        run: sleep 120
+      - name: Submit changed pages
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            files=$(git ls-files 'docs/*.html' 'docs/**/*.html')
+          else
+            files=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- 'docs/*.html' 'docs/**/*.html')
+          fi
+          python3 tools/indexnow.py $files

@@ -68,3 +68,9 @@ jobs:
           git diff --staged --quiet || git commit -m "Scan + launch drafts"
           git pull --rebase
           git push
+
+      - name: Tell search engines the homepage changed (IndexNow)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          sleep 90
+          python tools/indexnow.py docs/index.html
