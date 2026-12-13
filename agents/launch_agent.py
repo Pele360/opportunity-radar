@@ -33,7 +33,10 @@ Then write launch post drafts: one X post, one Reddit post (note: check the subr
 one GitHub Discussions reply that gives real help first. Then write a Gumroad listing ready to paste: Name, Price, a one-line Summary, a Description
 (what the buyer gets, who it is for, what it is not, a clear unofficial-guide notice), up to 5 Tags, and a
 refund line. No hype, no income claims, no fake testimonials. The creator has not tested anything yet: never
-call the guide, prompts or steps "tested", "verified" or "proven" in the guide, posts or listing.
+call the guide, prompts or steps "tested", "verified" or "proven" in the guide, posts or listing, and never
+say the creator tried, used or ran the project ("notes from trying", "I used", "worked for me").
+Use no author or date placeholders such as [CREATOR NAME] or [DATE]: say "this independent guide" or "the
+author". Fill-in slots inside prompts for the buyer (like [FILE]) are fine.
 Respect the project's license and name it; the product sells the creator's own guide, not the project."""
 
 
