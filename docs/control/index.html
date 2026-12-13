@@ -65,7 +65,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--mute);font-size:1
       <div class="stat"><b id="s-last">…</b><span>Last scan</span></div>
       <div class="stat"><b id="s-pick">…</b><span>Tonight's best play</span></div>
       <div class="stat"><b id="s-drafts">…</b><span>Product drafts</span></div>
-      <div class="stat"><b id="s-key">…</b><span>Secrets the agent needs</span></div>
+      <div class="stat"><b id="s-key">…</b><span>API key in drafts repo</span></div>
     </div>
   </section>
 
@@ -101,7 +101,7 @@ footer{max-width:1240px;margin:0 auto;padding:20px;color:var(--mute);font-size:1
         <p class="note">The token is sent only to api.github.com, never to raw files or anywhere else. Unless you tick Remember, it is gone when you close the tab.</p>
       </details>
       <div class="row">
-        <a class="btn" href="https://github.com/Pele360/opportunity-radar/settings/secrets/actions">Add API key secret</a>
+        <a class="btn" href="https://github.com/Pele360/opportunity-radar-drafts/settings/secrets/actions/new">Add API key to drafts repo</a>
         <a class="btn" href="https://github.com/Pele360/opportunity-radar/actions">Actions on GitHub</a>
         <a class="btn" href="../">Public site</a>
       </div>
@@ -166,8 +166,8 @@ async function load(){
     $('s-drafts').textContent=rows.length;
     const u=f=>`https://github.com/${DR}/blob/main/products/${esc(f)}`;
     $('prods').innerHTML=rows.length?'<table class="stack"><thead><tr><th>Product</th><th>Price</th><th>Drafted</th><th>Files</th></tr></thead><tbody>'+rows.map(m=>`<tr><td>${esc(m[2])}<br><small class="note">${esc(m[6])}</small></td><td>${esc(m[4])}</td><td>${esc(m[1])}</td><td><a href="${u(m[3])}">Guide</a> · <a href="${u(m[5])}">Posts</a> · <a href="${u(m[3].replace(/guide\.md$/,'listing.md'))}">Listing</a></td></tr>`).join('')+'</tbody></table>':'None yet.';
-  }).catch(e=>{$('s-drafts').textContent=token?'0':'Connect';$('prods').innerHTML=token?'None found. Drafts are saved to the private repo <b>opportunity-radar-drafts</b> once the <b>DRAFTS_TOKEN</b> and <b>ANTHROPIC_API_KEY</b> secrets are set, and your token can read that repo.':'Drafts are private. Connect with a token that can read <b>opportunity-radar-drafts</b> to see them.'});
-  if(token){gh('/actions/secrets').then(d=>{const n=d.secrets.map(s=>s.name),miss=['ANTHROPIC_API_KEY','DRAFTS_TOKEN'].filter(k=>!n.includes(k));$('s-key').textContent=miss.length?'Missing: '+miss.join(', '):'All set';$('s-key').className=miss.length?'off':'on'}).catch(()=>{$('s-key').textContent='Can’t check'})}
+  }).catch(e=>{$('s-drafts').textContent=token?'0':'Connect';$('prods').innerHTML=token?'None found. Drafts are saved to the private repo <b>opportunity-radar-drafts</b> once that repo has an <b>ANTHROPIC_API_KEY</b> secret, and your token can read that repo.':'Drafts are private. Connect with a token that can read <b>opportunity-radar-drafts</b> to see them.'});
+  if(token){fetch('https://api.github.com/repos/'+DR+'/actions/secrets',{headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token}}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const has=d.secrets.some(s=>s.name==='ANTHROPIC_API_KEY');$('s-key').textContent=has?'Set':'Missing';$('s-key').className=has?'on':'off'}).catch(()=>{$('s-key').textContent='Can’t check'})}
   else $('s-key').textContent='Connect to check';
 }
 
