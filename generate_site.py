@@ -53,7 +53,8 @@ def make_card(i, it):
         "<div class='track'><div class='fill' style='width:" + str(round(pct, 1)) + "%'></div></div>"
         + "{:,}".format(it["stars"]) + " total</div>"
         "<div class='chips'>" + chips + "</div>"
-        "<div class='angles'><h4>Money angles</h4><ul>" + ideas_html + "</ul></div></article>"
+        "<div class='angles'><h4>Money angles</h4><ul>" + ideas_html + "</ul></div>"
+        "<p class='muted'><a href='p/" + it["name"].replace("/", "--").lower() + "/'>Details and history →</a></p></article>"
     )
 
 
@@ -161,6 +162,100 @@ page = head + header + tonight_html + projects_html + tools_html + band + footer
 os.makedirs("docs", exist_ok=True)
 open("docs/index.html", "w").write(page)
 
+# Project pages: one page per project ever spotted, kept across scans (docs/p/<owner>--<repo>/).
+# Each scan updates the projects it sees; older ones stay as an archive. Index of all: docs/p/index.json.
+P_DIR = "docs/p"
+os.makedirs(P_DIR, exist_ok=True)
+p_index_path = os.path.join(P_DIR, "index.json")
+p_index = json.load(open(p_index_path)) if os.path.exists(p_index_path) else {}
+for it in items:
+    rec = p_index.get(it["name"], {"first_seen": data["date"]})
+    rec.update({k: it[k] for k in ("score", "stars", "velocity", "description", "reasons", "ideas", "url")})
+    rec["last_seen"] = data["date"]
+    p_index[it["name"]] = rec
+json.dump(p_index, open(p_index_path, "w"), indent=1, sort_keys=True)
+
+
+def slug(name):
+    return name.replace("/", "--").lower()
+
+
+def full_desc(d):
+    # The scanner keeps the first 200 characters of GitHub's description: mark the cut.
+    return d.rstrip() + "…" if len(d) >= 200 else d
+
+
+def offer_band(prefix):
+    out = ""
+    if prem:
+        out += "<a class='btn' href='" + esc(prem) + "'>" + esc(prem_label) + "</a>"
+    if svc and svc_label:
+        out += "<a class='btn' href='" + esc(svc) + "'>" + esc(svc_label) + "</a>"
+    return ("<section class='band'><h2>Put it to work</h2><p>" + esc(prem_blurb or prem_label) + "</p>" + out
+            + "<a class='btn' href='" + prefix + "#tools'>Free AI cost tools</a></section>") if out else ""
+
+
+def project_page(name, r):
+    owner, repo = split_name(name)
+    url = site_url + "p/" + slug(name) + "/"
+    t = repo + " by " + owner + ": growth, what it does and ways to build on it"
+    d = (repo + " (" + name + ") is gaining " + fmt_num(r["velocity"]) + " GitHub stars a day. What it does, why it is "
+         "rising and concrete ways to build on or monetize it. Spotted " + r["first_seen"] + ".")
+    ld = {"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": repo, "codeRepository": r["url"],
+          "description": r["description"], "author": {"@type": "Person" if owner else "Organization", "name": owner}}
+    stale = r["last_seen"] != data["date"]
+    return (
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+        "<title>" + esc(t) + "</title><meta name='description' content='" + esc(d) + "'>"
+        "<link rel='canonical' href='" + esc(url) + "'>"
+        "<meta property='og:type' content='article'><meta property='og:title' content='" + esc(t) + "'>"
+        "<meta property='og:description' content='" + esc(d) + "'><meta property='og:url' content='" + esc(url) + "'>"
+        "<meta name='twitter:card' content='summary'>"
+        "<link rel='icon' href='../../favicon.svg' type='image/svg+xml'><link rel='icon' href='../../favicon.ico' sizes='32x32'>"
+        "<script type='application/ld+json'>" + json.dumps(ld).replace("</", "<\\/") + "</script>"
+        + site_chrome.head_links("../../") + "</head><body>" + site_chrome.header("../../")
+        + "<main class='page'><section class='hero'><span class='tag'>Spotted " + esc(r["first_seen"])
+        + (" · last seen " + esc(r["last_seen"]) if stale else " · in today's radar") + "</span>"
+        "<h1>" + esc(repo) + "</h1><p class='muted'>by " + esc(owner) + "</p>"
+        "<p class='lead'>" + esc(full_desc(r["description"])) + "</p>"
+        "<a class='btn' href='" + esc(r["url"]) + "'>View on GitHub</a></section>"
+        "<div class='stats'><div class='stat'><div class='label'>Stars/day</div><div class='value'>" + fmt_num(r["velocity"])
+        + "</div></div><div class='stat'><div class='label'>Stars</div><div class='value'>" + "{:,}".format(r["stars"])
+        + "</div></div><div class='stat'><div class='label'>Radar score</div><div class='value'>" + str(r["score"])
+        + "<span class='muted'>/100</span></div></div></div>"
+        "<section class='card'><h2>Why it scored</h2><div class='chips'>"
+        + "".join("<span>" + esc(x) + "</span>" for x in r["reasons"]) + "</div></section>"
+        "<section class='card'><h2>Ways to build on it</h2><ul>" + "".join("<li>" + esc(x) + "</li>" for x in r["ideas"])
+        + "</ul><p class='muted'>Ideas to research, not income promises. Check the project's license before selling "
+        "anything built on it.</p></section>"
+        + offer_band("../../")
+        + "<p class='muted'>Numbers are from the public GitHub API on the date shown. "
+        "<a href='../'>All tracked projects</a> · <a href='../../'>Today's radar</a></p></main>"
+        + site_chrome.footer("../../") + "</body></html>"
+    )
+
+
+for name, r in p_index.items():
+    os.makedirs(os.path.join(P_DIR, slug(name)), exist_ok=True)
+    open(os.path.join(P_DIR, slug(name), "index.html"), "w").write(project_page(name, r))
+
+ordered = sorted(p_index.items(), key=lambda kv: (kv[1]["last_seen"], kv[1]["velocity"]), reverse=True)
+hub_t = "Every fast-rising GitHub project " + title + " has tracked"
+open(os.path.join(P_DIR, "index.html"), "w").write(
+    "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>"
+    "<title>" + esc(hub_t) + "</title><meta name='description' content='" + esc(str(len(p_index)) + " fast-rising GitHub "
+    "projects spotted by " + title + ", with growth, what each does and ways to build on it.") + "'>"
+    "<link rel='canonical' href='" + esc(site_url + "p/") + "'>"
+    "<link rel='icon' href='../favicon.svg' type='image/svg+xml'>" + site_chrome.head_links("../") + "</head><body>"
+    + site_chrome.header("../") + "<main class='page'><section class='hero'><h1>All tracked projects</h1>"
+    "<p class='lead'>" + str(len(p_index)) + " fast-rising GitHub projects, newest sightings first.</p></section>"
+    "<section class='card'><ul>" + "".join(
+        "<li><a href='" + slug(n) + "/'>" + esc(n) + "</a> <span class='muted'>· " + fmt_num(r["velocity"])
+        + " stars/day · last seen " + esc(r["last_seen"]) + "</span></li>" for n, r in ordered)
+    + "</ul></section>" + offer_band("../") + "</main>" + site_chrome.footer("../") + "</body></html>"
+)
+
 # RSS feed: one entry per scan, so readers get each new edition
 now = datetime.datetime.now(datetime.timezone.utc)
 pub = now.strftime("%a, %d %b %Y %H:%M:%S +0000")
@@ -188,6 +283,9 @@ open("docs/sitemap.xml", "w").write(
     "<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>"
     "<url><loc>" + esc(site_url) + "</loc><lastmod>" + now.date().isoformat() + "</lastmod><changefreq>hourly</changefreq></url>"
     + "".join("<url><loc>" + esc(site_url + t["url"]) + "</loc></url>" for t in tools if not t["url"].startswith("http"))
+    + "<url><loc>" + esc(site_url) + "p/</loc></url>"
+    + "".join("<url><loc>" + esc(site_url + "p/" + slug(n) + "/") + "</loc><lastmod>" + esc(r["last_seen"])
+              + "</lastmod></url>" for n, r in p_index.items())
     + "</urlset>"
 )
 open("docs/robots.txt", "w").write("User-agent: *\nAllow: /\nSitemap: " + site_url + "sitemap.xml\n")
