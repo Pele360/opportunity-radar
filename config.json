@@ -23,6 +23,18 @@
     {
       "name": "Arabic Token Tax (measured)",
       "url": "arabic-token-tax/"
+    },
+    {
+      "name": "AI Chatbot Cost Calculator",
+      "url": "ai-chatbot-cost/"
+    },
+    {
+      "name": "AI Content Cost Calculator",
+      "url": "ai-content-cost/"
+    },
+    {
+      "name": "AI Translation Cost Calculator",
+      "url": "ai-translation-cost/"
     }
   ]
 }

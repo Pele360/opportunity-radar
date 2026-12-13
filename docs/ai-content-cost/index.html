@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Content Cost Calculator: cost to write blog posts, product descriptions and social posts with AI</title>
+<meta name="description" content="Free calculator: what it costs to generate blog posts, product descriptions, social posts or emails with Claude, GPT or Gemini APIs, per piece and per month, including revisions. Prices checked December 2026.">
+<link rel="canonical" href="https://pele360.github.io/opportunity-radar/ai-content-cost/">
+<meta property="og:title" content="AI Content Cost Calculator">
+<meta property="og:description" content="Cost per blog post, product description or social post written by Claude, GPT or Gemini, with revisions.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pele360.github.io/opportunity-radar/ai-content-cost/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "AI Content Cost Calculator", "url": "https://pele360.github.io/opportunity-radar/ai-content-cost/", "description": "Cost per blog post, product description or social post written by Claude, GPT or Gemini, with revisions.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isPartOf": {"@type": "WebSite", "name": "Opportunity Radar", "url": "https://pele360.github.io/opportunity-radar/"}}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+body{font-family:'IBM Plex Mono',Menlo,Consolas,monospace;background:#F5F7F2;color:#101915;max-width:820px;margin:0 auto;padding:36px 18px;line-height:1.5}
+h1{margin:.2em 0}.tag{color:#2743E3;font-weight:bold}
+.card{background:#fff;border:2px solid #101915;border-radius:6px;padding:18px;margin:16px 0}
+label{display:block;font-size:13px;color:#4a5751;margin-top:10px}
+input,select{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:2px solid #101915;border-radius:4px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.out{font-size:22px;font-weight:bold;color:#2743E3}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #D8DED6;padding:6px 4px;text-align:left}
+a{color:#2743E3}a.btn{display:inline-block;background:#2743E3;color:#fff;text-decoration:none;padding:10px 16px;border-radius:4px;font-weight:bold;margin:4px 8px 4px 0}
+.muted{color:#66746C;font-size:12px}
+</style>
+</head>
+<body>
+<div class="tag">FREE TOOL · by Opportunity Radar</div>
+<h1>AI Content Cost Calculator</h1>
+<p>How much does it cost to have AI write your content? Pick a content type, how many pieces a month and how many drafts each, and see the API cost per piece and per month for every major model.</p>
+<div class="card">
+  <label for="preset">Model</label><select id="preset"><option value="0">Anthropic · Claude Fable 5.2</option><option value="1">Anthropic · Claude Opus 5.5</option><option value="2">Anthropic · Claude Sonnet 5.5</option><option value="3">Anthropic · Claude Haiku 5.5 (prompts ≤100K tokens)</option><option value="4">OpenAI · GPT-6.3 Astra (prompts ≤272K tokens)</option><option value="5">OpenAI · GPT-6.2 Sol (prompts ≤272K tokens)</option><option value="6">OpenAI · GPT-6 Luna (prompts ≤272K tokens)</option><option value="7">OpenAI · GPT-5.5 (prompts ≤272K tokens)</option><option value="8">OpenAI · GPT-5.4 (prompts ≤272K tokens)</option><option value="9">OpenAI · GPT-5.4 mini</option><option value="10">Google · Gemini 4 Carbon</option><option value="11">Google · Gemini 4 Argon</option><option value="12">Google · Gemini 3.8 Flash (to $1.50/$7.50 on 2027-01-01)</option></select>
+  <label for="kind">Content type</label><select id="kind">
+    <option value="1200">Blog post (≈1,200 words)</option><option value="120">Product description (≈120 words)</option>
+    <option value="60">Social post (≈60 words)</option><option value="200">Email (≈200 words)</option><option value="0">Custom length</option></select>
+  <div class="grid"><div><label for="words">Words per piece</label><input id="words" type="number" min="0" step="1" value="1200"></div><div><label for="pieces">Pieces per month</label><input id="pieces" type="number" min="0" step="1" value="30"></div><div><label for="drafts">Drafts per piece (1 = no revision)</label><input id="drafts" type="number" min="0" step="1" value="2"></div><div><label for="promptTok">Instruction + example tokens per call</label><input id="promptTok" type="number" min="0" step="1" value="800"></div></div>
+</div>
+<div class="card grid">
+  <div><div class="muted">Per piece</div><div class="out" id="perPiece">$0.0384</div></div>
+  <div><div class="muted">Per month</div><div class="out" id="perMonth">$1.15</div></div>
+  <div><div class="muted">Per year</div><div class="out" id="perYear">$13.82</div></div>
+  <div><div class="muted">Words generated per month</div><div class="out" id="wordsMonth">36,000</div></div>
+</div>
+<div class="card">
+  <b>Every model, cheapest first</b>
+  <table><thead><tr><th>Provider</th><th>Model</th><th>Per piece</th><th>Per month</th></tr></thead>
+  <tbody id="compare"><tr><td>Anthropic</td><td>Claude Haiku 5.5 (prompts ≤100K tokens)</td><td>$0.0019</td><td><b>$0.0576</b></td></tr><tr><td>OpenAI</td><td>GPT-6 Luna (prompts ≤272K tokens)</td><td>$0.0019</td><td><b>$0.0576</b></td></tr><tr><td>Google</td><td>Gemini 3.8 Flash (to $1.50/$7.50 on 2027-01-01)</td><td>$0.0144</td><td><b>$0.4320</b></td></tr><tr><td>OpenAI</td><td>GPT-5.4 mini</td><td>$0.0168</td><td><b>$0.5040</b></td></tr><tr><td>Anthropic</td><td>Claude Sonnet 5.5</td><td>$0.0384</td><td><b>$1.15</b></td></tr><tr><td>OpenAI</td><td>GPT-6.2 Sol (prompts ≤272K tokens)</td><td>$0.0384</td><td><b>$1.15</b></td></tr><tr><td>OpenAI</td><td>GPT-5.4 (prompts ≤272K tokens)</td><td>$0.0560</td><td><b>$1.68</b></td></tr><tr><td>Anthropic</td><td>Claude Opus 5.5</td><td>$0.0768</td><td><b>$2.30</b></td></tr><tr><td>Google</td><td>Gemini 4 Carbon</td><td>$0.0768</td><td><b>$2.30</b></td></tr><tr><td>Google</td><td>Gemini 4 Argon</td><td>$0.0768</td><td><b>$2.30</b></td></tr><tr><td>OpenAI</td><td>GPT-5.5 (prompts ≤272K tokens)</td><td>$0.1120</td><td><b>$3.36</b></td></tr><tr><td>Anthropic</td><td>Claude Fable 5.2</td><td>$0.1536</td><td><b>$4.61</b></td></tr><tr><td>OpenAI</td><td>GPT-6.3 Astra (prompts ≤272K tokens)</td><td>$0.1536</td><td><b>$4.61</b></td></tr></tbody></table>
+  <p class="muted">Standard (non-batch, non-cached) list prices, checked <span id="checked">2026-12-13</span>. Caching and batch discounts can cut these a lot; confirm on the official pages: <span id="sources"><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic</a> · <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Google</a></span>.</p>
+</div>
+<div class="card">
+  <b>Want the AI to do the work, not just cost less?</b>
+  <p>The Solo Business Skill Pack gives Claude, ChatGPT or a coding agent 4 ready-made skills: copywriting, SEO blogging, support replies and social repurposing.</p>
+  <a class="btn" href="https://htoomee.gumroad.com/l/leumxa">Get the Skill Pack ($19)</a>
+  <a class="btn" href="../">See today's fastest-rising GitHub projects</a>
+  <p class="muted">More free tools: <a href="../llm-cost-calculator/">LLM API Cost Calculator</a> · <a href="../token-counter/">Token Counter</a> · <a href="../model-picker/">Model Picker</a>.</p>
+</div>
+<p class="muted">Estimates only. Token counts use 1 token ≈ 0.75 English words. Not affiliated with Anthropic, OpenAI or Google.</p>
+<script src="../prices.js"></script>
+<script src="../calc-common.js"></script>
+<script src="calc.js"></script>
+</body>
+</html>
