@@ -19,8 +19,10 @@ extension works offline, collects no data and needs no permissions.
 1. Register a Chrome Web Store developer account (one-time registration fee) at
    https://chrome.google.com/webstore/devconsole
 2. Upload `docs/llm-cost-calculator/llm-cost-calculator-extension.zip` from this repo.
-3. Paste the listing text above, add the 128px icon and three screenshots (calculator, token counter and model picker tabs), submit for review.
+3. Paste the listing text above, add the 128px icon (`chrome-extension/icons/128.png`) and the three ready-made
+   1280x800 screenshots in `chrome-extension/store-assets/` (1-cost-calculator, 2-token-counter, 3-model-picker),
+   submit for review. Regenerate the screenshots after a popup or price change: see `tools/store-shots/shots.js`.
 
 Keep prices current: prices live in `docs/prices.js` (shared with the web calculator and token counter).
 After changing them, run `bash chrome-extension/build.sh` (copies prices.js and rebuilds the zip) and bump
-`version` in manifest.json before re-uploading. Current version: 1.2.0 (adds the Model picker tab; 1.1.0 added the Token counter tab).
+`version` in manifest.json before re-uploading. Current version: 1.2.2 (13-model price list; 1.2.0 added the Model picker tab, 1.1.0 the Token counter tab).
