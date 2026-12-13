@@ -15,6 +15,8 @@ news = cfg.get("newsletter_url", "")
 prem = cfg.get("premium_url", "")
 prem_label = cfg.get("premium_label", "Get the Solo Business Skill Pack ($19)")
 prem_blurb = cfg.get("premium_blurb", "")
+svc = cfg.get("service_url", "")  # optional done-for-you offer shown next to the premium button
+svc_label = cfg.get("service_label", "")
 spons = cfg.get("sponsor_email", "")
 tools = cfg.get("tools", [])  # list of {"name": ..., "url": ...}
 
@@ -147,6 +149,7 @@ if prem:
     band = (
         "<section class='band'><h2>Put these trends to work this week</h2><p>" + esc(prem_blurb or prem_label) + "</p>"
         "<a class='btn' href='" + esc(prem) + "'>" + esc(prem_label) + "</a>"
+        + ("<a class='btn' href='" + esc(svc) + "'>" + esc(svc_label) + "</a>" if svc and svc_label else "")
         + ("<a class='btn' href='#tools'>Browse the free tools</a>" if tools else "") + "</section>"
     )
 footer = (
