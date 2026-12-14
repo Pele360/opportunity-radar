@@ -17,7 +17,16 @@ current list prices instead of whatever the model remembers from training.
 
 ## Install
 
-Download this folder (or clone the repository) and point your client at `llm-prices-mcp.mjs`:
+**Claude Code (plugin, one step, no clone):**
+
+```
+/plugin install llm-prices --marketplace Pele360/opportunity-radar
+```
+
+On Claude Code versions before 2.1.275, run `/plugin marketplace add Pele360/opportunity-radar` first, then
+`/plugin install llm-prices@pele360`. The plugin runs this same file with your local `node` (18+).
+
+**Any other MCP client:** download this folder (or clone the repository) and point your client at `llm-prices-mcp.mjs`:
 
 ```bash
 git clone --depth 1 https://github.com/Pele360/opportunity-radar.git
@@ -34,7 +43,7 @@ node opportunity-radar/mcp-server/llm-prices-mcp.mjs   # waits for an MCP client
 }
 ```
 
-**Claude Code:** `claude mcp add llm-prices -- node /full/path/to/opportunity-radar/mcp-server/llm-prices-mcp.mjs`
+**Claude Code without the plugin:** `claude mcp add llm-prices -- node /full/path/to/opportunity-radar/mcp-server/llm-prices-mcp.mjs`
 
 An npm package (`npx -y llm-prices-mcp`) is planned.
 

@@ -19,6 +19,8 @@ on:
       - "tools/api/**"
       - "docs/api/**"
       - "mcp-server/**"
+      - ".claude-plugin/**"
+      - ".github/workflows/prerender-check.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,3 +53,20 @@ jobs:
         run: node tools/api/build-api.mjs --check
       - name: MCP server end-to-end test (offline + live-list fallback)
         run: node mcp-server/test.mjs
+      - name: Claude Code plugin manifests parse and versions match package.json
+        run: |
+          node -e '
+            const fs = require("fs"), r = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+            const pkg = r("mcp-server/package.json"), plug = r("mcp-server/.claude-plugin/plugin.json");
+            const mcp = r("mcp-server/.mcp.json"), mkt = r(".claude-plugin/marketplace.json");
+            const entry = mkt.plugins.find((p) => p.name === plug.name);
+            const bad = [];
+            if (!entry) bad.push("plugin missing from marketplace.json");
+            else if (entry.version !== pkg.version) bad.push("marketplace version " + entry.version + " != " + pkg.version);
+            if (plug.version !== pkg.version) bad.push("plugin.json version " + plug.version + " != " + pkg.version);
+            const args = mcp.mcpServers["llm-prices"].args.join(" ");
+            if (!args.includes("${CLAUDE_PLUGIN_ROOT}/" + pkg.bin["llm-prices-mcp"])) bad.push(".mcp.json does not point at the bin file");
+            if (!fs.existsSync("mcp-server/" + plug.icon)) bad.push("icon missing");
+            if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
+            console.log("plugin " + plug.name + " " + plug.version + " ok");
+          '

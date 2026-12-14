@@ -81,6 +81,9 @@ for m in sorted(data["models"], key=lambda m: tin * m["input_usd_per_1m"] + tout
 <div class="card">
   <h2>Use it from your AI assistant (MCP server)</h2>
   <p>A free, zero-dependency MCP server reads this same file and gives Claude Desktop, Claude Code, Cursor, VS Code or any other MCP client three tools: <code>list_models</code>, <code>estimate_cost</code> and <code>compare_costs</code>. Ask <em>"which fast model is cheapest for 30,000 chats a month at 2,000 tokens in and 300 out?"</em> and it answers from current prices instead of training data.</p>
+  <p><strong>Claude Code</strong>, as a plugin (one step, nothing to clone), typed in a Claude Code session:</p>
+  <pre><code>/plugin install llm-prices --marketplace Pele360/opportunity-radar</code></pre>
+  <p><strong>Any other MCP client</strong>, or Claude Code without the plugin:</p>
   <pre><code>git clone --depth 1 https://github.com/Pele360/opportunity-radar.git
 claude mcp add llm-prices -- node "$PWD/opportunity-radar/mcp-server/llm-prices-mcp.mjs"</code></pre>
   <p class="muted">Needs Node 18+. Read-only: its only network request is a GET of the JSON above, and it falls back to a bundled snapshot offline. <a href="https://github.com/Pele360/opportunity-radar/tree/main/mcp-server" rel="noopener">Setup for other clients</a>.</p>

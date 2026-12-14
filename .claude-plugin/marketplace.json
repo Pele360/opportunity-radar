@@ -1,0 +1,15 @@
+{
+  "name": "pele360",
+  "owner": { "name": "Pele360", "url": "https://github.com/Pele360" },
+  "metadata": { "description": "Free tools from Opportunity Radar (pele360.github.io/opportunity-radar)." },
+  "plugins": [
+    {
+      "name": "llm-prices",
+      "source": "./mcp-server",
+      "description": "Current Claude, GPT and Gemini API list prices, cost estimates and cheapest-model comparisons (MCP server, zero dependencies, read-only).",
+      "version": "0.1.0",
+      "category": "development",
+      "homepage": "https://pele360.github.io/opportunity-radar/api/"
+    }
+  ]
+}

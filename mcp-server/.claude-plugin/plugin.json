@@ -1,0 +1,27 @@
+{
+  "name": "llm-prices",
+  "version": "0.1.0",
+  "description": "Current Claude, GPT and Gemini API list prices, cost estimates and cheapest-model comparisons (MCP server, zero dependencies, read-only).",
+  "author": {
+    "name": "Pele360",
+    "url": "https://github.com/Pele360"
+  },
+  "homepage": "https://pele360.github.io/opportunity-radar/api/",
+  "repository": "https://github.com/Pele360/opportunity-radar",
+  "keywords": [
+    "mcp",
+    "llm",
+    "pricing",
+    "tokens",
+    "cost",
+    "claude",
+    "gpt",
+    "gemini"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "pele360.github.io"
+    ]
+  }
+}
