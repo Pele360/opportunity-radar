@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "llm-api-prices",
+  "title": "LLM API Prices: Compare Claude, GPT & Gemini Token Costs",
+  "description": "Current list prices per 1M input and output tokens for Claude, GPT and Gemini API models, sorted cheapest first, with a monthly cost estimate for your workload. For developers and AI agents; works as an MCP tool.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}
