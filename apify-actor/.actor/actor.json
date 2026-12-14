@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "github-breakout-repos",
   "title": "GitHub Breakout Repos: Momentum & Monetization Scores",
-  "description": "Not another trending scraper: scores fast-rising GitHub repos for momentum, ecosystem fit and commercial gap, and returns concrete ways to build on or monetize each one.",
+  "description": "Find fast-rising GitHub repos before they go mainstream. Scores each one for momentum (stars per day), ecosystem fit and commercial gap, explains why, and suggests products or services to build or sell around it. Filter by topic like MCP, AI agents or RAG. Works as an MCP tool for AI agents.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",
