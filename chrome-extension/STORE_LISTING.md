@@ -25,4 +25,4 @@ extension works offline, collects no data and needs no permissions.
 
 Keep prices current: prices live in `docs/prices.js` (shared with the web calculator and token counter).
 After changing them, run `bash chrome-extension/build.sh` (copies prices.js and rebuilds the zip) and bump
-`version` in manifest.json before re-uploading. Current version: 1.2.2 (13-model price list; 1.2.0 added the Model picker tab, 1.1.0 the Token counter tab).
+`version` in manifest.json before re-uploading. Current version: 1.2.3 (Arabic-script token rate 2.5 chars/token; 1.2.2 13-model price list; 1.2.0 added the Model picker tab, 1.1.0 the Token counter tab).

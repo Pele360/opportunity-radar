@@ -49,7 +49,8 @@
   <p class="muted">Per call = estimated input tokens + your expected reply length. Per month = 30 days at your calls per day.
   Standard (non-batch, non-cached) list prices, checked <span id="checked">2026-12-13</span>; confirm on the official pages: <span id="sources"><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic</a> · <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener">Google</a></span>.</p>
   <p class="muted">How tokens are estimated: about 4 characters per token for English-style text (the common rule of thumb in provider docs),
-  and about 2 characters per token for other scripts such as Arabic, Chinese or emoji. Real tokenizers differ by model, so the range shown is ±25%.</p>
+  about 2.5 for Arabic script, and about 2 for other scripts such as Chinese or emoji. The Arabic rate is set so that, on our
+  <a href="../arabic-token-tax/">Arabic/English test texts</a>, the estimate shows Arabic costing about as much more than English as OpenAI's o200k_base tokenizer measured (1.26x vs 1.28x). Real tokenizers differ by model, so the range shown is ±25%.</p>
   <p class="muted">Exact counts for OpenAI: press "Count exactly" to load o200k_base, the open tokenizer that OpenAI's tiktoken library uses for GPT-5 models.
   GPT-5 rows marked "exact" then use that count; GPT-6 rows stay estimates because OpenAI has not said which tokenizer GPT-6 uses. On our <a href="../arabic-token-tax/">Arabic/English test texts</a> o200k_base averaged about 5 characters per token
   in English and 3.4 in Arabic, so the rule of thumb above runs high for OpenAI models, most of all for Arabic.

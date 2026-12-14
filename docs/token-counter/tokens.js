@@ -1,6 +1,8 @@
 // Token Counter & Prompt Cost Estimator. Model prices come from ../prices.js (load it first).
 // Token counts are a transparent heuristic, not a real tokenizer: ~4 chars/token for ASCII text,
-// ~2 chars/token for other scripts. Shown with a ±25% range.
+// ~2.5 chars/token for Arabic script, ~2 chars/token for other scripts. Shown with a ±25% range.
+// The Arabic rate is calibrated on tools/arabic-token-tax/corpus.json so the estimate's Arabic/English
+// ratio (1.26x) matches the measured o200k_base ratio (1.28x); at 2 chars/token it was 1.54x.
 // Optional exact count for OpenAI rows: on click, lazy-loads ../arabic-token-tax/o200k.js
 // (js-tiktoken + o200k_base, the encoding tiktoken maps GPT-5 models to), which defines window.o200kCount.
 // Only rows flagged o200k: true in ../prices.js use it; OpenAI has not published GPT-6's tokenizer.
@@ -18,12 +20,16 @@ function num(id) {
   return isFinite(v) && v >= 0 ? v : 0;
 }
 
+const isArabic = (cp) => (cp >= 0x600 && cp <= 0x6FF) || (cp >= 0x750 && cp <= 0x77F) || (cp >= 0x8A0 && cp <= 0x8FF) ||
+  (cp >= 0xFB50 && cp <= 0xFDFF) || (cp >= 0xFE70 && cp <= 0xFEFF);
+
 function estimateTokens(text) {
-  let ascii = 0, other = 0;
+  let ascii = 0, arabic = 0, other = 0;
   for (const ch of text) {
-    if (ch.codePointAt(0) < 128) ascii++; else other++;
+    const cp = ch.codePointAt(0);
+    if (cp < 128) ascii++; else if (isArabic(cp)) arabic++; else other++;
   }
-  return Math.ceil(ascii / 4 + other / 2);
+  return Math.ceil(ascii / 4 + arabic / 2.5 + other / 2);
 }
 
 function countWords(text) {

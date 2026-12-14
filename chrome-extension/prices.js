@@ -6,7 +6,8 @@
 // (same for 3.6 and 3.7 Flash; 3.8 replaced the 3.6 row). UPDATE THIS ROW ON 2027-01-01. Every price is editable in the UI.
 // size = the provider's own positioning of the model (flagship / balanced / fast); used by the model picker.
 // AFTER EDITING: run `node tools/prerender/prerender.mjs` (copies the numbers into the tool pages' HTML for non-JS
-// crawlers; the "Prerender check" workflow fails if you forget) and `bash chrome-extension/build.sh`.
+// crawlers; the "Prerender check" workflow fails if you forget), `node tools/api/build-api.mjs` (public JSON price
+// list + MCP server snapshot; also checked in CI) and `bash chrome-extension/build.sh`.
 // o200k = OpenAI model that tiktoken maps to the o200k_base encoding (GPT-5 family); only these rows get the exact count.
 const PRICES_CHECKED = "2026-12-13";
 const PRESETS = [

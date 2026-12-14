@@ -1,16 +1,20 @@
 // Token counter tab for the extension popup. Uses $ and money from calc.js (load calc.js first).
 // Same transparent heuristic as the web Token Counter: ~4 chars/token for ASCII text,
-// ~2 chars/token for other scripts (Arabic, Chinese, emoji...), shown with a ±25% range.
+// ~2.5 chars/token for Arabic script, ~2 for other scripts (Chinese, emoji...), shown with a ±25% range.
 (function () {
   // Finer than calc.js money(): a single prompt often costs well under $0.0001.
   const small = (v) => (v >= 0.01 ? money(v) : v > 0 ? "$" + v.toFixed(6).replace(/0+$/, "") : "$0");
 
+  const isArabic = (cp) => (cp >= 0x600 && cp <= 0x6FF) || (cp >= 0x750 && cp <= 0x77F) || (cp >= 0x8A0 && cp <= 0x8FF) ||
+    (cp >= 0xFB50 && cp <= 0xFDFF) || (cp >= 0xFE70 && cp <= 0xFEFF);
+
   function estimateTokens(text) {
-    let ascii = 0, other = 0;
+    let ascii = 0, arabic = 0, other = 0;
     for (const ch of text) {
-      if (ch.codePointAt(0) < 128) ascii++; else other++;
+      const cp = ch.codePointAt(0);
+      if (cp < 128) ascii++; else if (isArabic(cp)) arabic++; else other++;
     }
-    return Math.ceil(ascii / 4 + other / 2);
+    return Math.ceil(ascii / 4 + arabic / 2.5 + other / 2);
   }
 
   function countWords(text) {
