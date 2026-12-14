@@ -29,6 +29,12 @@
       "blurb": "Answer 4 questions, get the cheapest model in the right size class and its monthly cost."
     },
     {
+      "name": "LLM Prices API (JSON) + MCP server",
+      "url": "api/",
+      "icon": "{}",
+      "blurb": "Current Claude, GPT and Gemini prices per 1M tokens as free JSON, plus an MCP server for AI assistants."
+    },
+    {
       "name": "Arabic Token Tax (measured)",
       "url": "arabic-token-tax/",
       "icon": "ع",

@@ -9,7 +9,7 @@ current list prices instead of whatever the model remembers from training.
   Cursor, VS Code, and others).
 - **Prices stay current without updating the server.** It reads the public price list behind the free
   [LLM API Cost Calculator](https://pele360.github.io/opportunity-radar/llm-cost-calculator/)
-  ([JSON](https://pele360.github.io/opportunity-radar/api/llm-prices.json)) at most every 6 hours and falls back to the
+  ([JSON](https://pele360.github.io/opportunity-radar/api/llm-prices.json), [API docs](https://pele360.github.io/opportunity-radar/api/)) at most every 6 hours and falls back to the
   snapshot bundled with it when offline. Every answer says the date the prices were checked against the providers'
   official pricing pages.
 - Read-only. It sends no data anywhere; the only network request is a plain GET of the price list.
