@@ -10,7 +10,7 @@
       "minimum": 1,
       "maximum": 365,
       "editor": "number",
-      "description": "Only include repos created within this many days."
+      "description": "How far back to look, in days. Only repos created within this window are scanned. Use 7 to 14 for the newest breakouts, 30 (default) for a monthly view, up to 365."
     },
     "minStars": {
       "title": "Minimum stars",
@@ -18,13 +18,14 @@
       "default": 300,
       "minimum": 10,
       "editor": "number",
-      "description": "Only include repos with at least this many stars."
+      "description": "Lowest total star count a repo needs to be included. Higher values return fewer, more proven repos; lower values surface earlier signals. Default 300."
     },
     "topic": {
       "title": "Topic or keyword (optional)",
       "type": "string",
       "editor": "textfield",
-      "description": "Optional keyword or topic to narrow the search, e.g. mcp, rag, voice agent, shopify."
+      "description": "Optional. One keyword or short phrase to focus on, matched against repo names, descriptions and topics, for example mcp, rag, voice agent or shopify. Leave empty to scan all fast-rising repos.",
+      "prefill": "mcp"
     },
     "maxResults": {
       "title": "Max results",
@@ -33,7 +34,7 @@
       "minimum": 1,
       "maximum": 100,
       "editor": "number",
-      "description": "Maximum number of repos to return. You are charged per repo returned."
+      "description": "Most repos to return, from 1 to 100, sorted by opportunity score. You pay only for repos returned, so this also caps the cost of a run. Default 25."
     },
     "minScore": {
       "title": "Minimum opportunity score (0-100)",
@@ -42,7 +43,7 @@
       "minimum": 0,
       "maximum": 100,
       "editor": "number",
-      "description": "Drop repos whose opportunity score is below this value."
+      "description": "Skip repos scoring below this value on the 0 to 100 opportunity score. Use 60 or more to keep only strong opportunities. Default 0 keeps everything."
     },
     "ecosystemKeywords": {
       "title": "Ecosystem keywords that boost the score",
@@ -56,14 +57,14 @@
         "plugin",
         "template"
       ],
-      "description": "Repos whose name, description or topics contain these words get a higher ecosystem-fit score."
+      "description": "Words that mark a repo as part of an ecosystem you can build or sell into. Repos whose name, description or topics contain any of them get a higher ecosystem-fit score. Enter one word or short phrase per line."
     },
     "githubToken": {
       "title": "GitHub token (optional, raises rate limits)",
       "type": "string",
       "editor": "textfield",
       "isSecret": true,
-      "description": "Optional GitHub token. It only raises the public search rate limit; a fine-grained token with no repository access is enough."
+      "description": "Optional. A GitHub personal access token, used only to raise GitHub's search rate limit. A fine-grained token with no repository access is enough. It is stored encrypted and never written to the output."
     }
   },
   "description": "Find GitHub repos created recently that are gaining stars fast, scored for momentum, ecosystem fit and commercial gap."
