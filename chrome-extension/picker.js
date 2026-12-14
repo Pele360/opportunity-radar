@@ -1,10 +1,9 @@
 // Model picker tab for the extension popup: same logic as docs/model-picker/picker.js, with
 // "mp-" prefixed element ids so it can share the popup with the calculator and token counter.
-// Uses PRESETS from prices.js and $ / money from calc.js (load both first).
+// Uses PRESETS from prices.js and $ / money / el from calc.js (load both first).
 (function () {
   const ORDER = ["fast", "balanced", "flagship"];
   const LABEL = { fast: "fast / small", balanced: "balanced", flagship: "flagship" };
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const cost = (x) => (x === 0 ? "$0" : x < 0.01 ? "<$0.01" : x < 100 ? "$" + x.toFixed(2) : money(x));
 
   function sizeOf(p) {
@@ -75,9 +74,12 @@
 
     const hitSet = r.rows.filter((x) => x.size === r.want).map((x) => x.p.model);
     if (r.top) hitSet.push(r.top.p.model);
-    $("mp-table").innerHTML = r.rows.map((x) =>
-      "<tr" + (hitSet.includes(x.p.model) ? ' class="hit"' : "") + "><td>" + esc(x.p.provider) + "</td><td>" + esc(x.p.model) +
-      "</td><td>" + LABEL[x.size] + "</td><td>" + cost(x.month) + "</td></tr>").join("");
+    $("mp-table").replaceChildren(...r.rows.map((x) => {
+      const tr = el("tr");
+      if (hitSet.includes(x.p.model)) tr.className = "hit";
+      tr.append(el("td", x.p.provider), el("td", x.p.model), el("td", LABEL[x.size]), el("td", cost(x.month)));
+      return tr;
+    }));
   }
 
   function init() {

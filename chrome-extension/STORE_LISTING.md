@@ -1,4 +1,4 @@
-# Chrome Web Store listing (owner uploads)
+# Store listing: Chrome Web Store, Edge Add-ons, Firefox Add-ons (owner uploads)
 
 **Name:** LLM Cost Calculator: Claude, GPT, Gemini
 **Category:** Developer Tools
@@ -24,5 +24,17 @@ extension works offline, collects no data and needs no permissions.
    submit for review. Regenerate the screenshots after a popup or price change: see `tools/store-shots/shots.js`.
 
 Keep prices current: prices live in `docs/prices.js` (shared with the web calculator and token counter).
-After changing them, run `bash chrome-extension/build.sh` (copies prices.js and rebuilds the zip) and bump
-`version` in manifest.json before re-uploading. Current version: 1.2.3 (Arabic-script token rate 2.5 chars/token; 1.2.2 13-model price list; 1.2.0 added the Model picker tab, 1.1.0 the Token counter tab).
+After changing them, run `bash chrome-extension/build.sh --firefox` (copies prices.js and rebuilds both zips) and bump
+`version` in manifest.json before re-uploading. Current version: 1.2.4 (tables built with DOM calls instead of innerHTML, same output, so Firefox review passes; Firefox zip added. 1.2.3 Arabic-script token rate 2.5 chars/token; 1.2.2 13-model price list; 1.2.0 added the Model picker tab, 1.1.0 the Token counter tab).
+
+## Edge Add-ons (no developer fee)
+Same zip as Chrome: `docs/llm-cost-calculator/llm-cost-calculator-extension.zip`. Free Microsoft Partner Center
+developer account (Individual), then upload the zip with the listing text and screenshots above.
+
+## Firefox Add-ons (addons.mozilla.org, free)
+1. Sign in at https://addons.mozilla.org/developers/ with a free Mozilla account.
+2. Submit a new add-on, "On this site", upload `docs/llm-cost-calculator/llm-cost-calculator-firefox.zip`
+   (built by `bash chrome-extension/build.sh --firefox`; add-on id `llm-cost-calculator@pele360.github.io`,
+   Firefox 142+, declares no data collection). Source code upload is not needed: nothing is minified or bundled.
+3. Category: Web Development (closest to Developer Tools). Paste the listing text above; same 3 screenshots.
+`web-ext lint` on the unzipped Firefox build: 0 errors, 0 warnings, 0 notices (web-ext 8.10.0, 2026-12-14).

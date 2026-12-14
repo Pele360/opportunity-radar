@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LLM Cost Calculator: Claude, GPT, Gemini",
   "short_name": "LLM Cost",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Estimate AI API costs, count prompt tokens and pick a model. Compare Claude, GPT and Gemini. Works offline.",
   "action": {
     "default_popup": "popup.html",
