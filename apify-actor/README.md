@@ -4,6 +4,14 @@ Find fast-rising GitHub projects **before** everyone else builds on them. This A
 repositories gaining stars fast, scores each one for momentum, ecosystem angle and commercial gap, and
 tells you concrete ways to build on or monetize it.
 
+**Price:** you pay only per repo returned: $5 per 1,000 repos on the free Apify plan, less on paid plans.
+A default run returns 25 repos, so it costs about 13 cents. New Apify accounts get free monthly credit to try it.
+
+**Quick start:** press Start with the defaults, or narrow it to your niche:
+```json
+{ "topic": "mcp", "daysWindow": 30, "minStars": 200, "maxResults": 25 }
+```
+
 ## Who it's for
 - Indie hackers and agencies looking for the next tool, template or service to sell
 - Developer-tool investors and scouts tracking breakout open-source projects
@@ -76,3 +84,23 @@ Apify integrations.
 
 ## Notes
 Uses only the public GitHub search API. "Money angles" are ideas to research, not income promises.
+
+## Use it from AI agents (MCP)
+Any MCP client (Claude, Cursor, VS Code and others) can call this Actor as a tool through the Apify MCP server:
+```
+https://mcp.apify.com/?tools=pele360/github-breakout-repos
+```
+Ask your agent something like *"find breakout MCP repos from the last two weeks and suggest what I could sell around them"*.
+The output fields are documented in the dataset schema, so agents know what each column means.
+
+## Automate it
+- **Schedule:** run it weekly from Apify Schedules and get a fresh list every Monday.
+- **Send results anywhere:** use Apify's integrations for Google Sheets, Slack, email, Zapier, Make or n8n to push new rows where you work.
+- **API:** call it from any language with the Apify API or client libraries.
+
+## FAQ
+**Do I need a GitHub token?** No. A token is optional and only raises GitHub's search rate limit.
+
+**Is it a GitHub trending scraper?** No. It ranks repos by stars per day since creation and adds an opportunity score with reasons and money angles.
+
+**What if GitHub search is down?** The run fails with a clear message and nothing is charged.
