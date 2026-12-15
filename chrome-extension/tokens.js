@@ -42,7 +42,7 @@
   }
 
   function showTab(name) {
-    ["calc", "count", "pick"].forEach((t) => {
+    ["calc", "count", "pick", "pro"].forEach((t) => {
       const on = t === name;
       $("tab-" + t).setAttribute("aria-selected", on ? "true" : "false");
       $("panel-" + t).hidden = !on;
@@ -54,6 +54,7 @@
     $("tab-calc").addEventListener("click", () => showTab("calc"));
     $("tab-count").addEventListener("click", () => showTab("count"));
     $("tab-pick").addEventListener("click", () => showTab("pick"));
+    $("tab-pro").addEventListener("click", () => showTab("pro"));
     $("text").addEventListener("input", renderTokens);
     $("useTokens").addEventListener("click", () => {
       $("inTok").value = renderTokens();
@@ -66,4 +67,5 @@
   document.addEventListener("DOMContentLoaded", init);
   // Exposed for tests only.
   window.__tokenCounter = { estimateTokens, countWords };
+  window.__showTab = showTab; // used by pro.js ("Unlock in the Pro tab" buttons)
 })();
