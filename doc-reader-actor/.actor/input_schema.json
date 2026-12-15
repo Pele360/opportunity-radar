@@ -1,0 +1,90 @@
+{
+  "title": "Document to Markdown input",
+  "description": "Give links to documents. Each one is downloaded and returned as Markdown, with tables kept and scanned pages read by OCR.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "documentUrls": {
+      "title": "Document URLs",
+      "type": "array",
+      "editor": "requestListSources",
+      "description": "Direct links to the files: PDF, DOCX, XLSX, PPTX, PNG, JPG, TIFF, WEBP, CSV, TXT or MD, up to 50 MB each. The link must download the file itself, not a web page about it.",
+      "prefill": [
+        {
+          "url": "https://raw.githubusercontent.com/Pele360/opportunity-radar/main/doc-reader-actor/tests/fixtures/annual_ar.pdf"
+        }
+      ]
+    },
+    "ocrMode": {
+      "title": "OCR",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "auto",
+        "always",
+        "never"
+      ],
+      "enumTitles": [
+        "Auto: only scanned or broken pages",
+        "Always: every page",
+        "Never: embedded text only"
+      ],
+      "default": "auto",
+      "description": "Auto reads a PDF page with OCR only when it has no usable text (a scan, or a PDF whose text is garbled). Images always need OCR unless this is Never."
+    },
+    "ocrLanguages": {
+      "title": "OCR languages",
+      "type": "array",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ara",
+          "eng",
+          "fra",
+          "urd",
+          "fas"
+        ],
+        "enumTitles": [
+          "Arabic",
+          "English",
+          "French",
+          "Urdu",
+          "Persian"
+        ]
+      },
+      "default": [
+        "ara",
+        "eng"
+      ],
+      "description": "Languages to look for when reading scans. Fewer languages read faster and more accurately."
+    },
+    "maxPagesPerDocument": {
+      "title": "Max pages per document",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 2000,
+      "default": 200,
+      "description": "Longer PDFs are cut after this many pages and marked truncated."
+    },
+    "includePages": {
+      "title": "Include page-by-page text",
+      "type": "boolean",
+      "default": false,
+      "description": "Also return a pages list with the Markdown of each page and whether it was read with OCR. Useful for citing page numbers."
+    },
+    "maxConcurrency": {
+      "title": "Parallel downloads",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 10,
+      "default": 3,
+      "description": "How many files to download at once."
+    }
+  },
+  "required": [
+    "documentUrls"
+  ]
+}
