@@ -1,0 +1,58 @@
+# Runs every Apify Actor's own tests (and checks its .actor/*.json files parse) when an
+# Actor folder changes on main or in a pull request. Read-only: never commits or publishes.
+# Before this, only llm-prices-actor was tested in CI; the Arabic text, Hijri date and
+# document-to-Markdown Actors (PRs #25, #26) had tests that nothing ran.
+name: Actor tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apify-actor/**"
+      - "arabic-text-actor/**"
+      - "doc-reader-actor/**"
+      - "hijri-date-actor/**"
+      - "llm-prices-actor/**"
+      - ".github/workflows/actor-tests.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "apify-actor/**"
+      - "arabic-text-actor/**"
+      - "doc-reader-actor/**"
+      - "hijri-date-actor/**"
+      - "llm-prices-actor/**"
+      - ".github/workflows/actor-tests.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        actor: [apify-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: .actor JSON files parse
+        run: |
+          for f in ${{ matrix.actor }}/.actor/*.json; do
+            python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" && echo "ok $f"
+          done
+      - name: OCR + PDF tools (document-to-Markdown Actor only)
+        if: matrix.actor == 'doc-reader-actor'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils
+      - name: Install the Actor's requirements
+        run: pip install -q -r ${{ matrix.actor }}/requirements.txt pytest
+      - name: Source compiles
+        run: python3 -m compileall -q ${{ matrix.actor }}/src
+      - name: Tests
+        working-directory: ${{ matrix.actor }}
+        run: |
+          if [ -d tests ]; then python3 -m pytest -q tests; else echo "no tests folder"; fi
