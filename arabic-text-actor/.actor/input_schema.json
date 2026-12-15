@@ -1,0 +1,96 @@
+{
+  "title": "Arabic Text Normalizer input",
+  "description": "Give one text or a list of texts. The defaults suit search and RAG: diacritics and tatweel removed, alef and ya forms unified, digits converted to 0-9, spaces tidied.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "text": {
+      "title": "Text",
+      "type": "string",
+      "editor": "textarea",
+      "prefill": "مُحَمَّدٌ رَسُولُ اللّٰهِ، وَالسَّلامُ عَلَيْكُمْ ١٢٣",
+      "description": "One text to clean. Use \"Texts\" for several. Up to 100,000 characters per text."
+    },
+    "texts": {
+      "title": "Texts",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Several texts to clean; each becomes one result row. Combined with \"Text\" if both are given."
+    },
+    "removeDiacritics": {
+      "title": "Remove diacritics (tashkeel)",
+      "type": "boolean",
+      "default": true,
+      "description": "Remove fatha, damma, kasra, tanween, shadda, sukun, dagger alef and Quranic marks."
+    },
+    "removeTatweel": {
+      "title": "Remove tatweel (ـ)",
+      "type": "boolean",
+      "default": true,
+      "description": "Remove the stretching character used for justification, e.g. محـــمد -> محمد."
+    },
+    "normalizeAlef": {
+      "title": "Unify alef forms",
+      "type": "boolean",
+      "default": true,
+      "description": "Turn أ إ آ ٱ into ا."
+    },
+    "normalizeYa": {
+      "title": "Unify ya and kaf forms",
+      "type": "boolean",
+      "default": true,
+      "description": "Turn alef maqsura ى and Persian ی into ي, and Persian ک into ك."
+    },
+    "normalizeTaMarbuta": {
+      "title": "Ta marbuta to ha",
+      "type": "boolean",
+      "default": false,
+      "description": "Turn ة into ه. Useful for fuzzy search; off by default because it changes spelling."
+    },
+    "normalizeHamza": {
+      "title": "Hamza on carriers to plain letters",
+      "type": "boolean",
+      "default": false,
+      "description": "Turn ؤ into و and ئ into ي. Useful for fuzzy search; off by default."
+    },
+    "removePunctuation": {
+      "title": "Remove punctuation",
+      "type": "boolean",
+      "default": false,
+      "description": "Replace Arabic and Latin punctuation (، ؛ ؟ . , ! ...) with spaces."
+    },
+    "collapseWhitespace": {
+      "title": "Tidy spaces",
+      "type": "boolean",
+      "default": true,
+      "description": "Collapse runs of spaces, tabs and line breaks into one space and trim the ends."
+    },
+    "digits": {
+      "title": "Digits",
+      "type": "string",
+      "editor": "select",
+      "enum": ["western", "arabic-indic", "keep"],
+      "enumTitles": ["Western 0-9", "Arabic-Indic ٠-٩", "Keep as written"],
+      "default": "western",
+      "description": "Convert Arabic-Indic (٠-٩) and Persian (۰-۹) digits to 0-9, or the other way, or keep them."
+    },
+    "transliteration": {
+      "title": "Transliteration",
+      "type": "string",
+      "editor": "select",
+      "enum": ["none", "buckwalter", "simple"],
+      "enumTitles": ["None", "Buckwalter (exact, reversible, for NLP)", "Simple Latin (readable, approximate)"],
+      "default": "none",
+      "description": "Add a Latin spelling of the cleaned text. Buckwalter maps every letter one-to-one. Simple Latin is readable but approximate, because Arabic usually omits short vowels; turn off \"Remove diacritics\" to keep vowels in it."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 1000,
+      "description": "Maximum number of texts to process. You are charged per text processed."
+    }
+  }
+}

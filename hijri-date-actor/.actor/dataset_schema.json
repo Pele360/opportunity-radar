@@ -1,0 +1,51 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "index": { "type": "integer", "description": "Position of the date in the input, starting at 1." },
+      "input": { "type": "string", "description": "The date as given." },
+      "inputCalendar": { "type": ["string", "null"], "description": "hijri or gregorian, as read from the input." },
+      "gregorian": { "type": "string", "description": "Gregorian date, YYYY-MM-DD." },
+      "hijri": { "type": "string", "description": "Hijri date, YYYY-MM-DD." },
+      "hijriYear": { "type": "integer" },
+      "hijriMonth": { "type": "integer" },
+      "hijriDay": { "type": "integer" },
+      "hijriMonthNameEn": { "type": "string" },
+      "hijriMonthNameAr": { "type": "string" },
+      "hijriMonthLength": { "type": "integer", "description": "Days in this Hijri month, 29 or 30." },
+      "weekdayEn": { "type": "string" },
+      "weekdayAr": { "type": "string" },
+      "hijriFormattedEn": { "type": "string", "description": "e.g. 6 Rajab 1448 AH" },
+      "hijriFormattedAr": { "type": "string", "description": "e.g. 6 رجب 1448 هـ" },
+      "gregorianFormattedEn": { "type": "string", "description": "e.g. Tuesday 15 December 2026" },
+      "isRamadan": { "type": "boolean" },
+      "note": { "type": "string" },
+      "error": { "type": ["string", "null"], "description": "Why the date could not be converted; null when it was." }
+    },
+    "required": ["index", "input", "error"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "description": "Each date in both calendars.",
+      "transformation": {
+        "fields": ["index", "input", "gregorian", "hijri", "hijriFormattedEn", "hijriFormattedAr", "weekdayEn", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "input": { "label": "Input", "format": "text" },
+          "gregorian": { "label": "Gregorian", "format": "text" },
+          "hijri": { "label": "Hijri", "format": "text" },
+          "hijriFormattedEn": { "label": "Hijri (English)", "format": "text" },
+          "hijriFormattedAr": { "label": "Hijri (Arabic)", "format": "text" },
+          "weekdayEn": { "label": "Weekday", "format": "text" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

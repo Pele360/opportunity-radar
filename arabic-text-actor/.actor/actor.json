@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "arabic-text-normalizer",
+  "title": "Arabic Text Normalizer: Remove Tashkeel, Unify Letters, Transliterate",
+  "description": "Clean Arabic text for search, RAG and AI agents: strip diacritics (tashkeel) and tatweel, unify alef, ya, ta marbuta and hamza forms, convert Arabic-Indic digits, and add Buckwalter or Latin transliteration. Offline, fast, MCP-ready.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}
