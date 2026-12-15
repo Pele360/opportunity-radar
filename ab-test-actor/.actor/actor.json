@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "ab-test-significance-calculator",
+  "title": "A/B Test Significance & Sample Size Calculator",
+  "description": "Is your A/B test result real? Get conversion-rate lift, p-value, confidence interval, probability to beat control and a sample-ratio-mismatch check for many tests and variants at once, or the sample size you need. Offline, fast, MCP-ready.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}

@@ -1,0 +1,60 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "index": { "type": "integer", "description": "Position of the investment in the input, starting at 1 (0 for an input error)." },
+      "name": { "type": "string", "description": "Investment name as given, or \"Investment N\"." },
+      "status": { "type": "string", "description": "ok, or error when the investment could not be read (not charged)." },
+      "error": { "type": ["string", "null"], "description": "What is wrong with the input, when status is error." },
+      "dated": { "type": ["boolean", "null"], "description": "True when every cash flow has a date (XIRR), false for a list per period (IRR)." },
+      "cashflowCount": { "type": ["integer", "null"], "description": "Number of cash flows." },
+      "firstDate": { "type": ["string", "null"], "description": "Earliest cash-flow date (dated only)." },
+      "lastDate": { "type": ["string", "null"], "description": "Latest cash-flow date (dated only)." },
+      "periodsPerYear": { "type": ["integer", "null"], "description": "Periods per year used for an undated list." },
+      "years": { "type": ["number", "null"], "description": "Time from first to last cash flow, in years." },
+      "totalInvested": { "type": ["number", "null"], "description": "Sum of negative cash flows, as a positive number." },
+      "totalReturned": { "type": ["number", "null"], "description": "Sum of positive cash flows." },
+      "netCashflow": { "type": ["number", "null"], "description": "Total returned minus total invested, undiscounted." },
+      "moic": { "type": ["number", "null"], "description": "Multiple on invested capital: total returned / total invested." },
+      "xirrPercent": { "type": ["number", "null"], "description": "XIRR in % a year, for dated cash flows (Excel XIRR convention, 365-day year)." },
+      "irrPerPeriodPercent": { "type": ["number", "null"], "description": "IRR in % per period, for undated cash flows (Excel IRR)." },
+      "irrAnnualPercent": { "type": ["number", "null"], "description": "Annual rate of return in %: XIRR, or the per-period IRR compounded to a year." },
+      "discountRatePercent": { "type": ["number", "null"], "description": "Annual discount rate used for NPV." },
+      "npv": { "type": ["number", "null"], "description": "Net present value at the discount rate, at the date of the first cash flow." },
+      "paybackDate": { "type": ["string", "null"], "description": "Date of the cash flow at which the running total first gets back to zero or above (dated only)." },
+      "paybackYears": { "type": ["number", "null"], "description": "Years from the first cash flow to payback; null if never paid back." },
+      "signChanges": { "type": ["integer", "null"], "description": "How many times the cash flows switch between negative and positive." },
+      "multipleIrrPossible": { "type": ["boolean", "null"], "description": "True when there is more than one sign change, so more than one IRR can exist." },
+      "note": { "type": ["string", "null"], "description": "Why a rate is missing, or a warning about multiple IRRs." }
+    },
+    "required": ["index", "name", "status"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "description": "Return metrics per investment.",
+      "transformation": {
+        "fields": ["index", "name", "status", "irrAnnualPercent", "moic", "npv", "totalInvested", "totalReturned", "years", "paybackYears", "note", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "name": { "label": "Investment", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "irrAnnualPercent": { "label": "IRR % / year", "format": "number" },
+          "moic": { "label": "MOIC (x)", "format": "number" },
+          "npv": { "label": "NPV", "format": "number" },
+          "totalInvested": { "label": "Invested", "format": "number" },
+          "totalReturned": { "label": "Returned", "format": "number" },
+          "years": { "label": "Years", "format": "number" },
+          "paybackYears": { "label": "Payback (years)", "format": "number" },
+          "note": { "label": "Note", "format": "text" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

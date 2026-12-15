@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "xirr-irr-npv-calculator",
+  "title": "XIRR, IRR & NPV Calculator: Investment Returns from Cash Flows",
+  "description": "Calculate XIRR (dated cash flows), IRR, NPV, money multiple (MOIC) and payback for one investment or thousands, with the same results as Excel. Flags cash flows with more than one IRR. Offline, fast, MCP-ready for AI agents.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}

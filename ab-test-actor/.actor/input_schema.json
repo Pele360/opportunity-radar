@@ -1,0 +1,134 @@
+{
+  "title": "A/B Test Significance & Sample Size Calculator input",
+  "description": "Analyze mode: give each test's visitors and conversions per variant, control first; every variant is compared with the control. Sample-size mode: give a baseline conversion rate and the lifts you want to detect.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Mode",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "analyze",
+        "sampleSize"
+      ],
+      "enumTitles": [
+        "Analyze test results",
+        "Plan a test (sample size)"
+      ],
+      "default": "analyze",
+      "description": "\"analyze\" checks results you already have. \"sampleSize\" tells you how many visitors a test needs before you start."
+    },
+    "tests": {
+      "title": "Tests (analyze)",
+      "type": "array",
+      "editor": "json",
+      "prefill": [
+        {
+          "name": "Checkout button",
+          "variants": [
+            {
+              "name": "Control",
+              "visitors": 10000,
+              "conversions": 520
+            },
+            {
+              "name": "Green button",
+              "visitors": 10050,
+              "conversions": 601
+            }
+          ]
+        }
+      ],
+      "description": "List of tests. Each is {\"name\", \"variants\": [{\"name\", \"visitors\", \"conversions\"}, ...]} with the control first; up to 20 variants per test. Optional \"expectedSplit\", e.g. [50, 50] or [90, 10], for the sample-ratio check (default: equal split)."
+    },
+    "variants": {
+      "title": "Variants of one test (analyze)",
+      "type": "array",
+      "editor": "json",
+      "description": "Shortcut for a single test: the variants list alone, control first, e.g. [{\"visitors\": 1000, \"conversions\": 100}, {\"visitors\": 1000, \"conversions\": 130}]."
+    },
+    "confidenceLevel": {
+      "title": "Confidence level (%)",
+      "type": "number",
+      "editor": "number",
+      "minimum": 50,
+      "maximum": 99.99,
+      "default": 95,
+      "description": "Confidence needed to call a result significant, e.g. 95 (p < 0.05) or 99."
+    },
+    "correction": {
+      "title": "Multiple-variant correction",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "bonferroni",
+        "none"
+      ],
+      "enumTitles": [
+        "Bonferroni (safer with 3+ variants)",
+        "None"
+      ],
+      "default": "bonferroni",
+      "description": "With more than one variant against the control, Bonferroni divides the significance level by the number of comparisons so false winners stay rare. Has no effect on a plain A/B test."
+    },
+    "baselineRatePercent": {
+      "title": "Baseline conversion rate % (sample size)",
+      "type": "number",
+      "editor": "number",
+      "minimum": 0.0001,
+      "maximum": 99.9999,
+      "description": "Current conversion rate of the control, e.g. 3.5 for 3.5%. Needed in sampleSize mode."
+    },
+    "minimumDetectableEffects": {
+      "title": "Lifts to detect, relative % (sample size)",
+      "type": "array",
+      "editor": "json",
+      "default": [
+        5,
+        10,
+        20
+      ],
+      "prefill": [
+        5,
+        10,
+        20
+      ],
+      "description": "Smallest relative changes you want to be able to detect, in %. 10 means 3.5% -> 3.85%. One result row per value; negative values plan for a drop."
+    },
+    "power": {
+      "title": "Statistical power (%)",
+      "type": "number",
+      "editor": "number",
+      "minimum": 50,
+      "maximum": 99.99,
+      "default": 80,
+      "description": "Chance of detecting the lift if it is real. 80 is the common choice."
+    },
+    "variantCount": {
+      "title": "Number of variants incl. control (sample size)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 2,
+      "maximum": 20,
+      "default": 2,
+      "description": "2 for a plain A/B test. Used for total visitors and, with Bonferroni, for a stricter level."
+    },
+    "dailyVisitors": {
+      "title": "Visitors per day into the test (sample size)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "description": "Optional. Total daily traffic entering the test, to estimate how many days it must run."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 1000,
+      "description": "Maximum number of result rows. You are charged per result row."
+    }
+  }
+}

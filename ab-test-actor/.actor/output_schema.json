@@ -1,0 +1,21 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output schema of the A/B Test Significance & Sample Size Calculator Actor",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Results",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "overview": {
+      "type": "string",
+      "title": "Test results table",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "sampleSize": {
+      "type": "string",
+      "title": "Sample size table",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=sampleSize"
+    }
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "rowType": {
+        "type": "string",
+        "description": "comparison (analyze), sampleSize, or input (whole input could not be read)."
+      },
+      "status": {
+        "type": "string",
+        "description": "ok, or error when the row could not be computed (not charged)."
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "What is wrong, when status is error."
+      },
+      "testName": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Test name, or the lift label in sampleSize mode."
+      },
+      "controlName": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Name of the control (first variant)."
+      },
+      "variantName": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Name of the variant compared with the control."
+      },
+      "controlVisitors": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Visitors in the control."
+      },
+      "controlConversions": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Conversions in the control."
+      },
+      "controlRatePercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Control conversion rate, %."
+      },
+      "variantVisitors": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Visitors in the variant."
+      },
+      "variantConversions": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Conversions in the variant."
+      },
+      "variantRatePercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Variant conversion rate, %."
+      },
+      "absoluteDifferencePp": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Variant rate minus control rate, in percentage points."
+      },
+      "relativeLiftPercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Relative change of the variant against the control, %."
+      },
+      "differenceCiLowPp": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Lower end of the confidence interval of the difference, percentage points."
+      },
+      "differenceCiHighPp": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Upper end of the confidence interval of the difference, percentage points."
+      },
+      "relativeLiftCiLowPercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Lower end of the interval as a relative lift, % (approximate)."
+      },
+      "relativeLiftCiHighPercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Upper end of the interval as a relative lift, % (approximate)."
+      },
+      "zScore": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "z statistic of the two-proportion test."
+      },
+      "pValue": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Two-sided p-value."
+      },
+      "significanceLevel": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Level the p-value is compared with, after any Bonferroni correction."
+      },
+      "significant": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "True when the p-value is below the significance level."
+      },
+      "winner": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "variant, control, or \"none yet\" when not significant."
+      },
+      "probabilityToBeatControlPercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Bayesian chance that the variant's true rate is higher than the control's, %."
+      },
+      "srmPValue": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "p-value of the sample-ratio mismatch check (visitors vs planned split)."
+      },
+      "srmWarning": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "True when srmPValue < 0.001: the traffic split looks broken."
+      },
+      "baselineRatePercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Baseline conversion rate used for the plan, %."
+      },
+      "minimumDetectableEffectPercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Relative lift the plan can detect, %."
+      },
+      "targetRatePercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Conversion rate after that lift, %."
+      },
+      "powerPercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Statistical power used, %."
+      },
+      "variantCount": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Variants in the plan, control included."
+      },
+      "visitorsPerVariant": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Visitors needed in each variant."
+      },
+      "totalVisitors": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Visitors needed in all variants together."
+      },
+      "daysNeeded": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Days the test must run at the given daily traffic."
+      },
+      "confidenceLevel": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Confidence level used, %."
+      },
+      "correction": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "bonferroni or none."
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Warnings, e.g. sample-ratio mismatch or small counts."
+      }
+    },
+    "required": [
+      "rowType",
+      "status"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Test results",
+      "description": "One row per variant compared with its control.",
+      "transformation": {
+        "fields": [
+          "testName",
+          "variantName",
+          "controlRatePercent",
+          "variantRatePercent",
+          "relativeLiftPercent",
+          "pValue",
+          "significant",
+          "winner",
+          "probabilityToBeatControlPercent",
+          "srmWarning",
+          "note",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "testName": {
+            "label": "Test",
+            "format": "text"
+          },
+          "variantName": {
+            "label": "Variant",
+            "format": "text"
+          },
+          "controlRatePercent": {
+            "label": "Control %",
+            "format": "number"
+          },
+          "variantRatePercent": {
+            "label": "Variant %",
+            "format": "number"
+          },
+          "relativeLiftPercent": {
+            "label": "Lift %",
+            "format": "number"
+          },
+          "pValue": {
+            "label": "p-value",
+            "format": "number"
+          },
+          "significant": {
+            "label": "Significant",
+            "format": "boolean"
+          },
+          "winner": {
+            "label": "Winner",
+            "format": "text"
+          },
+          "probabilityToBeatControlPercent": {
+            "label": "P(beat control) %",
+            "format": "number"
+          },
+          "srmWarning": {
+            "label": "SRM warning",
+            "format": "boolean"
+          },
+          "note": {
+            "label": "Note",
+            "format": "text"
+          },
+          "error": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    },
+    "sampleSize": {
+      "title": "Sample size",
+      "description": "Visitors needed per lift to detect.",
+      "transformation": {
+        "fields": [
+          "testName",
+          "baselineRatePercent",
+          "minimumDetectableEffectPercent",
+          "targetRatePercent",
+          "visitorsPerVariant",
+          "totalVisitors",
+          "daysNeeded",
+          "note",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "testName": {
+            "label": "Test",
+            "format": "text"
+          },
+          "baselineRatePercent": {
+            "label": "Baseline %",
+            "format": "number"
+          },
+          "minimumDetectableEffectPercent": {
+            "label": "Lift to detect %",
+            "format": "number"
+          },
+          "targetRatePercent": {
+            "label": "Target %",
+            "format": "number"
+          },
+          "visitorsPerVariant": {
+            "label": "Per variant",
+            "format": "number"
+          },
+          "totalVisitors": {
+            "label": "Total",
+            "format": "number"
+          },
+          "daysNeeded": {
+            "label": "Days",
+            "format": "number"
+          },
+          "note": {
+            "label": "Note",
+            "format": "text"
+          },
+          "error": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}
