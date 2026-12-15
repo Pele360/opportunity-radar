@@ -1,0 +1,33 @@
+{
+  "title": "Hijri Date Converter input",
+  "description": "List the dates to convert. Leave empty to get today's date (Makkah time) in both calendars.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "dates": {
+      "title": "Dates",
+      "type": "array",
+      "editor": "stringList",
+      "prefill": ["2026-12-15", "1448-09-01", "01/10/1447 هـ"],
+      "description": "Dates as YYYY-MM-DD or DD/MM/YYYY. Arabic-Indic digits work. Years 1300-1600 are read as Hijri and 1800+ as Gregorian; add هـ or AH to mark Hijri, or م or AD to mark Gregorian. Supported range: 1343-1500 AH (1924-08-01 to 2077-11-16). Leave empty for today."
+    },
+    "direction": {
+      "title": "Direction",
+      "type": "string",
+      "editor": "select",
+      "enum": ["auto", "toHijri", "toGregorian"],
+      "enumTitles": ["Auto-detect from the year", "All Gregorian to Hijri", "All Hijri to Gregorian"],
+      "default": "auto",
+      "description": "Auto reads each date's calendar from its year or marker. Pick a fixed direction to treat every date the same way."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 1000,
+      "description": "Maximum number of dates to convert. You are charged per date converted; dates that can't be read are returned with an error and not charged."
+    }
+  }
+}

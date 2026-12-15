@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "hijri-date-converter",
+  "title": "Hijri Date Converter: Umm al-Qura to Gregorian and Back",
+  "description": "Convert dates between the Hijri (Umm al-Qura, Saudi official) and Gregorian calendars in both directions, in bulk, with Arabic and English month and weekday names. Empty input returns today's Hijri date. Offline, fast, MCP-ready.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}
