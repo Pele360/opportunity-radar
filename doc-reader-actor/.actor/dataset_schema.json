@@ -1,0 +1,50 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "url": { "type": "string", "description": "The document link from the input." },
+      "fileName": { "type": "string", "description": "File name from the server or the link." },
+      "fileType": { "type": "string", "description": "pdf, docx, xlsx, pptx, image, csv or text." },
+      "status": { "type": "string", "enum": ["ok", "failed"], "description": "failed rows are not charged." },
+      "error": { "type": "string", "description": "Why the document could not be converted (failed rows only)." },
+      "markdown": { "type": "string", "description": "The document as Markdown: headings, paragraphs and tables. Multi-page PDFs mark each page with an HTML comment." },
+      "pageCount": { "type": "integer", "description": "Pages (PDF), slides (PPTX) or sheets (XLSX)." },
+      "ocrPageCount": { "type": "integer", "description": "Pages or images read with OCR." },
+      "tableCount": { "type": "integer", "description": "Tables found and returned as Markdown tables." },
+      "charCount": { "type": "integer", "description": "Length of the Markdown." },
+      "arabicShare": { "type": "number", "description": "Share of letters that are Arabic, 0 to 1." },
+      "mainLanguage": { "type": "string", "enum": ["arabic", "english", "mixed", "unknown"], "description": "Main script of the text." },
+      "truncated": { "type": "boolean", "description": "True when the page or row limit cut the document." },
+      "warnings": { "type": "array", "items": { "type": "string" } },
+      "pages": { "type": "array", "description": "Per-page Markdown when includePages is on." },
+      "secondsTaken": { "type": "number" },
+      "convertedAt": { "type": "string", "description": "UTC, ISO 8601." }
+    },
+    "required": ["url", "status"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "description": "One row per document.",
+      "transformation": {
+        "fields": ["fileName", "status", "fileType", "pageCount", "ocrPageCount", "tableCount", "mainLanguage", "charCount", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "fileName": { "label": "File" },
+          "status": { "label": "Status" },
+          "fileType": { "label": "Type" },
+          "pageCount": { "label": "Pages" },
+          "ocrPageCount": { "label": "OCR pages" },
+          "tableCount": { "label": "Tables" },
+          "mainLanguage": { "label": "Language" },
+          "charCount": { "label": "Characters" },
+          "error": { "label": "Error" }
+        }
+      }
+    }
+  }
+}
