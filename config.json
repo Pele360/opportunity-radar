@@ -57,6 +57,12 @@
       "url": "ai-translation-cost/",
       "icon": "A文",
       "blurb": "AI translation cost per 1,000 words and per month, next to human rates."
+    },
+    {
+      "name": "AI Agent Cost Calculator",
+      "url": "ai-agent-cost/",
+      "icon": "Ag",
+      "blurb": "What an AI agent costs per task and per month, with the context every step resends."
     }
   ]
 }

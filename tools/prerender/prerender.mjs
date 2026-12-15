@@ -31,6 +31,7 @@ const PAGES = {
   "ai-chatbot-cost": ["preset", "perConv", "perMonth", "humanMonth", "share", "compare", "checked", "sources"],
   "ai-content-cost": ["preset", "perPiece", "perMonth", "perYear", "wordsMonth", "compare", "checked", "sources"],
   "ai-translation-cost": ["preset", "per1k", "perMonth", "humanMonth", "share", "compare", "checked", "sources"],
+  "ai-agent-cost": ["preset", "perTask", "perMonth", "humanMonth", "share", "largest", "compare", "checked", "sources"],
   "api": ["count", "models", "checked", "sources"],
   "arabic-token-tax": ["r_o200k", "r_cl100k", "d_o200k", "d_cl100k", "ar_o200k", "ar_cl100k", "measured", "lib", "rows", "bills"],
 };
