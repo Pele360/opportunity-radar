@@ -33,6 +33,15 @@ function slug(provider, model) {
   return `${provider}/${base}`.toLowerCase().replace(/[^a-z0-9/]+/g, "-").replace(/-+$/g, "").replace(/-\//g, "/");
 }
 
+// An announced price change (prices.js `next`) -> { effective: "YYYY-MM-DD", input_usd_per_1m, output_usd_per_1m }, else null.
+function scheduledChange(p) {
+  if (!p.next) return null;
+  const { from, input, output } = p.next;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from || "") || Number.isNaN(Date.parse(from + "T00:00:00Z"))) throw new Error(`bad next.from for ${p.model}`);
+  if (!(input >= 0 && output >= 0)) throw new Error(`bad next price for ${p.model}`);
+  return { effective: from, input_usd_per_1m: input, output_usd_per_1m: output };
+}
+
 export function buildApi({ PRICES_CHECKED, PRESETS, SOURCES }) {
   const models = PRESETS.map((p) => {
     const note = (p.model.match(/\((.*?)\)/) || [])[1] || null;
@@ -44,6 +53,7 @@ export function buildApi({ PRICES_CHECKED, PRESETS, SOURCES }) {
       input_usd_per_1m: p.input,
       output_usd_per_1m: p.output,
       size: p.size,
+      scheduled_change: scheduledChange(p),
     };
   });
   const ids = new Set(models.map((m) => m.id));
@@ -53,7 +63,7 @@ export function buildApi({ PRICES_CHECKED, PRESETS, SOURCES }) {
   }
   return {
     schema: "https://pele360.github.io/opportunity-radar/api/llm-prices.json#v1",
-    description: "Standard (non-batch, non-cached) list prices in USD per 1M tokens, copied from the providers' official pricing pages. Always confirm on the official pages before you commit spend.",
+    description: "Standard (non-batch, non-cached) list prices in USD per 1M tokens, copied from the providers' official pricing pages. models[].scheduled_change is a price change the provider has announced (from the UTC date 'effective'), or null. Always confirm on the official pages before you commit spend.",
     checked: PRICES_CHECKED,
     currency: "USD",
     unit: "per 1M tokens",

@@ -1,0 +1,46 @@
+{
+  "actorSpecification": 1,
+  "title": "Scored breakout repos",
+  "description": "One row per fast-rising GitHub repo, with its opportunity score, why it scored and ways to build on or monetize it.",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "repo": { "type": "string", "description": "Repository full name (owner/name).", "example": "nexu-io/opengame" },
+      "url": { "type": "string", "description": "Repository URL on GitHub.", "example": "https://github.com/nexu-io/opengame" },
+      "score": { "type": "integer", "description": "Opportunity score from 0 to 100: momentum, ecosystem fit and commercial gap combined.", "example": 100 },
+      "starsPerDay": { "type": "number", "description": "Average stars gained per day since the repo was created.", "example": 442.9 },
+      "stars": { "type": "integer", "description": "Total GitHub stars at scan time.", "example": 6643 },
+      "createdAt": { "type": "string", "description": "When the repo was created (ISO 8601).", "example": "2026-11-26T09:12:00Z" },
+      "language": { "type": ["string", "null"], "description": "Main programming language reported by GitHub.", "example": "TypeScript" },
+      "topics": { "type": "array", "items": { "type": "string" }, "description": "GitHub topics set on the repo." },
+      "hasHomepage": { "type": "boolean", "description": "True if the repo lists an official website. False often means a gap to fill with docs, a hosted version or a guide.", "example": false },
+      "description": { "type": "string", "description": "Repo description from GitHub, up to 300 characters." },
+      "whyItScored": { "type": "array", "items": { "type": "string" }, "description": "Plain-language reasons behind the score.", "example": ["explosive growth (358 stars/day)", "no official site yet"] },
+      "moneyAngles": { "type": "array", "items": { "type": "string" }, "description": "Concrete products or services you could build or sell around the repo.", "example": ["Sell a pack of ready-made skills/configs built on it"] },
+      "scannedAt": { "type": "string", "description": "When this row was produced (ISO 8601, UTC)." }
+    },
+    "required": ["repo", "url", "score", "starsPerDay", "stars", "createdAt", "whyItScored", "moneyAngles", "scannedAt"]
+  },
+  "views": {
+    "overview": {
+      "title": "Breakout repos",
+      "transformation": {
+        "fields": ["repo", "score", "starsPerDay", "stars", "language", "hasHomepage", "whyItScored", "moneyAngles", "url"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "repo": { "label": "Repo", "format": "text" },
+          "score": { "label": "Score", "format": "number" },
+          "starsPerDay": { "label": "Stars/day", "format": "number" },
+          "stars": { "label": "Stars", "format": "number" },
+          "language": { "label": "Language", "format": "text" },
+          "hasHomepage": { "label": "Has website", "format": "boolean" },
+          "whyItScored": { "label": "Why it scored", "format": "array" },
+          "moneyAngles": { "label": "Money angles", "format": "array" },
+          "url": { "label": "Link", "format": "link" }
+        }
+      }
+    }
+  }
+}
