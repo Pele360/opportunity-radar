@@ -1,0 +1,65 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "rank": { "type": "integer", "description": "Position in the result, 1 = cheapest by the chosen sort." },
+      "id": { "type": "string", "description": "Stable model id, e.g. anthropic/claude-sonnet-5-5." },
+      "provider": { "type": "string", "description": "Anthropic, OpenAI or Google." },
+      "model": { "type": "string", "description": "Model name as the provider lists it." },
+      "sizeClass": { "type": ["string", "null"], "description": "flagship, balanced or fast." },
+      "note": { "type": ["string", "null"], "description": "Condition on the price, e.g. a prompt-size limit or a scheduled price change." },
+      "inputUsdPer1M": { "type": "number", "description": "Standard input (prompt) price in USD per 1M tokens." },
+      "outputUsdPer1M": { "type": "number", "description": "Standard output (completion) price in USD per 1M tokens." },
+      "currency": { "type": "string" },
+      "costPerRequestUsd": { "type": ["number", "null"], "description": "Estimated cost of one request for the workload in the input; null when no workload." },
+      "estimatedMonthlyCostUsd": { "type": ["number", "null"], "description": "costPerRequestUsd x requestsPerMonth; null when no workload." },
+      "workload": { "type": ["object", "null"], "description": "The workload the estimate is for." },
+      "officialPricingUrl": { "type": ["string", "null"], "description": "The provider's official pricing page the price was copied from." },
+      "pricesCheckedOn": { "type": ["string", "null"], "description": "Date the prices were last checked against the official pages (YYYY-MM-DD)." },
+      "source": { "type": "string", "enum": ["live", "bundled"], "description": "live = fetched from the published price list at run time; bundled = copy shipped in the Actor image (used if the live list is unreachable)." },
+      "fetchedAt": { "type": "string", "description": "When this run read the price list (UTC, ISO 8601)." }
+    },
+    "required": ["rank", "id", "provider", "model", "inputUsdPer1M", "outputUsdPer1M", "source"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "description": "Models ranked cheapest first, with the monthly estimate for your workload.",
+      "transformation": {
+        "fields": [
+          "rank",
+          "provider",
+          "model",
+          "sizeClass",
+          "inputUsdPer1M",
+          "outputUsdPer1M",
+          "costPerRequestUsd",
+          "estimatedMonthlyCostUsd",
+          "note",
+          "pricesCheckedOn",
+          "source",
+          "officialPricingUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "rank": { "label": "#", "format": "number" },
+          "provider": { "label": "Provider", "format": "text" },
+          "model": { "label": "Model", "format": "text" },
+          "sizeClass": { "label": "Size", "format": "text" },
+          "inputUsdPer1M": { "label": "Input $/1M", "format": "number" },
+          "outputUsdPer1M": { "label": "Output $/1M", "format": "number" },
+          "costPerRequestUsd": { "label": "$/request", "format": "number" },
+          "estimatedMonthlyCostUsd": { "label": "$/month (est.)", "format": "number" },
+          "note": { "label": "Note", "format": "text" },
+          "pricesCheckedOn": { "label": "Checked", "format": "text" },
+          "source": { "label": "Source", "format": "text" },
+          "officialPricingUrl": { "label": "Official pricing", "format": "link" }
+        }
+      }
+    }
+  }
+}

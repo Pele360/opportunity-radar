@@ -2,6 +2,7 @@
 //
 // Output: docs/api/llm-prices.json  -> https://pele360.github.io/opportunity-radar/api/llm-prices.json
 //         mcp-server/llm-prices.json (bundled offline snapshot for the MCP server)
+//         llm-prices-actor/src/llm-prices.json (fallback copy bundled in the Apify Actor image)
 //
 //   node tools/api/build-api.mjs          # write both files
 //   node tools/api/build-api.mjs --check  # exit 1 if either file is stale (CI)
@@ -15,7 +16,11 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SRC = path.join(ROOT, "docs/prices.js");
-const OUTS = [path.join(ROOT, "docs/api/llm-prices.json"), path.join(ROOT, "mcp-server/llm-prices.json")];
+const OUTS = [
+  path.join(ROOT, "docs/api/llm-prices.json"),
+  path.join(ROOT, "mcp-server/llm-prices.json"),
+  path.join(ROOT, "llm-prices-actor/src/llm-prices.json"),
+];
 
 export function loadPrices(file = SRC) {
   const ctx = vm.createContext({});

@@ -1,0 +1,179 @@
+{
+  "schema": "https://pele360.github.io/opportunity-radar/api/llm-prices.json#v1",
+  "description": "Standard (non-batch, non-cached) list prices in USD per 1M tokens, copied from the providers' official pricing pages. models[].scheduled_change is a price change the provider has announced (from the UTC date 'effective'), or null. Always confirm on the official pages before you commit spend.",
+  "checked": "2026-12-15",
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "sources": {
+    "Anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "OpenAI": "https://developers.openai.com/api/docs/pricing",
+    "Google": "https://ai.google.dev/gemini-api/docs/pricing"
+  },
+  "calculator": "https://pele360.github.io/opportunity-radar/llm-cost-calculator/",
+  "models": [
+    {
+      "id": "anthropic/claude-fable-5-2",
+      "provider": "Anthropic",
+      "model": "Claude Fable 5.2",
+      "note": null,
+      "input_usd_per_1m": 8,
+      "output_usd_per_1m": 40,
+      "size": "flagship",
+      "scheduled_change": null
+    },
+    {
+      "id": "anthropic/claude-opus-5-5",
+      "provider": "Anthropic",
+      "model": "Claude Opus 5.5",
+      "note": null,
+      "input_usd_per_1m": 4,
+      "output_usd_per_1m": 20,
+      "size": "flagship",
+      "scheduled_change": null
+    },
+    {
+      "id": "anthropic/claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "model": "Claude Sonnet 5.5",
+      "note": null,
+      "input_usd_per_1m": 2,
+      "output_usd_per_1m": 10,
+      "size": "balanced",
+      "scheduled_change": null
+    },
+    {
+      "id": "anthropic/claude-haiku-5-5",
+      "provider": "Anthropic",
+      "model": "Claude Haiku 5.5",
+      "note": "prompts ≤100K tokens",
+      "input_usd_per_1m": 0.1,
+      "output_usd_per_1m": 0.5,
+      "size": "fast",
+      "scheduled_change": null
+    },
+    {
+      "id": "openai/gpt-6-3-astra",
+      "provider": "OpenAI",
+      "model": "GPT-6.3 Astra",
+      "note": "prompts ≤272K tokens",
+      "input_usd_per_1m": 8,
+      "output_usd_per_1m": 40,
+      "size": "flagship",
+      "scheduled_change": null
+    },
+    {
+      "id": "openai/gpt-6-2-sol",
+      "provider": "OpenAI",
+      "model": "GPT-6.2 Sol",
+      "note": "prompts ≤272K tokens",
+      "input_usd_per_1m": 2,
+      "output_usd_per_1m": 10,
+      "size": "balanced",
+      "scheduled_change": null
+    },
+    {
+      "id": "openai/gpt-6-1-terra",
+      "provider": "OpenAI",
+      "model": "GPT-6.1 Terra",
+      "note": null,
+      "input_usd_per_1m": 1,
+      "output_usd_per_1m": 5,
+      "size": "fast",
+      "scheduled_change": null
+    },
+    {
+      "id": "openai/gpt-6-luna",
+      "provider": "OpenAI",
+      "model": "GPT-6 Luna",
+      "note": "prompts ≤272K tokens",
+      "input_usd_per_1m": 0.1,
+      "output_usd_per_1m": 0.5,
+      "size": "fast",
+      "scheduled_change": null
+    },
+    {
+      "id": "openai/gpt-5-5",
+      "provider": "OpenAI",
+      "model": "GPT-5.5",
+      "note": "prompts ≤272K tokens",
+      "input_usd_per_1m": 5,
+      "output_usd_per_1m": 30,
+      "size": "flagship",
+      "scheduled_change": null
+    },
+    {
+      "id": "openai/gpt-5-4",
+      "provider": "OpenAI",
+      "model": "GPT-5.4",
+      "note": "prompts ≤272K tokens",
+      "input_usd_per_1m": 2.5,
+      "output_usd_per_1m": 15,
+      "size": "balanced",
+      "scheduled_change": null
+    },
+    {
+      "id": "openai/gpt-5-4-mini",
+      "provider": "OpenAI",
+      "model": "GPT-5.4 mini",
+      "note": null,
+      "input_usd_per_1m": 0.75,
+      "output_usd_per_1m": 4.5,
+      "size": "fast",
+      "scheduled_change": null
+    },
+    {
+      "id": "google/gemini-4-carbon",
+      "provider": "Google",
+      "model": "Gemini 4 Carbon",
+      "note": null,
+      "input_usd_per_1m": 4,
+      "output_usd_per_1m": 20,
+      "size": "flagship",
+      "scheduled_change": null
+    },
+    {
+      "id": "google/gemini-4-argon",
+      "provider": "Google",
+      "model": "Gemini 4 Argon",
+      "note": null,
+      "input_usd_per_1m": 4,
+      "output_usd_per_1m": 20,
+      "size": "flagship",
+      "scheduled_change": null
+    },
+    {
+      "id": "google/gemini-4-neon",
+      "provider": "Google",
+      "model": "Gemini 4 Neon",
+      "note": null,
+      "input_usd_per_1m": 3,
+      "output_usd_per_1m": 15,
+      "size": "balanced",
+      "scheduled_change": null
+    },
+    {
+      "id": "google/gemini-4-hydrogen",
+      "provider": "Google",
+      "model": "Gemini 4 Hydrogen",
+      "note": null,
+      "input_usd_per_1m": 1.5,
+      "output_usd_per_1m": 7.5,
+      "size": "fast",
+      "scheduled_change": null
+    },
+    {
+      "id": "google/gemini-3-8-flash",
+      "provider": "Google",
+      "model": "Gemini 3.8 Flash",
+      "note": "to $1.50/$7.50 on 2027-01-01",
+      "input_usd_per_1m": 0.75,
+      "output_usd_per_1m": 3.75,
+      "size": "fast",
+      "scheduled_change": {
+        "effective": "2027-01-01",
+        "input_usd_per_1m": 1.5,
+        "output_usd_per_1m": 7.5
+      }
+    }
+  ]
+}
