@@ -1,6 +1,6 @@
 {
   "name": "llm-prices-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MCP server: current Claude, GPT and Gemini API prices and cost estimates. Zero dependencies.",
   "mcpName": "io.github.pele360/llm-prices",
   "type": "module",

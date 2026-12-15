@@ -1,7 +1,7 @@
 {
   "schema": "https://pele360.github.io/opportunity-radar/api/llm-prices.json#v1",
   "description": "Standard (non-batch, non-cached) list prices in USD per 1M tokens, copied from the providers' official pricing pages. models[].scheduled_change is a price change the provider has announced (from the UTC date 'effective'), or null. Always confirm on the official pages before you commit spend.",
-  "checked": "2026-12-13",
+  "checked": "2026-12-15",
   "currency": "USD",
   "unit": "per 1M tokens",
   "sources": {
@@ -72,6 +72,16 @@
       "scheduled_change": null
     },
     {
+      "id": "openai/gpt-6-1-terra",
+      "provider": "OpenAI",
+      "model": "GPT-6.1 Terra",
+      "note": null,
+      "input_usd_per_1m": 1,
+      "output_usd_per_1m": 5,
+      "size": "fast",
+      "scheduled_change": null
+    },
+    {
       "id": "openai/gpt-6-luna",
       "provider": "OpenAI",
       "model": "GPT-6 Luna",
@@ -129,6 +139,26 @@
       "input_usd_per_1m": 4,
       "output_usd_per_1m": 20,
       "size": "flagship",
+      "scheduled_change": null
+    },
+    {
+      "id": "google/gemini-4-neon",
+      "provider": "Google",
+      "model": "Gemini 4 Neon",
+      "note": null,
+      "input_usd_per_1m": 3,
+      "output_usd_per_1m": 15,
+      "size": "balanced",
+      "scheduled_change": null
+    },
+    {
+      "id": "google/gemini-4-hydrogen",
+      "provider": "Google",
+      "model": "Gemini 4 Hydrogen",
+      "note": null,
+      "input_usd_per_1m": 1.5,
+      "output_usd_per_1m": 7.5,
+      "size": "fast",
       "scheduled_change": null
     },
     {

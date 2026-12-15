@@ -11,7 +11,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 const LIVE_URL = process.env.LLM_PRICES_URL || "https://pele360.github.io/opportunity-radar/api/llm-prices.json";
 const OFFLINE = process.env.LLM_PRICES_OFFLINE === "1";
 const TTL_MS = 6 * 60 * 60 * 1000;
