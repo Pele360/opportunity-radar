@@ -1,5 +1,6 @@
 // LLM Cost Calculator. Model prices (PRESETS, SOURCES, PRICES_CHECKED) come from prices.js,
 // a copy of docs/prices.js made by build.sh. Load prices.js before this file.
+// Pro adds the user's own models (window.__customModels, set by pro.js) after the built-in PRESETS.
 
 const $ = (id) => document.getElementById(id);
 const money = (v) =>
@@ -20,6 +21,8 @@ function num(id) {
   return isFinite(v) && v >= 0 ? v : 0;
 }
 
+const allModels = () => PRESETS.concat(window.__customModels || []);
+
 function costPerRequest(p, inTok, outTok) {
   return (inTok * p.input + outTok * p.output) / 1e6;
 }
@@ -33,27 +36,37 @@ function render() {
   $("perMonth").textContent = money(req * perDay * 30);
   $("perYear").textContent = money(req * perDay * 365);
 
-  const rows = PRESETS.map((m) => ({ ...m, month: costPerRequest(m, inTok, outTok) * perDay * 30 }))
+  const rows = allModels().map((m) => ({ ...m, month: costPerRequest(m, inTok, outTok) * perDay * 30 }))
     .sort((a, b) => a.month - b.month);
   const cheapest = rows[0] ? rows[0].month : 0;
   $("compare").replaceChildren(...rows.map((r) => {
     const tr = el("tr"), monthCell = el("td");
     monthCell.appendChild(el("b", money(r.month)));
-    tr.append(el("td", r.provider), el("td", r.model), el("td", "$" + r.input + " / $" + r.output), monthCell,
+    tr.append(el("td", r.provider), el("td", r.custom ? r.model + " (yours)" : r.model),
+      el("td", "$" + r.input + " / $" + r.output), monthCell,
       el("td", cheapest > 0 ? (r.month / cheapest).toFixed(1) + "×" : "–"));
     return tr;
   }));
+  document.dispatchEvent(new CustomEvent("calc:render", { detail: { inTok, outTok, perDay, price: p, perReq: req } }));
 }
 
 function applyPreset() {
-  const m = PRESETS[parseInt($("preset").value, 10)];
+  const m = allModels()[parseInt($("preset").value, 10)];
   if (m) { $("priceIn").value = m.input; $("priceOut").value = m.output; }
   render();
 }
 
-function init() {
-  $("preset").replaceChildren(...PRESETS.map((m, i) => el("option", m.provider + " · " + m.model, { value: String(i) })),
+// (Re)builds the model dropdown; keeps the current choice when it still exists.
+function fillPresets() {
+  const sel = $("preset"), keep = sel.value;
+  sel.replaceChildren(...allModels().map((m, i) =>
+    el("option", m.provider + " · " + m.model + (m.custom ? " (yours)" : ""), { value: String(i) })),
     el("option", "Custom prices", { value: "-1" }));
+  sel.value = keep && sel.querySelector('option[value="' + keep + '"]') ? keep : "-1";
+}
+
+function init() {
+  fillPresets();
   $("preset").value = "2";
   $("checked").textContent = PRICES_CHECKED;
   $("sources").replaceChildren(...SOURCES.flatMap(([n, u], i) => {
@@ -70,3 +83,5 @@ function init() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+// Used by pro.js (saved scenarios, CSV export, custom models).
+window.__calc = { allModels, fillPresets, render, applyPreset };

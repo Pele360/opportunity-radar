@@ -7,12 +7,13 @@
 # Bump "version" in manifest.json before re-uploading to any store.
 #
 # The Firefox zip uses the same files plus a gecko block in its manifest copy (add-on id, minimum
-# Firefox version, data_collection_permissions = none). Chrome warns about that block, so it is
+# Firefox version, data_collection_permissions: none required, authenticationInfo optional for the Pro license
+# check). Chrome warns about that block, so it is
 # added only to the Firefox copy. Lint it with: npx web-ext lint -s <unzipped folder>
 # The add-on id below is permanent once the add-on is listed on AMO: never change it.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-files=(manifest.json popup.html prices.js calc.js tokens.js picker.js icons)
+files=(manifest.json popup.html prices.js calc.js tokens.js picker.js pro-core.js pro.js icons)
 cp "$here/../docs/prices.js" "$here/prices.js"
 version="$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['version'])" "$here/manifest.json")"
 
@@ -33,7 +34,9 @@ m = json.load(open(p, encoding="utf-8"))
 m["browser_specific_settings"] = {"gecko": {
     "id": "llm-cost-calculator@pele360.github.io",
     "strict_min_version": "142.0",
-    "data_collection_permissions": {"required": ["none"]},
+    # Pro (1.3.0+): the license key goes to api.gumroad.com only when the user activates Pro, so it is
+    # optional data collection that pro.js asks for with permissions.request() on the Activate click.
+    "data_collection_permissions": {"required": ["none"], "optional": ["authenticationInfo"]},
 }}
 json.dump(m, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 PY
