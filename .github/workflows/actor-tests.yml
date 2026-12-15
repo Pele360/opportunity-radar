@@ -50,7 +50,8 @@ jobs:
         if: matrix.actor == 'doc-reader-actor'
         run: |
           docker build -q -t actor-under-test ${{ matrix.actor }}
-          docker run --rm actor-under-test sh -c "tesseract --version | head -1 && pip install -q pytest && python3 -m pytest -q tests"
+          mkdir -p /tmp/best && curl -sSL -o /tmp/best/ara.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ara.traineddata && curl -sSL -o /tmp/best/eng.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/eng.traineddata
+          docker run --rm -v /tmp/best:/tmp/best -v $PWD/.probe:/probe actor-under-test sh -c "tesseract --version | head -1 && python3 /probe/probe.py"
       - name: Install the Actor's requirements
         if: matrix.actor != 'doc-reader-actor'
         run: pip install -q -r ${{ matrix.actor }}/requirements.txt pytest
