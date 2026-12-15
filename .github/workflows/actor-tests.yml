@@ -2,6 +2,7 @@
 # Actor folder changes on main or in a pull request. Read-only: never commits or publishes.
 # Before this, only llm-prices-actor was tested in CI; the Arabic text, Hijri date and
 # document-to-Markdown Actors (PRs #25, #26) had tests that nothing ran.
+# The document Actor is tested inside its own Dockerfile image (tesseract version matters).
 name: Actor tests
 on:
   push:
@@ -43,16 +44,21 @@ jobs:
           for f in ${{ matrix.actor }}/.actor/*.json; do
             python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" && echo "ok $f"
           done
-      - name: OCR + PDF tools (document-to-Markdown Actor only)
+      # The document Actor's OCR output depends on the tesseract build, so its tests run
+      # inside the Actor's own Docker image (the same one Apify builds), not the runner's.
+      - name: Tests inside the Actor's Docker image (document-to-Markdown Actor)
         if: matrix.actor == 'doc-reader-actor'
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils
+          docker build -q -t actor-under-test ${{ matrix.actor }}
+          docker run --rm actor-under-test sh -c "tesseract --version | head -1 && pip install -q pytest && python3 -m pytest -q tests"
       - name: Install the Actor's requirements
+        if: matrix.actor != 'doc-reader-actor'
         run: pip install -q -r ${{ matrix.actor }}/requirements.txt pytest
       - name: Source compiles
+        if: matrix.actor != 'doc-reader-actor'
         run: python3 -m compileall -q ${{ matrix.actor }}/src
       - name: Tests
+        if: matrix.actor != 'doc-reader-actor'
         working-directory: ${{ matrix.actor }}
         run: |
           if [ -d tests ]; then python3 -m pytest -q tests; else echo "no tests folder"; fi
