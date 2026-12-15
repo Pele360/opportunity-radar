@@ -1,0 +1,48 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "index": { "type": "integer", "description": "Position of the invoice or payload in the input, from 1." },
+      "invoiceNumber": { "type": ["string", "null"], "description": "Copied from the input (generate mode)." },
+      "ok": { "type": "boolean", "description": "true = processed and charged; false = could not be processed (see error), not charged." },
+      "mode": { "type": "string", "enum": ["generate", "decode"] },
+      "phase": { "type": ["integer", "null"], "description": "1 = tags 1-5 only; 2 = also has the Phase 2 tags 6-9." },
+      "qrPayload": { "type": ["string", "null"], "description": "The Base64 text the QR code encodes." },
+      "fields": { "type": ["object", "null"], "description": "sellerName, vatNumber, timestamp, invoiceTotal, vatTotal (and invoiceHash, signature, publicKey, certificateSignature when present; binary tags as Base64)." },
+      "tags": { "type": ["array", "null"], "description": "Decode mode: tag numbers found, in payload order." },
+      "warnings": { "type": "array", "description": "Things that are valid but look wrong, e.g. VAT not 15%, VAT number not starting and ending with 3, tags out of order." },
+      "error": { "type": ["string", "null"], "description": "Why the item failed (ok=false)." },
+      "qrSvg": { "type": ["string", "null"], "description": "Generate mode with includeSvg: the QR code as an SVG image." }
+    },
+    "required": ["index", "ok", "mode"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "description": "One row per invoice or QR payload.",
+      "transformation": {
+        "fields": ["index", "invoiceNumber", "ok", "phase", "fields.sellerName", "fields.vatNumber", "fields.timestamp", "fields.invoiceTotal", "fields.vatTotal", "qrPayload", "warnings", "error"],
+        "flatten": ["fields"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "invoiceNumber": { "label": "Invoice", "format": "text" },
+          "ok": { "label": "OK", "format": "boolean" },
+          "phase": { "label": "Phase", "format": "number" },
+          "fields.sellerName": { "label": "Seller", "format": "text" },
+          "fields.vatNumber": { "label": "VAT number", "format": "text" },
+          "fields.timestamp": { "label": "Time", "format": "text" },
+          "fields.invoiceTotal": { "label": "Total incl. VAT", "format": "text" },
+          "fields.vatTotal": { "label": "VAT", "format": "text" },
+          "qrPayload": { "label": "QR payload", "format": "text" },
+          "warnings": { "label": "Warnings", "format": "array" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "title": "ZATCA QR Code input",
+  "description": "Generate QR payloads for Saudi simplified tax invoices, or read existing ZATCA QR payloads. One result per invoice or QR.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Mode",
+      "type": "string",
+      "editor": "select",
+      "enum": ["generate", "decode"],
+      "enumTitles": ["Generate QR codes from invoice data", "Read (decode) existing QR payloads"],
+      "default": "generate",
+      "description": "generate: build the Phase 1 QR (tags 1-5) for each invoice in 'Invoices'. decode: read each Base64 payload in 'QR payloads' (tags 1-9, Phase 1 or 2)."
+    },
+    "invoices": {
+      "title": "Invoices (generate mode)",
+      "type": "array",
+      "editor": "json",
+      "description": "List of invoices. Each: sellerName (text, Arabic is fine), vatNumber (15 digits), timestamp (ISO 8601, e.g. 2026-12-15T14:30:00Z or 2026-12-15T17:30:00+03:00), invoiceTotal (incl. VAT), vatTotal. Optional invoiceNumber is copied to the result. Up to 10,000 per run.",
+      "prefill": [
+        {"invoiceNumber": "INV-1001", "sellerName": "شركة المثال للتجارة", "vatNumber": "300000000000003", "timestamp": "2026-12-15T17:30:00+03:00", "invoiceTotal": 115, "vatTotal": 15}
+      ]
+    },
+    "qrCodes": {
+      "title": "QR payloads (decode mode)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Base64 text read from ZATCA invoice QR codes (what a QR scanner app shows). Up to 10,000 per run.",
+      "prefill": ["AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA=="]
+    },
+    "includeSvg": {
+      "title": "Include QR image (SVG)",
+      "type": "boolean",
+      "default": true,
+      "description": "generate mode: add the QR code as an SVG image (qrSvg field) you can put straight on the invoice."
+    },
+    "timestampToUtc": {
+      "title": "Convert timestamps to UTC (Z)",
+      "type": "boolean",
+      "default": true,
+      "description": "generate mode: a timestamp with a time zone (e.g. +03:00) is written in UTC with a trailing Z, as in ZATCA's examples. Timestamps without a zone are kept as given (with a warning)."
+    }
+  },
+  "required": []
+}

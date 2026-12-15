@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "zatca-qr-code",
+  "title": "ZATCA QR Code Generator & Reader (Saudi E-Invoice)",
+  "description": "Generate the ZATCA QR code (TLV + Base64, tags 1-5) for Saudi simplified tax invoices, with an SVG image, or read any ZATCA e-invoice QR back into seller, VAT number, time, total and VAT and flag mistakes. Arabic seller names supported. For developers, accountants and AI agents; works as an MCP tool.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}
