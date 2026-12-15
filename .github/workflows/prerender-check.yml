@@ -14,6 +14,7 @@ on:
       - "docs/ai-chatbot-cost/**"
       - "docs/ai-content-cost/**"
       - "docs/ai-translation-cost/**"
+      - "docs/ai-agent-cost/**"
       - "docs/calc-common.js"
       - "tools/prerender/**"
       - "tools/api/**"
