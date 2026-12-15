@@ -1,16 +1,36 @@
 {
   "date": "2026-12-15",
-  "generated_utc": "2026-12-15T00:37:24.278184+00:00",
+  "generated_utc": "2026-12-15T06:33:01.172462+00:00",
   "tonight": "wrong-nebula/sculta",
   "items": [
     {
+      "name": "erkamyaman/sleepytoken",
+      "score": 95,
+      "stars": 1606,
+      "velocity": 267.7,
+      "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
+      "reasons": [
+        "explosive growth (268 stars/day)",
+        "rich ecosystem angle (agent, claude, automation, llm)",
+        "very new (early-mover window)",
+        "no official site yet (gap for guides/tools)"
+      ],
+      "ideas": [
+        "Offer a $500-$2,000 fixed-price 'speed up your hot path' audit using the tool (Upwork / X DMs)",
+        "Publish a before/after benchmark case study and sell the prompts/workflow as a $19 pack",
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
+      ],
+      "url": "https://github.com/erkamyaman/sleepytoken",
+      "found_via": "AI repos, last 90 days"
+    },
+    {
       "name": "erkamyaman/rust-anything",
       "score": 90,
-      "stars": 16763,
-      "velocity": 598.7,
+      "stars": 16790,
+      "velocity": 599.6,
       "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin, PowerShell and Swift.",
       "reasons": [
-        "explosive growth (599 stars/day)",
+        "explosive growth (600 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -25,11 +45,11 @@
     {
       "name": "microsoft/FreeHand",
       "score": 90,
-      "stars": 11808,
-      "velocity": 437.3,
+      "stars": 11924,
+      "velocity": 441.6,
       "description": "The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word prompt, a context the model manages itsel",
       "reasons": [
-        "explosive growth (437 stars/day)",
+        "explosive growth (442 stars/day)",
         "rich ecosystem angle (agent, workflow, llm)",
         "very new (early-mover window)"
       ],
@@ -43,8 +63,8 @@
     {
       "name": "EL4CTEO/fast-anything",
       "score": 90,
-      "stars": 7580,
-      "velocity": 329.6,
+      "stars": 7596,
+      "velocity": 330.3,
       "description": "Fix the 5% that's slow. Give it the command that feels slow: it profiles the run, tries changes in a private copy and proves the time saved, with the diff and the memory cost. CLI, MCP server and plug",
       "reasons": [
         "explosive growth (330 stars/day)",
@@ -62,11 +82,11 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 90,
-      "stars": 41600,
-      "velocity": 620.9,
+      "stars": 41901,
+      "velocity": 625.4,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (621 stars/day)",
+        "explosive growth (625 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "no official site yet (gap for guides/tools)"
       ],
@@ -81,11 +101,11 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 12820,
-      "velocity": 284.9,
+      "stars": 12849,
+      "velocity": 285.5,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
-        "explosive growth (285 stars/day)",
+        "explosive growth (286 stars/day)",
         "rich ecosystem angle (agent, skill, claude, plugin)",
         "very new (early-mover window)"
       ],
@@ -100,8 +120,8 @@
     {
       "name": "wangzan101/Mika",
       "score": 90,
-      "stars": 11395,
-      "velocity": 247.7,
+      "stars": 11410,
+      "velocity": 248.0,
       "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
       "reasons": [
         "explosive growth (248 stars/day)",
@@ -119,11 +139,11 @@
     {
       "name": "mdiri-ai/SoduWork",
       "score": 90,
-      "stars": 10573,
-      "velocity": 229.8,
+      "stars": 10458,
+      "velocity": 222.5,
       "description": "The AI-native engine for teams and their agents. Multi-harness, multi-agent, self-hosted.",
       "reasons": [
-        "explosive growth (230 stars/day)",
+        "explosive growth (223 stars/day)",
         "rich ecosystem angle (agent, mcp, claude, workflow)",
         "very new (early-mover window)"
       ],
@@ -138,11 +158,11 @@
     {
       "name": "wrong-nebula/sculta",
       "score": 85,
-      "stars": 26159,
-      "velocity": 2179.9,
+      "stars": 26773,
+      "velocity": 2231.1,
       "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
       "reasons": [
-        "explosive growth (2180 stars/day)",
+        "explosive growth (2231 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -158,11 +178,11 @@
     {
       "name": "alesha-pro/llm.asm",
       "score": 85,
-      "stars": 8203,
-      "velocity": 431.7,
+      "stars": 8338,
+      "velocity": 438.8,
       "description": "Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-re",
       "reasons": [
-        "explosive growth (432 stars/day)",
+        "explosive growth (439 stars/day)",
         "ecosystem angle (llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -178,11 +198,11 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 30231,
-      "velocity": 657.2,
+      "stars": 30297,
+      "velocity": 658.6,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
-        "explosive growth (657 stars/day)",
+        "explosive growth (659 stars/day)",
         "ecosystem angle (skill, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -198,8 +218,8 @@
     {
       "name": "deepseek-ai/dsh-superagent-prototype",
       "score": 85,
-      "stars": 25502,
-      "velocity": 579.6,
+      "stars": 25511,
+      "velocity": 579.8,
       "description": "Towards a More Autonomous Agent System",
       "reasons": [
         "explosive growth (580 stars/day)",
@@ -213,26 +233,6 @@
         "No official site: launch an SEO guide/docs site and capture search traffic"
       ],
       "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
-      "found_via": "Agent/MCP ecosystem"
-    },
-    {
-      "name": "janestreet/agent_skills",
-      "score": 85,
-      "stars": 18922,
-      "velocity": 461.5,
-      "description": "Agent skills",
-      "reasons": [
-        "explosive growth (462 stars/day)",
-        "ecosystem angle (agent, skill)",
-        "very new (early-mover window)",
-        "no official site yet (gap for guides/tools)"
-      ],
-      "ideas": [
-        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)",
-        "Offer $150-$500 'install + customize for your team' setup service",
-        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs"
-      ],
-      "url": "https://github.com/janestreet/agent_skills",
       "found_via": "Agent/MCP ecosystem"
     }
   ]
