@@ -2,6 +2,7 @@
   "name": "llm-prices",
   "version": "0.2.1",
   "description": "Current Claude, GPT and Gemini API list prices, cost estimates and cheapest-model comparisons (MCP server, zero dependencies, read-only).",
+  "license": "MIT",
   "author": {
     "name": "Pele360",
     "url": "https://github.com/Pele360"

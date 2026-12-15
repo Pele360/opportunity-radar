@@ -71,3 +71,7 @@ More free tools: [Token Counter](https://pele360.github.io/opportunity-radar/tok
 [AI Chatbot Cost Calculator](https://pele360.github.io/opportunity-radar/ai-chatbot-cost/) ·
 [Opportunity Radar](https://pele360.github.io/opportunity-radar/).
 Building with AI agents? The [Solo Business Skill Pack](https://htoomee.gumroad.com/l/leumxa) has 4 ready-to-use skills ($19).
+
+## License
+
+MIT (see [LICENSE](LICENSE)). Prices are list prices copied from the providers' official pages; check them before you rely on them.
