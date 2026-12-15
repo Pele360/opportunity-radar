@@ -1,6 +1,6 @@
 {
   "name": "llm-prices",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Current Claude, GPT and Gemini API list prices, cost estimates and cheapest-model comparisons (MCP server, zero dependencies, read-only).",
   "author": {
     "name": "Pele360",

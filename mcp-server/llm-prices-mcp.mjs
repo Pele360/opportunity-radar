@@ -11,7 +11,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const LIVE_URL = process.env.LLM_PRICES_URL || "https://pele360.github.io/opportunity-radar/api/llm-prices.json";
 const OFFLINE = process.env.LLM_PRICES_OFFLINE === "1";
 const TTL_MS = 6 * 60 * 60 * 1000;
@@ -20,6 +20,29 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BUNDLED = JSON.parse(fs.readFileSync(path.join(HERE, "llm-prices.json"), "utf8"));
 
 let cache = { data: BUNDLED, source: "bundled snapshot", at: 0 };
+
+// Today's UTC date (YYYY-MM-DD). LLM_PRICES_TODAY overrides it, for testing scheduled price changes.
+function today() {
+  const t = process.env.LLM_PRICES_TODAY;
+  if (t && /^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  return new Date().toISOString().slice(0, 10);
+}
+
+// Price lists can carry an announced price change (models[].scheduled_change). Once its date has
+// passed, use the new price, so a stale live list or the bundled snapshot still quotes the right one.
+function current(m, day) {
+  const ch = m.scheduled_change;
+  if (!ch || !(day >= ch.effective) || !Number.isFinite(ch.input_usd_per_1m) || !Number.isFinite(ch.output_usd_per_1m)) return m;
+  return { ...m, input_usd_per_1m: ch.input_usd_per_1m, output_usd_per_1m: ch.output_usd_per_1m,
+    note: `price since ${ch.effective}`, scheduled_change: null, changed_on: ch.effective };
+}
+
+// Name + note, plus the upcoming change when the note doesn't already mention it.
+function label(m) {
+  const ch = m.scheduled_change;
+  const notes = [m.note, ch && !(m.note || "").includes(ch.effective) ? `changes to $${ch.input_usd_per_1m}/$${ch.output_usd_per_1m} on ${ch.effective}` : null].filter(Boolean);
+  return `${m.provider} ${m.model}${notes.length ? ` (${notes.join("; ")})` : ""}`;
+}
 
 function validPriceList(d) {
   return d && Array.isArray(d.models) && d.models.length > 0 &&
@@ -123,7 +146,7 @@ function findModel(models, q) {
 
 function cost(m, inTok, outTok, reqs) {
   const perRequest = (inTok * m.input_usd_per_1m + outTok * m.output_usd_per_1m) / 1e6;
-  return { id: m.id, provider: m.provider, model: m.model, note: m.note || null, per_request_usd: +perRequest.toFixed(8), total_usd: +(perRequest * reqs).toFixed(6) };
+  return { id: m.id, provider: m.provider, model: m.model, note: m.note || null, scheduled_change: m.scheduled_change || null, per_request_usd: +perRequest.toFixed(8), total_usd: +(perRequest * reqs).toFixed(6) };
 }
 
 function footer(c) {
@@ -133,27 +156,29 @@ function footer(c) {
 
 async function callTool(name, args = {}) {
   const c = await prices();
-  const models = c.data.models;
-  const meta = { checked: c.data.checked, source: c.source, sources: c.data.sources };
+  const day = today();
+  const models = c.data.models.map((m) => current(m, day));
+  const meta = { checked: c.data.checked, source: c.source, sources: c.data.sources, priced_for: day };
   if (name === "list_models") {
     const rows = filtered(models, args);
     if (!rows.length) throw new ToolError("No models match those filters.");
-    const text = rows.map((m) => `${m.id} — ${m.provider} ${m.model}${m.note ? ` (${m.note})` : ""}: $${m.input_usd_per_1m} in / $${m.output_usd_per_1m} out per 1M tokens [${m.size}]`).join("\n");
+    const text = rows.map((m) => `${m.id} — ${label(m)}: $${m.input_usd_per_1m} in / $${m.output_usd_per_1m} out per 1M tokens [${m.size}]`).join("\n");
     return { text: text + footer(c), structured: { ...meta, models: rows } };
   }
   if (name === "estimate_cost") {
     const m = findModel(models, args.model);
     const inTok = needNumber(args, "input_tokens"), outTok = needNumber(args, "output_tokens"), reqs = needNumber(args, "requests", 1);
     const r = cost(m, inTok, outTok, reqs);
-    const text = `${m.provider} ${m.model}${m.note ? ` (${m.note})` : ""}: ${usd(r.per_request_usd)} per request (${inTok} in + ${outTok} out tokens) × ${reqs} = ${usd(r.total_usd)}`;
+    const text = `${label(m)}: ${usd(r.per_request_usd)} per request (${inTok} in + ${outTok} out tokens) × ${reqs} = ${usd(r.total_usd)}`;
     return { text: text + footer(c), structured: { ...meta, input_tokens: inTok, output_tokens: outTok, requests: reqs, ...r } };
   }
   if (name === "compare_costs") {
     const inTok = needNumber(args, "input_tokens"), outTok = needNumber(args, "output_tokens"), reqs = needNumber(args, "requests", 1);
+    const byId = new Map(models.map((m) => [m.id, m]));
     const rows = filtered(models, args).map((m) => cost(m, inTok, outTok, reqs)).sort((a, b) => a.total_usd - b.total_usd);
     if (!rows.length) throw new ToolError("No models match those filters.");
     const text = `Cost of ${reqs} request(s) × (${inTok} in + ${outTok} out tokens), cheapest first:\n` +
-      rows.map((r, i) => `${i + 1}. ${r.provider} ${r.model}${r.note ? ` (${r.note})` : ""}: ${usd(r.total_usd)} (${usd(r.per_request_usd)}/request)`).join("\n");
+      rows.map((r, i) => `${i + 1}. ${label(byId.get(r.id))}: ${usd(r.total_usd)} (${usd(r.per_request_usd)}/request)`).join("\n");
     return { text: text + footer(c), structured: { ...meta, input_tokens: inTok, output_tokens: outTok, requests: reqs, results: rows } };
   }
   return null;

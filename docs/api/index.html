@@ -67,6 +67,7 @@ for m in sorted(data["models"], key=lambda m: tin * m["input_usd_per_1m"] + tout
   <tr><td><code>models[].provider</code>, <code>model</code></td><td>Provider and model name</td></tr>
   <tr><td><code>models[].note</code></td><td>Condition the price applies to (e.g. prompt length limit or a dated price change), or <code>null</code></td></tr>
   <tr><td><code>models[].input_usd_per_1m</code>, <code>output_usd_per_1m</code></td><td>USD per 1 million input / output tokens</td></tr>
+  <tr><td><code>models[].scheduled_change</code></td><td>A price change the provider has announced: <code>{"effective": "YYYY-MM-DD", "input_usd_per_1m", "output_usd_per_1m"}</code> (UTC date), or <code>null</code>. The MCP server switches to the new price on that date by itself</td></tr>
   <tr><td><code>models[].size</code></td><td><code>flagship</code>, <code>balanced</code> or <code>fast</code>, by the provider's own positioning (not our benchmark)</td></tr>
   </tbody></table></div>
 </div>

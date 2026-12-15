@@ -25,7 +25,7 @@ extension works offline, collects no data and needs no permissions.
 
 Keep prices current: prices live in `docs/prices.js` (shared with the web calculator and token counter).
 After changing them, run `bash chrome-extension/build.sh --firefox` (copies prices.js and rebuilds both zips) and bump
-`version` in manifest.json before re-uploading. Current version: 1.2.4 (tables built with DOM calls instead of innerHTML, same output, so Firefox review passes; Firefox zip added. 1.2.3 Arabic-script token rate 2.5 chars/token; 1.2.2 13-model price list; 1.2.0 added the Model picker tab, 1.1.0 the Token counter tab).
+`version` in manifest.json before re-uploading. Current version: 1.2.5 (price list carries announced price changes as data only, no visible change; 1.2.4 tables built with DOM calls instead of innerHTML, same output, so Firefox review passes; Firefox zip added. 1.2.3 Arabic-script token rate 2.5 chars/token; 1.2.2 13-model price list; 1.2.0 added the Model picker tab, 1.1.0 the Token counter tab).
 
 ## Edge Add-ons (no developer fee)
 Same zip as Chrome: `docs/llm-cost-calculator/llm-cost-calculator-extension.zip`. Free Microsoft Partner Center

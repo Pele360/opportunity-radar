@@ -7,7 +7,7 @@
       "name": "llm-prices",
       "source": "./mcp-server",
       "description": "Current Claude, GPT and Gemini API list prices, cost estimates and cheapest-model comparisons (MCP server, zero dependencies, read-only).",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "development",
       "homepage": "https://pele360.github.io/opportunity-radar/api/"
     }

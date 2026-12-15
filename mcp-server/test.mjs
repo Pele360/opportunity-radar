@@ -135,4 +135,42 @@ const ok = (name) => { passed++; console.log("ok -", name); };
   srv.close();
 }
 
+// 3. Announced price changes (models[].scheduled_change) apply by themselves on their date
+{
+  assert.ok(BUNDLED.models.every((m) => "scheduled_change" in m), "every model carries scheduled_change (object or null)");
+  const base = BUNDLED.models[0];
+  const list = { ...BUNDLED, checked: "2099-01-01", models: [
+    { ...base, id: "x/changing", model: "Changing", note: null, input_usd_per_1m: 1, output_usd_per_1m: 2,
+      scheduled_change: { effective: "2030-06-01", input_usd_per_1m: 3, output_usd_per_1m: 6 } },
+    { ...base, id: "x/steady", model: "Steady", note: null, input_usd_per_1m: 2, output_usd_per_1m: 2, scheduled_change: null },
+  ] };
+  const srv = http.createServer((req, res) => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(list)); });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const url = `http://127.0.0.1:${srv.address().port}/list.json`;
+  const args = { model: "x/changing", input_tokens: 1e6, output_tokens: 1e6 };
+
+  const before = start({ LLM_PRICES_URL: url, LLM_PRICES_TODAY: "2030-05-31" });
+  const b = await before.rpc("tools/call", { name: "estimate_cost", arguments: args });
+  assert.equal(b.result.structuredContent.total_usd, 3);
+  assert.equal(b.result.structuredContent.priced_for, "2030-05-31");
+  assert.match(b.result.content[0].text, /changes to \$3\/\$6 on 2030-06-01/);
+  const bc = await before.rpc("tools/call", { name: "compare_costs", arguments: { input_tokens: 1e6, output_tokens: 1e6 } });
+  assert.deepEqual(bc.result.structuredContent.results.map((r) => r.id), ["x/changing", "x/steady"]);
+  before.stop();
+  ok("before the date: current price + upcoming change shown");
+
+  const after = start({ LLM_PRICES_URL: url, LLM_PRICES_TODAY: "2030-06-01" });
+  const a = await after.rpc("tools/call", { name: "estimate_cost", arguments: args });
+  assert.equal(a.result.structuredContent.total_usd, 9);
+  assert.equal(a.result.structuredContent.note, "price since 2030-06-01");
+  assert.equal(a.result.structuredContent.scheduled_change, null);
+  const ac = await after.rpc("tools/call", { name: "compare_costs", arguments: { input_tokens: 1e6, output_tokens: 1e6 } });
+  assert.deepEqual(ac.result.structuredContent.results.map((r) => r.id), ["x/steady", "x/changing"]);
+  const al = await after.rpc("tools/call", { name: "list_models", arguments: {} });
+  assert.equal(al.result.structuredContent.models[0].input_usd_per_1m, 3);
+  after.stop();
+  ok("on/after the date: new price used by every tool");
+  srv.close();
+}
+
 console.log(`\n${passed} checks passed`);

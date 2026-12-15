@@ -8,6 +8,10 @@
 // AFTER EDITING: run `node tools/prerender/prerender.mjs` (copies the numbers into the tool pages' HTML for non-JS
 // crawlers; the "Prerender check" workflow fails if you forget), `node tools/api/build-api.mjs` (public JSON price
 // list + MCP server snapshot; also checked in CI) and `bash chrome-extension/build.sh`.
+// next = a price change the provider has announced: { from: "YYYY-MM-DD" (UTC), input, output }. The web tools keep
+// showing the current price; the JSON API publishes it as models[].scheduled_change and the MCP server switches to it
+// by itself on that date (so stale snapshots stay right). When the date passes, move the new price into input/output
+// and delete next.
 // o200k = OpenAI model that tiktoken maps to the o200k_base encoding (GPT-5 family); only these rows get the exact count.
 const PRICES_CHECKED = "2026-12-13";
 const PRESETS = [
@@ -23,7 +27,8 @@ const PRESETS = [
   { provider: "OpenAI", model: "GPT-5.4 mini", input: 0.75, output: 4.5, size: "fast", o200k: true },
   { provider: "Google", model: "Gemini 4 Carbon", input: 4, output: 20, size: "flagship" },
   { provider: "Google", model: "Gemini 4 Argon", input: 4, output: 20, size: "flagship" },
-  { provider: "Google", model: "Gemini 3.8 Flash (to $1.50/$7.50 on 2027-01-01)", input: 0.75, output: 3.75, size: "fast" },
+  { provider: "Google", model: "Gemini 3.8 Flash (to $1.50/$7.50 on 2027-01-01)", input: 0.75, output: 3.75, size: "fast",
+    next: { from: "2027-01-01", input: 1.5, output: 7.5 } },
 ];
 const SOURCES = [
   ["Anthropic", "https://platform.claude.com/docs/en/about-claude/pricing"],
