@@ -63,6 +63,12 @@
       "url": "ai-agent-cost/",
       "icon": "Ag",
       "blurb": "What an AI agent costs per task and per month, with the context every step resends."
+    },
+    {
+      "name": "ZATCA QR Code Checker & Generator",
+      "url": "zatca-qr/",
+      "icon": "QR",
+      "blurb": "Read or make the QR on a Saudi e-invoice: seller, VAT number, time, total and VAT, with checks. AR + EN."
     }
   ]
 }

@@ -14,6 +14,8 @@ on:
       - "hijri-date-actor/**"
       - "llm-prices-actor/**"
       - "zatca-qr-actor/**"
+      - "docs/zatca-qr/**"
+      - "tools/zatca-qr/**"
       - ".github/workflows/actor-tests.yml"
   pull_request:
     branches: [main]
@@ -24,6 +26,8 @@ on:
       - "hijri-date-actor/**"
       - "llm-prices-actor/**"
       - "zatca-qr-actor/**"
+      - "docs/zatca-qr/**"
+      - "tools/zatca-qr/**"
       - ".github/workflows/actor-tests.yml"
   workflow_dispatch:
 permissions:
@@ -64,3 +68,10 @@ jobs:
         working-directory: ${{ matrix.actor }}
         run: |
           if [ -d tests ]; then python3 -m pytest -q tests; else echo "no tests folder"; fi
+      # The free browser page docs/zatca-qr/ ports this Actor's logic to JavaScript: check both agree
+      # (vectors made by the Python code) and that a QR drawn by the page scans back to its payload.
+      - name: Browser page matches the Actor (ZATCA QR)
+        if: matrix.actor == 'zatca-qr-actor'
+        run: |
+          python3 tools/zatca-qr/make_vectors.py --check
+          node tools/zatca-qr/test.mjs

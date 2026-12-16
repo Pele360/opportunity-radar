@@ -1,0 +1,712 @@
+{
+ "invoices": [
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "شركة المثال للتجارة",
+    "vatNumber": "300000000000003",
+    "timestamp": "2026-12-15T17:30:00+03:00",
+    "invoiceTotal": 115,
+    "vatTotal": 15
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "شركة المثال للتجارة",
+      "vatNumber": "300000000000003",
+      "timestamp": "2026-12-15T14:30:00Z",
+      "invoiceTotal": "115.00",
+      "vatTotal": "15.00"
+     },
+     "payload": "ASTYtNix2YPYqSDYp9mE2YXYq9in2YQg2YTZhNiq2KzYp9ix2KkCDzMwMDAwMDAwMDAwMDAwMwMUMjAyNi0xMi0xNVQxNDozMDowMFoEBjExNS4wMAUFMTUuMDA="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2026-12-15T17:30:00",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2026-12-15T17:30:00",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMTMjAyNi0xMi0xNVQxNzozMDowMAQHMTAwMC4wMAUGMTUwLjAw"
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2026-12-15 08:05:09.123456-0430",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2026-12-15T12:35:09Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyNi0xMi0xNVQxMjozNTowOVoEBzEwMDAuMDAFBjE1MC4wMA=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2026-01-01T00:30+03:00",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2025-12-31T21:30:00Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyNS0xMi0zMVQyMTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": " 3101 2239 3500 003 ",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "123456789012345",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "123456789012345",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzEyMzQ1Njc4OTAxMjM0NQMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1,234.565",
+    "vatTotal": "161.025"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "1234.57",
+      "vatTotal": "161.03"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEyMzQuNTcFBjE2MS4wMw=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "0.005",
+    "vatTotal": "0"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "0.01",
+      "vatTotal": "0.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBDAuMDEFBDAuMDA="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": 99.994,
+    "vatTotal": 13.04
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "99.99",
+      "vatTotal": "13.04"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBTk5Ljk5BQUxMy4wNA=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "100",
+    "vatTotal": "200"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "100.00",
+      "vatTotal": "200.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBjEwMC4wMAUGMjAwLjAw"
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "100",
+    "vatTotal": "0"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "100.00",
+      "vatTotal": "0.00"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBjEwMC4wMAUEMC4wMA=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1e3",
+    "vatTotal": "130.43"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "130.43"
+     },
+     "payload": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjEzMC40Mw=="
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "مؤسسة بببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببب",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "مؤسسة بببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببببب",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "payload": "AfvZhdik2LPYs9ipINio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqNio2KjYqAIPMzEwMTIyMzkzNTAwMDAzAxQyMDIyLTA0LTI1VDE1OjMwOjAwWgQHMTAwMC4wMAUGMTUwLjAw"
+    }
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "12345",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "vatNumber must be the 15-digit VAT registration number, got '12345'"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "  ",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "sellerName is missing"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "15/12/2026",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "timestamp must be ISO 8601 like 2026-12-15T14:30:00Z, got '15/12/2026'"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2026-02-30T10:00:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "timestamp must be ISO 8601 like 2026-12-15T14:30:00Z, got '2026-02-30T10:00:00Z'"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2026-12-15T25:00:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "timestamp must be ISO 8601 like 2026-12-15T14:30:00Z, got '2026-12-15T25:00:00Z'"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "abc",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "invoiceTotal is not a number: 'abc'"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": -1
+   },
+   "expect": {
+    "error": "vatTotal can't be negative"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "Bobs Records",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": null,
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "invoiceTotal is missing"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "sellerName is longer than 255 bytes in UTF-8"
+   }
+  },
+  {
+   "input": {
+    "sellerName": "عععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععععع",
+    "vatNumber": "310122393500003",
+    "timestamp": "2022-04-25T15:30:00Z",
+    "invoiceTotal": "1000.00",
+    "vatTotal": "150.00"
+   },
+   "expect": {
+    "error": "sellerName is longer than 255 bytes in UTF-8"
+   }
+  }
+ ],
+ "payloads": [
+  {
+   "input": "AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA==",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "tags": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "phase": 1,
+     "warnings": [
+      "VAT total is not 15% of the pre-VAT amount (that would be 130.43). Fine if the invoice has zero-rated or exempt items."
+     ]
+    }
+   }
+  },
+  {
+   "input": "ASTYtNix2YPYqSDYp9mE2YXYq9in2YQg2YTZhNiq2KzYp9ix2KkCDzMwMDAwMDAwMDAwMDAwMwMUMjAyNi0xMi0xNVQxNDozMDowMFoEBjExNS4wMAUFMTUuMDA=",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "شركة المثال للتجارة",
+      "vatNumber": "300000000000003",
+      "timestamp": "2026-12-15T14:30:00Z",
+      "invoiceTotal": "115.00",
+      "vatTotal": "15.00"
+     },
+     "tags": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "phase": 1,
+     "warnings": []
+    }
+   }
+  },
+  {
+   "input": "  AQxCb2JzIFJlY29yZHMCDzMxMDEyMjM5MzUwMDAwMwMUMjAyMi0wNC0yNVQxNTozMDowMFoEBzEwMDAuMDAFBjE1MC4wMA\n",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "Bobs Records",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "1000.00",
+      "vatTotal": "150.00"
+     },
+     "tags": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "phase": 1,
+     "warnings": [
+      "VAT total is not 15% of the pre-VAT amount (that would be 130.43). Fine if the invoice has zero-rated or exempt items."
+     ]
+    }
+   }
+  },
+  {
+   "input": "AQFBAg8zMTAxMjIzOTM1MDAwMDMDFDIwMjItMDQtMjVUMTU6MzA6MDBaBAYxMDAuMDAFBTE1LjAwBghhR0Z6YUE9PQcGMEUCIQD/CEEEAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+PwkEMAIBAA==",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "A",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "100.00",
+      "vatTotal": "15.00",
+      "invoiceHash": "aGFzaA==",
+      "signature": "MEUCIQD/",
+      "publicKey": "BAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=",
+      "certificateSignature": "MAIBAA=="
+     },
+     "tags": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ],
+     "phase": 2,
+     "warnings": [
+      "VAT total is not 15% of the pre-VAT amount (that would be 13.04). Fine if the invoice has zero-rated or exempt items."
+     ]
+    }
+   }
+  },
+  {
+   "input": "AQFBAg8zMTAxMjIzOTM1MDAwMDMDFDIwMjItMDQtMjVUMTU6MzA6MDBaBAYxMDAuMDAFBTE1LjAwBgF4",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "A",
+      "vatNumber": "310122393500003",
+      "timestamp": "2022-04-25T15:30:00Z",
+      "invoiceTotal": "100.00",
+      "vatTotal": "15.00",
+      "invoiceHash": "x"
+     },
+     "tags": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "phase": 2,
+     "warnings": [
+      "Only some Phase 2 tags (6-9) are present; a Phase 2 QR has all four.",
+      "VAT total is not 15% of the pre-VAT amount (that would be 13.04). Fine if the invoice has zero-rated or exempt items."
+     ]
+    }
+   }
+  },
+  {
+   "input": "Ag8zMTAxMjIzOTM1MDAwMDMBAUE=",
+   "expect": {
+    "ok": {
+     "fields": {
+      "vatNumber": "310122393500003",
+      "sellerName": "A"
+     },
+     "tags": [
+      2,
+      1
+     ],
+     "phase": 1,
+     "warnings": [
+      "Tags are not in order 1, 2, 3 …; ZATCA requires the fixed order.",
+      "Missing required field(s): timestamp, invoiceTotal, vatTotal."
+     ]
+    }
+   }
+  },
+  {
+   "input": "AQFBAgQzMTAx",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "A",
+      "vatNumber": "3101"
+     },
+     "tags": [
+      1,
+      2
+     ],
+     "phase": 1,
+     "warnings": [
+      "Missing required field(s): timestamp, invoiceTotal, vatTotal.",
+      "vatNumber is not 15 digits."
+     ]
+    }
+   }
+  },
+  {
+   "input": "AQFBAg8zMTAxMjIzOTM1MDAwMDMDEzIwMjYtMTItMTVUMTA6MDA6MDAEAzEyeAUEMS41MA==",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "A",
+      "vatNumber": "310122393500003",
+      "timestamp": "2026-12-15T10:00:00",
+      "invoiceTotal": "12x",
+      "vatTotal": "1.50"
+     },
+     "tags": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "phase": 1,
+     "warnings": [
+      "invoiceTotal is not a number: '12x'."
+     ]
+    }
+   }
+  },
+  {
+   "input": "AQFBAg8yMTAxMjIzOTM1MDAwMDIDFDIwMjYtMTItMTVUMTA6MDA6MDBaBAMxMDAFAjEw",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "A",
+      "vatNumber": "210122393500002",
+      "timestamp": "2026-12-15T10:00:00Z",
+      "invoiceTotal": "100",
+      "vatTotal": "10"
+     },
+     "tags": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "phase": 1,
+     "warnings": [
+      "Saudi VAT registration numbers normally start and end with 3; check the number.",
+      "VAT total is not 15% of the pre-VAT amount (that would be 13.04). Fine if the invoice has zero-rated or exempt items."
+     ]
+    }
+   }
+  },
+  {
+   "input": "AQFBAQFC",
+   "expect": {
+    "ok": {
+     "fields": {
+      "sellerName": "B"
+     },
+     "tags": [
+      1,
+      1
+     ],
+     "phase": 1,
+     "warnings": [
+      "A tag appears more than once.",
+      "Missing required field(s): vatNumber, timestamp, invoiceTotal, vatTotal."
+     ]
+    }
+   }
+  },
+  {
+   "input": "",
+   "expect": {
+    "error": "QR payload is empty"
+   }
+  },
+  {
+   "input": "   ",
+   "expect": {
+    "error": "QR payload is empty"
+   }
+  },
+  {
+   "input": "not base64!!",
+   "expect": {
+    "error": "QR payload is not valid Base64"
+   }
+  },
+  {
+   "input": "AQVBQg==",
+   "expect": {
+    "error": "tag 1 says 5 bytes but only 2 are left"
+   }
+  },
+  {
+   "input": "AQFBBw==",
+   "expect": {
+    "error": "payload ends in the middle of a tag header at byte 3"
+   }
+  },
+  {
+   "input": "CgFB",
+   "expect": {
+    "error": "unknown tag 10 at byte 0; this is not a ZATCA QR payload"
+   }
+  },
+  {
+   "input": "AQL//g==",
+   "expect": {
+    "error": "tag 1 (sellerName) is not valid UTF-8 text"
+   }
+  },
+  {
+   "input": "QUJD",
+   "expect": {
+    "error": "tag 65 says 66 bytes but only 1 are left"
+   }
+  }
+ ]
+}
