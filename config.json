@@ -69,6 +69,12 @@
       "url": "zatca-qr/",
       "icon": "QR",
       "blurb": "Read or make the QR on a Saudi e-invoice: seller, VAT number, time, total and VAT, with checks. AR + EN."
+    },
+    {
+      "name": "Amount in Words: Arabic & English (Tafqit)",
+      "url": "amount-in-words/",
+      "icon": "١٢",
+      "blurb": "Write any amount in correct Arabic words and in English for invoices and cheques. 9 currencies. AR + EN."
     }
   ]
 }

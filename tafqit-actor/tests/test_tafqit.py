@@ -115,10 +115,19 @@ def test_english_words():
     assert amount_in_words("0.05", "USD", only=False)["english"] == "Five cents"
 
 
-@pytest.mark.parametrize("bad", [-1, "abc", "", None, True, "1e12", "nan"])
+@pytest.mark.parametrize("bad", [-1, "abc", "", None, True, "1e12", "nan", "1e30", "1e999",
+                                 "99999999999999999999999999999", 1e300])
 def test_bad_amounts(bad):
     with pytest.raises(ValueError):
         amount_in_words(bad, "SAR")
+
+
+def test_huge_amount_is_a_row_error_not_a_crash():
+    # Decimal.quantize raised InvalidOperation past 28 digits, which build_rows didn't catch,
+    # so one huge amount stopped the whole run (found 16 Dec while porting to JavaScript).
+    rows = build_rows(normalize_input({"amounts": ["1e999", 5]}))
+    assert [r["ok"] for r in rows] == [False, True]
+    assert rows[0]["error"] == "amount must be below 1,000,000,000,000"
 
 
 def test_unknown_currency():

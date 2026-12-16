@@ -17,6 +17,8 @@ on:
       - "zatca-qr-actor/**"
       - "docs/zatca-qr/**"
       - "tools/zatca-qr/**"
+      - "docs/amount-in-words/**"
+      - "tools/tafqit/**"
       - ".github/workflows/actor-tests.yml"
   pull_request:
     branches: [main]
@@ -30,6 +32,8 @@ on:
       - "zatca-qr-actor/**"
       - "docs/zatca-qr/**"
       - "tools/zatca-qr/**"
+      - "docs/amount-in-words/**"
+      - "tools/tafqit/**"
       - ".github/workflows/actor-tests.yml"
   workflow_dispatch:
 permissions:
@@ -77,3 +81,9 @@ jobs:
         run: |
           python3 tools/zatca-qr/make_vectors.py --check
           node tools/zatca-qr/test.mjs
+      # The free browser page docs/amount-in-words/ ports this Actor's logic to JavaScript: check both agree.
+      - name: Browser page matches the Actor (Amount in Words)
+        if: matrix.actor == 'tafqit-actor'
+        run: |
+          python3 tools/tafqit/make_vectors.py --check
+          node tools/tafqit/test.mjs

@@ -16,6 +16,7 @@ on:
       - "docs/ai-translation-cost/**"
       - "docs/ai-agent-cost/**"
       - "docs/zatca-qr/**"
+      - "docs/amount-in-words/**"
       - "docs/calc-common.js"
       - "tools/prerender/**"
       - "tools/api/**"

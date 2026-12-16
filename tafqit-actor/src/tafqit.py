@@ -258,6 +258,8 @@ def amount_in_words(value, currency: str = "SAR", miah: str = "مائة", only: 
     main_noun, sub_noun, per, en_main, en_sub = CURRENCIES[code]
     d = parse_amount(value)
     decimals = len(str(per)) - 1
+    if d >= MAX_AMOUNT:  # checked before quantize(), which raises InvalidOperation past 28 digits
+        raise ValueError("amount must be below 1,000,000,000,000")
     q = d.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
     warnings = []
     if q != d:

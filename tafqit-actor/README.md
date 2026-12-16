@@ -11,6 +11,8 @@ returned with the reason and are **not charged**. The price that applies is the 
 «فقط ألف ومائتان وخمسة وثلاثون ريالًا سعوديًا وخمسون هللةً لا غير»، مع الصيغة الإنجليزية. يدعم الريال السعودي
 والدرهم الإماراتي والدينار الكويتي والبحريني والأردني والريال القطري والعماني والجنيه المصري والدولار.
 
+Try one amount free in your browser first: [Amount in Words, Arabic & English](https://pele360.github.io/opportunity-radar/amount-in-words/) (same logic, checked against this Actor in CI).
+
 ## Example
 
 Input `1235.5` (SAR):
