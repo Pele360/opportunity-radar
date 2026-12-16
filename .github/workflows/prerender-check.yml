@@ -17,6 +17,7 @@ on:
       - "docs/ai-agent-cost/**"
       - "docs/zatca-qr/**"
       - "docs/amount-in-words/**"
+      - "docs/remove-tashkeel/**"
       - "docs/calc-common.js"
       - "tools/prerender/**"
       - "tools/api/**"

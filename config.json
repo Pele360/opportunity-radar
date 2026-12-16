@@ -75,6 +75,12 @@
       "url": "amount-in-words/",
       "icon": "١٢",
       "blurb": "Write any amount in correct Arabic words and in English for invoices and cheques. 9 currencies. AR + EN."
+    },
+    {
+      "name": "Remove Tashkeel: Arabic Diacritics Remover",
+      "url": "remove-tashkeel/",
+      "icon": "ح",
+      "blurb": "Strip Arabic diacritics (harakat) and tatweel, unify letter forms, convert digits, transliterate. AR + EN."
     }
   ]
 }

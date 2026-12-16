@@ -19,6 +19,8 @@ on:
       - "tools/zatca-qr/**"
       - "docs/amount-in-words/**"
       - "tools/tafqit/**"
+      - "docs/remove-tashkeel/**"
+      - "tools/arabic-text/**"
       - ".github/workflows/actor-tests.yml"
   pull_request:
     branches: [main]
@@ -34,6 +36,8 @@ on:
       - "tools/zatca-qr/**"
       - "docs/amount-in-words/**"
       - "tools/tafqit/**"
+      - "docs/remove-tashkeel/**"
+      - "tools/arabic-text/**"
       - ".github/workflows/actor-tests.yml"
   workflow_dispatch:
 permissions:
@@ -87,3 +91,9 @@ jobs:
         run: |
           python3 tools/tafqit/make_vectors.py --check
           node tools/tafqit/test.mjs
+      # The free browser page docs/remove-tashkeel/ ports this Actor's logic to JavaScript: check both agree.
+      - name: Browser page matches the Actor (Remove Tashkeel)
+        if: matrix.actor == 'arabic-text-actor'
+        run: |
+          python3 tools/arabic-text/make_vectors.py --check
+          node tools/arabic-text/test.mjs

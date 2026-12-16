@@ -73,4 +73,6 @@ the Actor stops when it is reached.
   محمد becomes "mhmd". Turn off "Remove diacritics" for vowelled text to get "muhammad".
 - Texts up to 100,000 characters each; up to 10,000 texts per run.
 
+Try it free in your browser first: [Remove Tashkeel: Arabic Diacritics Remover](https://pele360.github.io/opportunity-radar/remove-tashkeel/) (same rules, one text at a time).
+
 Open source: [github.com/Pele360/opportunity-radar](https://github.com/Pele360/opportunity-radar/tree/main/arabic-text-actor).

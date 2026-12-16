@@ -1,0 +1,3495 @@
+{
+ "options": [
+  {},
+  {
+   "removeTatweel": false,
+   "normalizeAlef": false,
+   "normalizeYa": false,
+   "digits": "keep",
+   "collapseWhitespace": false
+  },
+  {
+   "normalizeTaMarbuta": true,
+   "normalizeHamza": true,
+   "removePunctuation": true
+  },
+  {
+   "removeDiacritics": false,
+   "transliteration": "simple"
+  },
+  {
+   "transliteration": "buckwalter",
+   "digits": "arabic-indic"
+  },
+  {
+   "transliteration": "simple"
+  },
+  {
+   "removeDiacritics": false,
+   "removeTatweel": false,
+   "normalizeAlef": false,
+   "normalizeYa": false,
+   "digits": "keep",
+   "collapseWhitespace": false,
+   "transliteration": "buckwalter"
+  }
+ ],
+ "rows": [
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "options": {},
+   "expect": {
+    "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+    "normalized": "محمد رسول الله 123",
+    "characters": 29,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 11,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "options": {},
+   "expect": {
+    "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "normalized": "محمد احمد ابراهيم امنة مصطفي",
+    "characters": 31,
+    "words": 5,
+    "arabicLetterRatio": 0.889,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "options": {},
+   "expect": {
+    "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "normalized": "بسم الله الرحمن الرحيم",
+    "characters": 38,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 16,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "options": {},
+   "expect": {
+    "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "normalized": "الحمد لله رب العلمين",
+    "characters": 37,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 17,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "options": {},
+   "expect": {
+    "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+    "normalized": "ذلك الكتب لا ريب فيه هدي للمتقين",
+    "characters": 61,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 27,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "options": {},
+   "expect": {
+    "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "normalized": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ 3٫14 1٬000",
+    "characters": 56,
+    "words": 10,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "options": {},
+   "expect": {
+    "text": "سؤال مسؤول رئيس هيئة شاطئ",
+    "normalized": "سؤال مسؤول رئيس هيئة شاطئ",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "options": {},
+   "expect": {
+    "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "normalized": "كتاب فارسي ي ك پ چ گ ڤ 1234",
+    "characters": 27,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "options": {},
+   "expect": {
+    "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "normalized": "مسافات كثيرة واسطر",
+    "characters": 26,
+    "words": 3,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "options": {},
+   "expect": {
+    "text": "Hello, world! 2026 — mixed النص 123",
+    "normalized": "Hello, world! 2026 — mixed النص 123",
+    "characters": 35,
+    "words": 7,
+    "arabicLetterRatio": 0.211,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "Café naïve résumé",
+   "options": {},
+   "expect": {
+    "text": "Café naïve résumé",
+    "normalized": "Café naïve résumé",
+    "characters": 17,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "options": {},
+   "expect": {
+    "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "normalized": "شدة بعد الحركة: محمد شدة قبل: محمد",
+    "characters": 44,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 10,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "options": {},
+   "expect": {
+    "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "normalized": "تنوين: كتاب كتابا كتاب",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 6,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "options": {},
+   "expect": {
+    "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "normalized": "ان مع العسر يسرا",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 12,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "options": {},
+   "expect": {
+    "text": "أ ؤ ئ decomposed hamza",
+    "normalized": "ا ؤ ئ decomposed hamza",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 0.167,
+    "isArabic": false,
+    "diacriticsRemoved": 3,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ـــ",
+   "options": {},
+   "expect": {
+    "text": "ـــ",
+    "normalized": "",
+    "characters": 3,
+    "words": 0,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "options": {},
+   "expect": {
+    "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "normalized": "1234567890 1234567890 1234567890",
+    "characters": 32,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "options": {},
+   "expect": {
+    "text": "e-mail: test_user@example.com #tag",
+    "normalized": "e-mail: test_user@example.com #tag",
+    "characters": 34,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "options": {},
+   "expect": {
+    "text": "الإمارات العربية المتحدة - دبي",
+    "normalized": "الامارات العربية المتحدة - دبي",
+    "characters": 30,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "options": {},
+   "expect": {
+    "text": "😀 emoji ✓ ‏علامة‎",
+    "normalized": "😀 emoji ✓ ‏علامة‎",
+    "characters": 17,
+    "words": 4,
+    "arabicLetterRatio": 0.5,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "A",
+   "options": {},
+   "expect": {
+    "text": "A",
+    "normalized": "A",
+    "characters": 1,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "123",
+   "options": {},
+   "expect": {
+    "text": "123",
+    "normalized": "123",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "options": {},
+   "expect": {
+    "text": "ب abcdefghijklmno",
+    "normalized": "ب abcdefghijklmno",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.062,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "options": {},
+   "expect": {
+    "text": "بتث abcdefghijklm",
+    "normalized": "بتث abcdefghijklm",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.188,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+    "normalized": "محمد رسول الله ١٢٣",
+    "characters": 29,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 11,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "normalized": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "characters": 31,
+    "words": 5,
+    "arabicLetterRatio": 0.889,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "normalized": "بسم الله الرحمن الرحيم",
+    "characters": 38,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 16,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "normalized": "ٱلحمد لله رب ٱلعلمين",
+    "characters": 37,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 17,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+    "normalized": "ذلك ٱلكتب لا ريب  فيه  هدى للمتقين",
+    "characters": 61,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 27,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "normalized": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "characters": 56,
+    "words": 10,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "سؤال مسؤول رئيس هيئة شاطئ",
+    "normalized": "سؤال مسؤول رئيس هيئة شاطئ",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "normalized": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "characters": 27,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "normalized": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "characters": 26,
+    "words": 3,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "Hello, world! 2026 — mixed النص 123",
+    "normalized": "Hello, world! 2026 — mixed النص 123",
+    "characters": 35,
+    "words": 7,
+    "arabicLetterRatio": 0.211,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "Café naïve résumé",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "Café naïve résumé",
+    "normalized": "Café naïve résumé",
+    "characters": 17,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "normalized": "شدة بعد الحركة: محمد شدة قبل: محمد",
+    "characters": 44,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 10,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "normalized": "تنوين: كتاب كتابا كتاب",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 6,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "normalized": "إن مع ٱلعسر يسرا",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 12,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "أ ؤ ئ decomposed hamza",
+    "normalized": "أ ؤ ئ decomposed hamza",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 0.167,
+    "isArabic": false,
+    "diacriticsRemoved": 3,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ـــ",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "ـــ",
+    "normalized": "ـــ",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "normalized": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "characters": 32,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "e-mail: test_user@example.com #tag",
+    "normalized": "e-mail: test_user@example.com #tag",
+    "characters": 34,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "الإمارات العربية المتحدة - دبي",
+    "normalized": "الإمارات العربية المتحدة - دبي",
+    "characters": 30,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "😀 emoji ✓ ‏علامة‎",
+    "normalized": "😀 emoji ✓ ‏علامة‎",
+    "characters": 17,
+    "words": 4,
+    "arabicLetterRatio": 0.5,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "A",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "A",
+    "normalized": "A",
+    "characters": 1,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "123",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "123",
+    "normalized": "123",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "ب abcdefghijklmno",
+    "normalized": "ب abcdefghijklmno",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.062,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "options": {
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false
+   },
+   "expect": {
+    "text": "بتث abcdefghijklm",
+    "normalized": "بتث abcdefghijklm",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.188,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+    "normalized": "محمد رسول الله 123",
+    "characters": 29,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 11,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "normalized": "محمد احمد ابراهيم امنه مصطفي",
+    "characters": 31,
+    "words": 5,
+    "arabicLetterRatio": 0.889,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "normalized": "بسم الله الرحمن الرحيم",
+    "characters": 38,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 16,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "normalized": "الحمد لله رب العلمين",
+    "characters": 37,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 17,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+    "normalized": "ذلك الكتب لا ريب فيه هدي للمتقين",
+    "characters": 61,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 27,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "normalized": "مدرسه مكتبه هل جاء نعم نعم اقتباس 50 3 14 1 000",
+    "characters": 56,
+    "words": 12,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "سؤال مسؤول رئيس هيئة شاطئ",
+    "normalized": "سوال مسوول رييس هييه شاطي",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "normalized": "كتاب فارسي ي ك پ چ گ ڤ 1234",
+    "characters": 27,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "normalized": "مسافات كثيره واسطر",
+    "characters": 26,
+    "words": 3,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "Hello, world! 2026 — mixed النص 123",
+    "normalized": "Hello world 2026 mixed النص 123",
+    "characters": 35,
+    "words": 6,
+    "arabicLetterRatio": 0.211,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "Café naïve résumé",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "Café naïve résumé",
+    "normalized": "Café naïve résumé",
+    "characters": 17,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "normalized": "شده بعد الحركه محمد شده قبل محمد",
+    "characters": 44,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 10,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "normalized": "تنوين كتاب كتابا كتاب",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 6,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "normalized": "ان مع العسر يسرا",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 12,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "أ ؤ ئ decomposed hamza",
+    "normalized": "ا و ي decomposed hamza",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 0.167,
+    "isArabic": false,
+    "diacriticsRemoved": 3,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ـــ",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "ـــ",
+    "normalized": "",
+    "characters": 3,
+    "words": 0,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "normalized": "1234567890 1234567890 1234567890",
+    "characters": 32,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "e-mail: test_user@example.com #tag",
+    "normalized": "e mail test user example com tag",
+    "characters": 34,
+    "words": 7,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "الإمارات العربية المتحدة - دبي",
+    "normalized": "الامارات العربيه المتحده دبي",
+    "characters": 30,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "😀 emoji ✓ ‏علامة‎",
+    "normalized": "😀 emoji ✓ ‏علامه‎",
+    "characters": 17,
+    "words": 4,
+    "arabicLetterRatio": 0.5,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "A",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "A",
+    "normalized": "A",
+    "characters": 1,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "123",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "123",
+    "normalized": "123",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "ب abcdefghijklmno",
+    "normalized": "ب abcdefghijklmno",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.062,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "options": {
+    "normalizeTaMarbuta": true,
+    "normalizeHamza": true,
+    "removePunctuation": true
+   },
+   "expect": {
+    "text": "بتث abcdefghijklm",
+    "normalized": "بتث abcdefghijklm",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.188,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": null,
+    "transliterationScheme": null
+   }
+  },
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+    "normalized": "مُحَمَّدٌ رَسُولُ اللّٰهِ 123",
+    "characters": 29,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "muhammadun rasuwlu alllhi 123",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "normalized": "محمد احمد ابراهيم امنة مصطفي",
+    "characters": 31,
+    "words": 5,
+    "arabicLetterRatio": 0.889,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "mhmd ahmd abrahym amna mstfy",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "normalized": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "characters": 38,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "bismi alllahi alrrahmani alrrahiymi",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "normalized": "الْحَمْدُ لِلَّهِ رَبِّ الْعَٰلَمِينَ",
+    "characters": 37,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "alhamdu lillahi rabbi al'alamiyna",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+    "normalized": "ذَٰلِكَ الْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًي لِّلْمُتَّقِينَ",
+    "characters": 61,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "dhalika alkitabu laa rayba fiyhi hudany llilmuttaqiyna",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "normalized": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ 3٫14 1٬000",
+    "characters": 56,
+    "words": 10,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "mdrsa, mktba; hl ja'? n'm! (n'm) «aqtbas» 50٪ 3٫14 1٬000",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "سؤال مسؤول رئيس هيئة شاطئ",
+    "normalized": "سؤال مسؤول رئيس هيئة شاطئ",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "s'al ms'wl r'ys hy'a shat'",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "normalized": "كتاب فارسي ي ك پ چ گ ڤ 1234",
+    "characters": 27,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "ktab farsy y k p ch g v 1234",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "normalized": "مسافات كثيرة واسطر",
+    "characters": 26,
+    "words": 3,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "msafat kthyra wastr",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "Hello, world! 2026 — mixed النص 123",
+    "normalized": "Hello, world! 2026 — mixed النص 123",
+    "characters": 35,
+    "words": 7,
+    "arabicLetterRatio": 0.211,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "Hello, world! 2026 — mixed alns 123",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "Café naïve résumé",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "Café naïve résumé",
+    "normalized": "Café naïve résumé",
+    "characters": 17,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "Café naïve résumé",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "normalized": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "characters": 44,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "shaddaa b'd alhrka: muhammad shdda qbl: mhmmd",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "normalized": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "tanwiyn: ktabun ktabana ktabin",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "normalized": "اِنَّ مَعَ الْعُسْرِ يُسْرًا",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "ainna ma'a al'usri yusrana",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "أ ؤ ئ decomposed hamza",
+    "normalized": "ا ؤ ئ decomposed hamza",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 0.167,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "a ' ' decomposed hamza",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "ـــ",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "ـــ",
+    "normalized": "",
+    "characters": 3,
+    "words": 0,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "normalized": "1234567890 1234567890 1234567890",
+    "characters": 32,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "1234567890 1234567890 1234567890",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "e-mail: test_user@example.com #tag",
+    "normalized": "e-mail: test_user@example.com #tag",
+    "characters": 34,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "e-mail: test_user@example.com #tag",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "الإمارات العربية المتحدة - دبي",
+    "normalized": "الامارات العربية المتحدة - دبي",
+    "characters": 30,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "alamarat al'rbya almthda - dby",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "😀 emoji ✓ ‏علامة‎",
+    "normalized": "😀 emoji ✓ ‏علامة‎",
+    "characters": 17,
+    "words": 4,
+    "arabicLetterRatio": 0.5,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "😀 emoji ✓ ‏'lama‎",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "A",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "A",
+    "normalized": "A",
+    "characters": 1,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "A",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "123",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "123",
+    "normalized": "123",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "123",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "ب abcdefghijklmno",
+    "normalized": "ب abcdefghijklmno",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.062,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "b abcdefghijklmno",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "options": {
+    "removeDiacritics": false,
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "بتث abcdefghijklm",
+    "normalized": "بتث abcdefghijklm",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.188,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "btth abcdefghijklm",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+    "normalized": "محمد رسول الله ١٢٣",
+    "characters": 29,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 11,
+    "transliteration": "mHmd rswl Allh ١٢٣",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "normalized": "محمد احمد ابراهيم امنة مصطفي",
+    "characters": 31,
+    "words": 5,
+    "arabicLetterRatio": 0.889,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "mHmd AHmd AbrAhym Amnp mSTfy",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "normalized": "بسم الله الرحمن الرحيم",
+    "characters": 38,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 16,
+    "transliteration": "bsm Allh AlrHmn AlrHym",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "normalized": "الحمد لله رب العلمين",
+    "characters": 37,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 17,
+    "transliteration": "AlHmd llh rb AlElmyn",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+    "normalized": "ذلك الكتب لا ريب فيه هدي للمتقين",
+    "characters": 61,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 27,
+    "transliteration": "*lk Alktb lA ryb fyh hdy llmtqyn",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "normalized": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» ٥٠٪ ٣٫١٤ ١٬٠٠٠",
+    "characters": 56,
+    "words": 10,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "mdrsp، mktbp؛ hl jA'؟ nEm! (nEm) «AqtbAs» ٥٠٪ ٣٫١٤ ١٬٠٠٠",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "سؤال مسؤول رئيس هيئة شاطئ",
+    "normalized": "سؤال مسؤول رئيس هيئة شاطئ",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "s&Al ms&wl r}ys hy}p $AT}",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "normalized": "كتاب فارسي ي ك پ چ گ ڤ ١٢٣٤",
+    "characters": 27,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "ktAb fArsy y k پ چ گ ڤ ١٢٣٤",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "normalized": "مسافات كثيرة واسطر",
+    "characters": 26,
+    "words": 3,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "msAfAt kvyrp wAsTr",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "Hello, world! 2026 — mixed النص 123",
+    "normalized": "Hello, world! ٢٠٢٦ — mixed النص ١٢٣",
+    "characters": 35,
+    "words": 7,
+    "arabicLetterRatio": 0.211,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "Hello, world! ٢٠٢٦ — mixed AlnS ١٢٣",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "Café naïve résumé",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "Café naïve résumé",
+    "normalized": "Café naïve résumé",
+    "characters": 17,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "Café naïve résumé",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "normalized": "شدة بعد الحركة: محمد شدة قبل: محمد",
+    "characters": 44,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 10,
+    "transliteration": "$dp bEd AlHrkp: mHmd $dp qbl: mHmd",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "normalized": "تنوين: كتاب كتابا كتاب",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 6,
+    "transliteration": "tnwyn: ktAb ktAbA ktAb",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "normalized": "ان مع العسر يسرا",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 12,
+    "transliteration": "An mE AlEsr ysrA",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "أ ؤ ئ decomposed hamza",
+    "normalized": "ا ؤ ئ decomposed hamza",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 0.167,
+    "isArabic": false,
+    "diacriticsRemoved": 3,
+    "transliteration": "A & } decomposed hamza",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "ـــ",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "ـــ",
+    "normalized": "",
+    "characters": 3,
+    "words": 0,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "normalized": "١٢٣٤٥٦٧٨٩٠ ١٢٣٤٥٦٧٨٩٠ ١٢٣٤٥٦٧٨٩٠",
+    "characters": 32,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "١٢٣٤٥٦٧٨٩٠ ١٢٣٤٥٦٧٨٩٠ ١٢٣٤٥٦٧٨٩٠",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "e-mail: test_user@example.com #tag",
+    "normalized": "e-mail: test_user@example.com #tag",
+    "characters": 34,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "e-mail: test_user@example.com #tag",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "الإمارات العربية المتحدة - دبي",
+    "normalized": "الامارات العربية المتحدة - دبي",
+    "characters": 30,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "AlAmArAt AlErbyp AlmtHdp - dby",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "😀 emoji ✓ ‏علامة‎",
+    "normalized": "😀 emoji ✓ ‏علامة‎",
+    "characters": 17,
+    "words": 4,
+    "arabicLetterRatio": 0.5,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "😀 emoji ✓ ‏ElAmp‎",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "A",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "A",
+    "normalized": "A",
+    "characters": 1,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "A",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "123",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "123",
+    "normalized": "١٢٣",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "١٢٣",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "ب abcdefghijklmno",
+    "normalized": "ب abcdefghijklmno",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.062,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "b abcdefghijklmno",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "options": {
+    "transliteration": "buckwalter",
+    "digits": "arabic-indic"
+   },
+   "expect": {
+    "text": "بتث abcdefghijklm",
+    "normalized": "بتث abcdefghijklm",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.188,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "btv abcdefghijklm",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+    "normalized": "محمد رسول الله 123",
+    "characters": 29,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 11,
+    "transliteration": "mhmd rswl allh 123",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "normalized": "محمد احمد ابراهيم امنة مصطفي",
+    "characters": 31,
+    "words": 5,
+    "arabicLetterRatio": 0.889,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "mhmd ahmd abrahym amna mstfy",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "normalized": "بسم الله الرحمن الرحيم",
+    "characters": 38,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 16,
+    "transliteration": "bsm allh alrhmn alrhym",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "normalized": "الحمد لله رب العلمين",
+    "characters": 37,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 17,
+    "transliteration": "alhmd llh rb al'lmyn",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+    "normalized": "ذلك الكتب لا ريب فيه هدي للمتقين",
+    "characters": 61,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 27,
+    "transliteration": "dhlk alktb la ryb fyh hdy llmtqyn",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "normalized": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ 3٫14 1٬000",
+    "characters": 56,
+    "words": 10,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "mdrsa, mktba; hl ja'? n'm! (n'm) «aqtbas» 50٪ 3٫14 1٬000",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "سؤال مسؤول رئيس هيئة شاطئ",
+    "normalized": "سؤال مسؤول رئيس هيئة شاطئ",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "s'al ms'wl r'ys hy'a shat'",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "normalized": "كتاب فارسي ي ك پ چ گ ڤ 1234",
+    "characters": 27,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "ktab farsy y k p ch g v 1234",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "normalized": "مسافات كثيرة واسطر",
+    "characters": 26,
+    "words": 3,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "msafat kthyra wastr",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "Hello, world! 2026 — mixed النص 123",
+    "normalized": "Hello, world! 2026 — mixed النص 123",
+    "characters": 35,
+    "words": 7,
+    "arabicLetterRatio": 0.211,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "Hello, world! 2026 — mixed alns 123",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "Café naïve résumé",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "Café naïve résumé",
+    "normalized": "Café naïve résumé",
+    "characters": 17,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "Café naïve résumé",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "normalized": "شدة بعد الحركة: محمد شدة قبل: محمد",
+    "characters": 44,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 10,
+    "transliteration": "shda b'd alhrka: mhmd shda qbl: mhmd",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "normalized": "تنوين: كتاب كتابا كتاب",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 6,
+    "transliteration": "tnwyn: ktab ktaba ktab",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "normalized": "ان مع العسر يسرا",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 12,
+    "transliteration": "an m' al'sr ysra",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "أ ؤ ئ decomposed hamza",
+    "normalized": "ا ؤ ئ decomposed hamza",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 0.167,
+    "isArabic": false,
+    "diacriticsRemoved": 3,
+    "transliteration": "a ' ' decomposed hamza",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "ـــ",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "ـــ",
+    "normalized": "",
+    "characters": 3,
+    "words": 0,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "normalized": "1234567890 1234567890 1234567890",
+    "characters": 32,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "1234567890 1234567890 1234567890",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "e-mail: test_user@example.com #tag",
+    "normalized": "e-mail: test_user@example.com #tag",
+    "characters": 34,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "e-mail: test_user@example.com #tag",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "الإمارات العربية المتحدة - دبي",
+    "normalized": "الامارات العربية المتحدة - دبي",
+    "characters": 30,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "alamarat al'rbya almthda - dby",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "😀 emoji ✓ ‏علامة‎",
+    "normalized": "😀 emoji ✓ ‏علامة‎",
+    "characters": 17,
+    "words": 4,
+    "arabicLetterRatio": 0.5,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "😀 emoji ✓ ‏'lama‎",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "A",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "A",
+    "normalized": "A",
+    "characters": 1,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "A",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "123",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "123",
+    "normalized": "123",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "123",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "ب abcdefghijklmno",
+    "normalized": "ب abcdefghijklmno",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.062,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "b abcdefghijklmno",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "options": {
+    "transliteration": "simple"
+   },
+   "expect": {
+    "text": "بتث abcdefghijklm",
+    "normalized": "بتث abcdefghijklm",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.188,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "btth abcdefghijklm",
+    "transliterationScheme": "simple"
+   }
+  },
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+    "normalized": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+    "characters": 29,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "muHama~dN rasuwlu All~`hi ١٢٣",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "normalized": "محـــمد أحمد إبراهيم آمنة مصطفى",
+    "characters": 31,
+    "words": 5,
+    "arabicLetterRatio": 0.889,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "mH___md >Hmd <brAhym |mnp mSTfY",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "normalized": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+    "characters": 38,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "bisomi Alla~hi Alra~Homa`ni Alra~Hiymi",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "normalized": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "characters": 37,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "{loHamodu lila~hi rabi~ {loEa`lamiyna",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+    "normalized": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+    "characters": 61,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "*a`lika {lokita`bu laA rayoba ۛ fiyhi ۛ hudFY li~lomuta~qiyna",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "normalized": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "characters": 56,
+    "words": 10,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "mdrsp، mktbp؛ hl jA'؟ nEm! (nEm) «AqtbAs» 50٪ ٣٫١٤ ١٬٠٠٠",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "سؤال مسؤول رئيس هيئة شاطئ",
+    "normalized": "سؤال مسؤول رئيس هيئة شاطئ",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "s&Al ms&wl r}ys hy}p $AT}",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "normalized": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+    "characters": 27,
+    "words": 9,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "کtAb fArsی ی ک پ چ گ ڤ ۱۲۳۴",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "normalized": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+    "characters": 26,
+    "words": 3,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "  msAfAt\t\tkvyrp\n\nw>sTr    ",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "Hello, world! 2026 — mixed النص 123",
+    "normalized": "Hello, world! 2026 — mixed النص 123",
+    "characters": 35,
+    "words": 7,
+    "arabicLetterRatio": 0.211,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "Hello, world! 2026 — mixed AlnS 123",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "Café naïve résumé",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "Café naïve résumé",
+    "normalized": "Café naïve résumé",
+    "characters": 17,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "Café naïve résumé",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "normalized": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+    "characters": 44,
+    "words": 7,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "$ada~p bEd AlHrkp: muHama~~d $d~p qbl: mHm~d",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "normalized": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "tanowiyn: ktAbN ktAbFA ktAbK",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "normalized": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+    "characters": 28,
+    "words": 4,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "<ina~ maEa {loEusori yusorFA",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "أ ؤ ئ decomposed hamza",
+    "normalized": "أ ؤ ئ decomposed hamza",
+    "characters": 25,
+    "words": 5,
+    "arabicLetterRatio": 0.167,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "> & } decomposed hamza",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "ـــ",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "ـــ",
+    "normalized": "ـــ",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "___",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "normalized": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "characters": 32,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "e-mail: test_user@example.com #tag",
+    "normalized": "e-mail: test_user@example.com #tag",
+    "characters": 34,
+    "words": 3,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "e-mail: test_user@example.com #tag",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "الإمارات العربية المتحدة - دبي",
+    "normalized": "الإمارات العربية المتحدة - دبي",
+    "characters": 30,
+    "words": 5,
+    "arabicLetterRatio": 1.0,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "Al<mArAt AlErbyp AlmtHdp - dby",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "😀 emoji ✓ ‏علامة‎",
+    "normalized": "😀 emoji ✓ ‏علامة‎",
+    "characters": 17,
+    "words": 4,
+    "arabicLetterRatio": 0.5,
+    "isArabic": true,
+    "diacriticsRemoved": 0,
+    "transliteration": "😀 emoji ✓ ‏ElAmp‎",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "A",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "A",
+    "normalized": "A",
+    "characters": 1,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "A",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "123",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "123",
+    "normalized": "123",
+    "characters": 3,
+    "words": 1,
+    "arabicLetterRatio": 0.0,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "123",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "ب abcdefghijklmno",
+    "normalized": "ب abcdefghijklmno",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.062,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "b abcdefghijklmno",
+    "transliterationScheme": "buckwalter"
+   }
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "options": {
+    "removeDiacritics": false,
+    "removeTatweel": false,
+    "normalizeAlef": false,
+    "normalizeYa": false,
+    "digits": "keep",
+    "collapseWhitespace": false,
+    "transliteration": "buckwalter"
+   },
+   "expect": {
+    "text": "بتث abcdefghijklm",
+    "normalized": "بتث abcdefghijklm",
+    "characters": 17,
+    "words": 2,
+    "arabicLetterRatio": 0.188,
+    "isArabic": false,
+    "diacriticsRemoved": 0,
+    "transliteration": "btv abcdefghijklm",
+    "transliterationScheme": "buckwalter"
+   }
+  }
+ ],
+ "buckwalter": [
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "buckwalter": "muHama~dN rasuwlu All~`hi ١٢٣",
+   "back": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣"
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "buckwalter": "mH___md >Hmd <brAhym |mnp mSTfY",
+   "back": "محـــمد أحمد إبراهيم آمنة مصطفى"
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "buckwalter": "bisomi Alla~hi Alra~Homa`ni Alra~Hiymi",
+   "back": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "buckwalter": "{loHamodu lila~hi rabi~ {loEa`lamiyna",
+   "back": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ"
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "buckwalter": "*a`lika {lokita`bu laA rayoba ۛ fiyhi ۛ hudFY li~lomuta~qiyna",
+   "back": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ"
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "buckwalter": "mdrsp، mktbp؛ hl jA'؟ nEm! (nEm) «AqtbAs» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "back": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠"
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "buckwalter": "s&Al ms&wl r}ys hy}p $AT}",
+   "back": "سؤال مسؤول رئيس هيئة شاطئ"
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "buckwalter": "کtAb fArsی ی ک پ چ گ ڤ ۱۲۳۴",
+   "back": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴"
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "buckwalter": "  msAfAt\t\tkvyrp\n\nw>sTr    ",
+   "back": "  مسافات\t\tكثيرة\n\nوأسطر    "
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "buckwalter": "Hello, world! 2026 — mixed AlnS 123",
+   "back": "حeللْ, وْرلد! 2026 — مِخeد النص 123"
+  },
+  {
+   "text": "Café naïve résumé",
+   "buckwalter": "Café naïve résumé",
+   "back": "Cَفé نَïثe رéسُمé"
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "buckwalter": "$ada~p bEd AlHrkp: muHama~~d $d~p qbl: mHm~d",
+   "back": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد"
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "buckwalter": "tanowiyn: ktAbN ktAbFA ktAbK",
+   "back": "تَنْوِين: كتابٌ كتابًا كتابٍ"
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "buckwalter": "<ina~ maEa {loEusori yusorFA",
+   "back": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا"
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "buckwalter": "Aٔ wٔ yٔ decomposed hamza",
+   "back": "أ ؤ ئ دecْمةْسeد هَمزَ"
+  },
+  {
+   "text": "ـــ",
+   "buckwalter": "___",
+   "back": "ـــ"
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "buckwalter": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "back": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890"
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "buckwalter": "e-mail: test_user@example.com #tag",
+   "back": "e-مَِل: تeستـُسeر@eخَمةلe.cْم #تَغ"
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "buckwalter": "Al<mArAt AlErbyp AlmtHdp - dby",
+   "back": "الإمارات العربية المتحدة - دبي"
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "buckwalter": "😀 emoji ✓ ‏ElAmp‎",
+   "back": "😀 eمْجِ ✓ ‏علامة‎"
+  },
+  {
+   "text": "A",
+   "buckwalter": "A",
+   "back": "ا"
+  },
+  {
+   "text": "123",
+   "buckwalter": "123",
+   "back": "123"
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "buckwalter": "b abcdefghijklmno",
+   "back": "ب َبcدeفغهِجكلمنْ"
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "buckwalter": "btv abcdefghijklm",
+   "back": "بتث َبcدeفغهِجكلم"
+  }
+ ],
+ "simple": [
+  {
+   "text": "مُحَمَّدٌ رَسُولُ اللّٰهِ ١٢٣",
+   "simple": "muhammadun rasuwlu alllhi 123"
+  },
+  {
+   "text": "محـــمد أحمد إبراهيم آمنة مصطفى",
+   "simple": "mhmd ahmd ibrahym aamna mstfa"
+  },
+  {
+   "text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "simple": "bismi alllahi alrrahmani alrrahiymi"
+  },
+  {
+   "text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+   "simple": "alhamdu lillahi rabbi al'alamiyna"
+  },
+  {
+   "text": "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
+   "simple": "dhalika alkitabu laa rayba fiyhi hudana llilmuttaqiyna"
+  },
+  {
+   "text": "مدرسة، مكتبة؛ هل جاء؟ نعم! (نعم) «اقتباس» 50٪ ٣٫١٤ ١٬٠٠٠",
+   "simple": "mdrsa, mktba; hl ja'? n'm! (n'm) «aqtbas» 50٪ 3٫14 1٬000"
+  },
+  {
+   "text": "سؤال مسؤول رئيس هيئة شاطئ",
+   "simple": "s'al ms'wl r'ys hy'a shat'"
+  },
+  {
+   "text": "کتاب فارسی ی ک پ چ گ ڤ ۱۲۳۴",
+   "simple": "ktab farsy y k p ch g v 1234"
+  },
+  {
+   "text": "  مسافات\t\tكثيرة\n\nوأسطر    ",
+   "simple": "msafat kthyra wastr"
+  },
+  {
+   "text": "Hello, world! 2026 — mixed النص 123",
+   "simple": "Hello, world! 2026 — mixed alns 123"
+  },
+  {
+   "text": "Café naïve résumé",
+   "simple": "Café naïve résumé"
+  },
+  {
+   "text": "شَدَّة بعد الحركة: مُحَمَّّد شدّة قبل: محمّد",
+   "simple": "shaddaa b'd alhrka: muhammad shdda qbl: mhmmd"
+  },
+  {
+   "text": "تَنْوِين: كتابٌ كتابًا كتابٍ",
+   "simple": "tanwiyn: ktabun ktabana ktabin"
+  },
+  {
+   "text": "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+   "simple": "iinna ma'a al'usri yusrana"
+  },
+  {
+   "text": "أ ؤ ئ decomposed hamza",
+   "simple": "a w y decomposed hamza"
+  },
+  {
+   "text": "ـــ",
+   "simple": ""
+  },
+  {
+   "text": "١٢٣٤٥٦٧٨٩٠ ۱۲۳۴۵۶۷۸۹۰ 1234567890",
+   "simple": "1234567890 1234567890 1234567890"
+  },
+  {
+   "text": "e-mail: test_user@example.com #tag",
+   "simple": "e-mail: test_user@example.com #tag"
+  },
+  {
+   "text": "الإمارات العربية المتحدة - دبي",
+   "simple": "alimarat al'rbya almthda - dby"
+  },
+  {
+   "text": "😀 emoji ✓ ‏علامة‎",
+   "simple": "😀 emoji ✓ ‏'lama‎"
+  },
+  {
+   "text": "A",
+   "simple": "A"
+  },
+  {
+   "text": "123",
+   "simple": "123"
+  },
+  {
+   "text": "ب abcdefghijklmno",
+   "simple": "b abcdefghijklmno"
+  },
+  {
+   "text": "بتث abcdefghijklm",
+   "simple": "btth abcdefghijklm"
+  }
+ ],
+ "blocks": {
+  "Basic Latin + Latin-1": [
+   0,
+   255
+  ],
+  "Latin Extended + IPA + Greek + Cyrillic + Armenian + Hebrew": [
+   256,
+   1535
+  ],
+  "Arabic": [
+   1536,
+   1791
+  ],
+  "Arabic Supplement": [
+   1872,
+   1919
+  ],
+  "Arabic Extended-A": [
+   2208,
+   2303
+  ],
+  "General Punctuation": [
+   8192,
+   8303
+  ],
+  "Arabic Presentation Forms-A": [
+   64336,
+   65023
+  ],
+  "Arabic Presentation Forms-B": [
+   65136,
+   65279
+  ]
+ },
+ "digests": {
+  "Basic Latin + Latin-1 / options 0": "2419293a2116a3d6af8d19c6a5a5d97ec5994361b4eb83752fa9ea4995b3e732",
+  "Basic Latin + Latin-1 / options 1": "d895cdb4ade5de0b682a76f69644be86c26ad5163ff88db669602ec8333b2e64",
+  "Basic Latin + Latin-1 / options 2": "79b5e5517440f635e4744da959418b7af8156a7e75861e5ee52c212de1269b5a",
+  "Basic Latin + Latin-1 / options 3": "7b58d5de06f6487f19eb5a3ee80aa475710d63ceeeb6f925759bd78ade5e3cd1",
+  "Basic Latin + Latin-1 / options 4": "166ec4b4b4fa4cb42e2aec5e2be1d1c7dc5e52f1bc91964662aa9b9a9b411665",
+  "Basic Latin + Latin-1 / options 5": "7b58d5de06f6487f19eb5a3ee80aa475710d63ceeeb6f925759bd78ade5e3cd1",
+  "Basic Latin + Latin-1 / options 6": "b1ea22000281608c40b9365b973d0b4be044d59baeede6a7cd6fe885552726c0",
+  "Latin Extended + IPA + Greek + Cyrillic + Armenian + Hebrew / options 0": "0bd1bf0b13041fd7c2146b6719c7906a7c414f5c79f7ce1997ec3ccb4e618473",
+  "Latin Extended + IPA + Greek + Cyrillic + Armenian + Hebrew / options 1": "0bd1bf0b13041fd7c2146b6719c7906a7c414f5c79f7ce1997ec3ccb4e618473",
+  "Latin Extended + IPA + Greek + Cyrillic + Armenian + Hebrew / options 2": "6c2891fb88fbbd7b05064e65f24b9b75472f2f125a056b597f624eed7e5b299c",
+  "Latin Extended + IPA + Greek + Cyrillic + Armenian + Hebrew / options 3": "772c9308959aa390e69b4a4ece3aa21572f464f04c0a3adcb51fc27e5673bee2",
+  "Latin Extended + IPA + Greek + Cyrillic + Armenian + Hebrew / options 4": "772c9308959aa390e69b4a4ece3aa21572f464f04c0a3adcb51fc27e5673bee2",
+  "Latin Extended + IPA + Greek + Cyrillic + Armenian + Hebrew / options 5": "772c9308959aa390e69b4a4ece3aa21572f464f04c0a3adcb51fc27e5673bee2",
+  "Latin Extended + IPA + Greek + Cyrillic + Armenian + Hebrew / options 6": "772c9308959aa390e69b4a4ece3aa21572f464f04c0a3adcb51fc27e5673bee2",
+  "Arabic / options 0": "72b3931bc85cfe04409169a584fe9a6c1f2039ef4324544986af25924d09467c",
+  "Arabic / options 1": "afb4465f04d3f72ff141fc5ee5d577ec99e45b3fa9486bac3ffa739b96f1944e",
+  "Arabic / options 2": "6c2c19136870779508d7b859070f503c05c6dd7d40c6fe8814d9bbd619df3026",
+  "Arabic / options 3": "c9971f38c4668086f873f9101d93bd1dfd28993278425c57ab928d3d4a343423",
+  "Arabic / options 4": "b4a1a29ccf509eafd24157ba9b78d310a7f427847c8e96f526b96d6d4b5fa36e",
+  "Arabic / options 5": "6f1dbbed3fe3ebc7db8a58d69fda01765ec1e10492a650868c3489b3134fbcb9",
+  "Arabic / options 6": "a755f0f90947f5092369868cab64ebb85862d46af7fb2730fb14b99ea8c5d58c",
+  "Arabic Supplement / options 0": "5918c80e681f541503d434328ab5ac2c9c468370e3a17a0c66df15ff63e6ce5d",
+  "Arabic Supplement / options 1": "5918c80e681f541503d434328ab5ac2c9c468370e3a17a0c66df15ff63e6ce5d",
+  "Arabic Supplement / options 2": "5918c80e681f541503d434328ab5ac2c9c468370e3a17a0c66df15ff63e6ce5d",
+  "Arabic Supplement / options 3": "18c335816b3c1eb1774ac4b2de58a50f4a9085bd2c19f1c15f2d976048541047",
+  "Arabic Supplement / options 4": "18c335816b3c1eb1774ac4b2de58a50f4a9085bd2c19f1c15f2d976048541047",
+  "Arabic Supplement / options 5": "18c335816b3c1eb1774ac4b2de58a50f4a9085bd2c19f1c15f2d976048541047",
+  "Arabic Supplement / options 6": "18c335816b3c1eb1774ac4b2de58a50f4a9085bd2c19f1c15f2d976048541047",
+  "Arabic Extended-A / options 0": "50c828f98446e30ec22e803900df9859ce3f271d6af3b48bb9c8be0080a03176",
+  "Arabic Extended-A / options 1": "50c828f98446e30ec22e803900df9859ce3f271d6af3b48bb9c8be0080a03176",
+  "Arabic Extended-A / options 2": "50c828f98446e30ec22e803900df9859ce3f271d6af3b48bb9c8be0080a03176",
+  "Arabic Extended-A / options 3": "02818d9691891ec9aafe2affbb468ef914f0ff6871da24d595895621b07053a1",
+  "Arabic Extended-A / options 4": "1a3804c556c0afdeb8601b6f0637a99e55e31151e5073ee3a3c01d11fcc2ceac",
+  "Arabic Extended-A / options 5": "1a3804c556c0afdeb8601b6f0637a99e55e31151e5073ee3a3c01d11fcc2ceac",
+  "Arabic Extended-A / options 6": "96ca06d8d62aa308413d1947547649b96660ce1b76964e7225e7d2075638dbc5",
+  "General Punctuation / options 0": "5dad82126c13ec33b7e836efe7245e502b5637bbde2b8c962c94e52abd41e7cc",
+  "General Punctuation / options 1": "b3c7e7ad70275ddc4fbc41c3bc8a88ec094da6ab4c14e1e809ff764f090f4520",
+  "General Punctuation / options 2": "5e0bca61cae932e7bd38e30346fc27180701f19c97c24468a206aac73c6ba699",
+  "General Punctuation / options 3": "6e1b9ca8e2c83f1f399267067eeb377501eefa88d0e7314c69d8ddba71f85dda",
+  "General Punctuation / options 4": "6e1b9ca8e2c83f1f399267067eeb377501eefa88d0e7314c69d8ddba71f85dda",
+  "General Punctuation / options 5": "6e1b9ca8e2c83f1f399267067eeb377501eefa88d0e7314c69d8ddba71f85dda",
+  "General Punctuation / options 6": "6c58c18d7f88be34ccb047fe178a809d0a7121782be4061abcac4cb6f42d5218",
+  "Arabic Presentation Forms-A / options 0": "85256058d883e04ac7db22b406c147aad2070112c5262e5e71fce18100791538",
+  "Arabic Presentation Forms-A / options 1": "85256058d883e04ac7db22b406c147aad2070112c5262e5e71fce18100791538",
+  "Arabic Presentation Forms-A / options 2": "01caddcd3454c3b9151845c0c3de8144d24cb299f50815a8412c274a142bad78",
+  "Arabic Presentation Forms-A / options 3": "56abf3d2411f6042645ba160023197b7aa8b191110d8ce205b0d96c53b4fa857",
+  "Arabic Presentation Forms-A / options 4": "56abf3d2411f6042645ba160023197b7aa8b191110d8ce205b0d96c53b4fa857",
+  "Arabic Presentation Forms-A / options 5": "56abf3d2411f6042645ba160023197b7aa8b191110d8ce205b0d96c53b4fa857",
+  "Arabic Presentation Forms-A / options 6": "56abf3d2411f6042645ba160023197b7aa8b191110d8ce205b0d96c53b4fa857",
+  "Arabic Presentation Forms-B / options 0": "5f137a8aad883ac0b7fc531b08cf858d72710e2a7fab2f61db121ca822cc9844",
+  "Arabic Presentation Forms-B / options 1": "5f137a8aad883ac0b7fc531b08cf858d72710e2a7fab2f61db121ca822cc9844",
+  "Arabic Presentation Forms-B / options 2": "5f137a8aad883ac0b7fc531b08cf858d72710e2a7fab2f61db121ca822cc9844",
+  "Arabic Presentation Forms-B / options 3": "236e9628b761ba35f23d2028e3d6fc6c8a9fd51fe333fd860a79245869daca8e",
+  "Arabic Presentation Forms-B / options 4": "236e9628b761ba35f23d2028e3d6fc6c8a9fd51fe333fd860a79245869daca8e",
+  "Arabic Presentation Forms-B / options 5": "236e9628b761ba35f23d2028e3d6fc6c8a9fd51fe333fd860a79245869daca8e",
+  "Arabic Presentation Forms-B / options 6": "236e9628b761ba35f23d2028e3d6fc6c8a9fd51fe333fd860a79245869daca8e"
+ }
+}
