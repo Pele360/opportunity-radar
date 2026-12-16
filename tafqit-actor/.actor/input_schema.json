@@ -1,0 +1,46 @@
+{
+  "title": "Amount in Words input",
+  "description": "Amounts to write out in Arabic and English words. One result per amount.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "amounts": {
+      "title": "Amounts",
+      "type": "array",
+      "editor": "json",
+      "description": "List of amounts. Each item is a number (1235.5), a text (\"1,235.50\" or Arabic digits \"١٢٣٤٫٥٠\"), or an object {\"id\": \"INV-1001\", \"amount\": 1235.5, \"currency\": \"AED\"} to set an id or a different currency per row. Below 1,000,000,000,000; no negatives. Up to 10,000 per run.",
+      "prefill": [1235.5, {"id": "INV-1001", "amount": "2000", "currency": "SAR"}, {"id": "INV-1002", "amount": "1250.750", "currency": "KWD"}]
+    },
+    "currency": {
+      "title": "Currency",
+      "type": "string",
+      "editor": "select",
+      "enum": ["SAR", "AED", "KWD", "BHD", "QAR", "OMR", "JOD", "EGP", "USD"],
+      "enumTitles": ["Saudi riyal (halala)", "UAE dirham (fils)", "Kuwaiti dinar (1,000 fils)", "Bahraini dinar (1,000 fils)", "Qatari riyal (dirham)", "Omani rial (1,000 baisa)", "Jordanian dinar (1,000 fils)", "Egyptian pound (piastre)", "US dollar (cent)"],
+      "default": "SAR",
+      "description": "Used for every amount that doesn't set its own currency. Amounts are rounded half-up to 2 decimals (3 for KWD, BHD, OMR, JOD), with a warning when that changes the value."
+    },
+    "addOnly": {
+      "title": "Add 'فقط … لا غير' / '… only'",
+      "type": "boolean",
+      "default": true,
+      "description": "Wrap the words as written on invoices and cheques, so nothing can be added after them."
+    },
+    "hundredSpelling": {
+      "title": "Spelling of 100",
+      "type": "string",
+      "editor": "select",
+      "enum": ["مائة", "مئة"],
+      "enumTitles": ["مائة (traditional, common on invoices)", "مئة (modern)"],
+      "default": "مائة",
+      "description": "Both are correct and read the same."
+    },
+    "tanween": {
+      "title": "Keep tanween (ريالًا)",
+      "type": "boolean",
+      "default": true,
+      "description": "Turn off to drop the tanween mark (ريالا) for systems or fonts that show diacritics badly."
+    }
+  },
+  "required": ["amounts"]
+}

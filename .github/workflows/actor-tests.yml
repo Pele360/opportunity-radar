@@ -13,6 +13,7 @@ on:
       - "doc-reader-actor/**"
       - "hijri-date-actor/**"
       - "llm-prices-actor/**"
+      - "tafqit-actor/**"
       - "zatca-qr-actor/**"
       - "docs/zatca-qr/**"
       - "tools/zatca-qr/**"
@@ -25,6 +26,7 @@ on:
       - "doc-reader-actor/**"
       - "hijri-date-actor/**"
       - "llm-prices-actor/**"
+      - "tafqit-actor/**"
       - "zatca-qr-actor/**"
       - "docs/zatca-qr/**"
       - "tools/zatca-qr/**"
@@ -39,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        actor: [apify-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor, zatca-qr-actor]
+        actor: [apify-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor, tafqit-actor, zatca-qr-actor]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

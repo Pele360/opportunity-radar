@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "arabic-amount-in-words",
+  "title": "Amount in Words: Arabic & English (Tafqit) for Invoices",
+  "description": "Turn amounts into grammatical Arabic words (tafqit, التفقيط) and English words for invoices, cheques and contracts: 'فقط ألف ومائتان وخمسة وثلاثون ريالًا سعوديًا وخمسون هللةً لا غير'. SAR, AED, KWD, BHD, QAR, OMR, JOD, EGP, USD with halalas, fils and baisa. Bulk, no code; works as an MCP tool for AI agents.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}

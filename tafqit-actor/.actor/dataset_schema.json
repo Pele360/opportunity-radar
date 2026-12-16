@@ -1,0 +1,44 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "index": { "type": "integer", "description": "Position of the amount in the input, from 1." },
+      "id": { "type": ["string", "null"], "description": "Copied from the input item's id." },
+      "ok": { "type": "boolean", "description": "true = converted and charged; false = could not be converted (see error), not charged." },
+      "amount": { "type": ["string", "null"], "description": "The amount as converted, with the currency's decimals (e.g. 1235.50)." },
+      "currency": { "type": "string", "description": "ISO code, e.g. SAR." },
+      "main": { "type": "integer", "description": "Whole units (riyals, dirhams, dinars...)." },
+      "sub": { "type": "integer", "description": "Sub-units (halalas, fils, baisa...)." },
+      "arabic": { "type": ["string", "null"], "description": "The amount in Arabic words." },
+      "english": { "type": ["string", "null"], "description": "The amount in English words." },
+      "warnings": { "type": "array", "description": "E.g. the amount had more decimals than the currency and was rounded." },
+      "error": { "type": ["string", "null"], "description": "Why the amount failed (ok=false)." }
+    },
+    "required": ["index", "ok", "currency"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "description": "One row per amount.",
+      "transformation": {
+        "fields": ["index", "id", "ok", "amount", "currency", "arabic", "english", "warnings", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "id": { "label": "ID", "format": "text" },
+          "ok": { "label": "OK", "format": "boolean" },
+          "amount": { "label": "Amount", "format": "text" },
+          "currency": { "label": "Currency", "format": "text" },
+          "arabic": { "label": "Arabic", "format": "text" },
+          "english": { "label": "English", "format": "text" },
+          "warnings": { "label": "Warnings", "format": "array" },
+          "error": { "label": "Error", "format": "text" }
+        }
+      }
+    }
+  }
+}
