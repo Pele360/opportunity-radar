@@ -81,6 +81,12 @@
       "url": "remove-tashkeel/",
       "icon": "ح",
       "blurb": "Strip Arabic diacritics (harakat) and tatweel, unify letter forms, convert digits, transliterate. AR + EN."
+    },
+    {
+      "name": "Fix Garbled Arabic Text & CSV for Excel",
+      "url": "fix-arabic-text/",
+      "icon": "Ø",
+      "blurb": "Turn Ø§Ù„ / ط§ظ„ / ÇáÚÑ back into Arabic, and re-save Arabic CSV files so Excel opens them. AR + EN."
     }
   ]
 }

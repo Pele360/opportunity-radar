@@ -18,6 +18,8 @@ on:
       - "docs/zatca-qr/**"
       - "docs/amount-in-words/**"
       - "docs/remove-tashkeel/**"
+      - "docs/fix-arabic-text/**"
+      - "tools/fix-arabic-text/**"
       - "docs/calc-common.js"
       - "tools/prerender/**"
       - "tools/api/**"
@@ -56,6 +58,11 @@ jobs:
           node-version: "22"
       - name: Price API up to date
         run: node tools/api/build-api.mjs --check
+      # Free page docs/fix-arabic-text/: repairs must match garbled text made by Python's codecs.
+      - name: Fix garbled Arabic text (page logic vs Python codecs)
+        run: |
+          python3 tools/fix-arabic-text/make_vectors.py --check
+          node tools/fix-arabic-text/test.mjs
       - name: Apify Actor logic test (offline, no packages needed)
         run: python3 llm-prices-actor/tests/test_prices.py
       - name: MCP server end-to-end test (offline + live-list fallback)

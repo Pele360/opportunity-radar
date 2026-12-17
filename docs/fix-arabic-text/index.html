@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix Garbled Arabic Text &amp; Arabic CSV for Excel (Ø§Ù„ ط§ظ„ ÇáÚÑÈíÉ) · إصلاح النص العربي المشوه</title>
+<meta name="description" content="Free tool: turn garbled Arabic like Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©, ط§ظ„ط¹ط±ط¨ظٹط© or ÇáÚÑÈíÉ back into العربية, and re-save Arabic CSV files as UTF-8 so Excel opens them correctly. Runs in your browser, nothing is uploaded.">
+<link rel="canonical" href="https://pele360.github.io/opportunity-radar/fix-arabic-text/">
+<meta property="og:title" content="Fix Garbled Arabic Text &amp; Arabic CSV for Excel, free">
+<meta property="og:description" content="Turn Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© / ط§ظ„ط¹ط±ط¨ظٹط© / ÇáÚÑÈíÉ back into Arabic, and fix Arabic CSV files for Excel. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pele360.github.io/opportunity-radar/fix-arabic-text/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Fix Garbled Arabic Text & Arabic CSV for Excel", "alternateName": "إصلاح النص العربي المشوه وملفات CSV العربية", "url": "https://pele360.github.io/opportunity-radar/fix-arabic-text/", "description": "Repair Arabic text garbled by encoding mix-ups (UTF-8 read as Windows-1252 or Windows-1256, Windows-1256 read as Windows-1252) and re-save Arabic CSV or text files as UTF-8 with BOM so Excel opens them correctly. Runs in the browser.", "inLanguage": ["ar", "en"], "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "isPartOf": {"@type": "WebSite", "name": "Opportunity Radar", "url": "https://pele360.github.io/opportunity-radar/"}}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- chrome:head --><link rel='preconnect' href='https://fonts.googleapis.com'><link rel='preconnect' href='https://fonts.gstatic.com' crossorigin><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap'><link rel='stylesheet' href='../assets/site.css?v=2'><meta name='theme-color' content='#2743E3'><!-- /chrome:head -->
+<style>
+.fx-label { font-size: 13px; color: var(--text-2); margin-top: 10px; }
+#src { font-family: var(--arabic), var(--mono); direction: ltr; text-align: left; font-size: 16px; line-height: 1.7; min-height: 130px; unicode-bidi: plaintext; }
+.fx-out, .fx-pre { font-family: var(--arabic); text-align: start; unicode-bidi: plaintext; font-size: 18px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; margin: 2px 0 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; max-height: 420px; overflow-y: auto; }
+.fx-pre { font-size: 15px; line-height: 1.7; }
+.fx-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; }
+.fx-row button { font-size: 14px; padding: 8px 14px; }
+button.ghost { background: transparent; color: var(--accent-text); border: 1px solid var(--border-strong); box-shadow: none; }
+.fx-garbled { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
+.fx-ar { font-family: var(--arabic); font-size: 17px; text-align: right; }
+li .ar, p .ar, td .ar { unicode-bidi: isolate; }
+.fx-warn { border-left: 3px solid var(--warn, #c77700); padding: 6px 10px; margin: 8px 0; }
+input[type=file] { max-width: 100%; }
+</style>
+</head>
+<body>
+<!-- chrome:header --><header class='site-header'><div class='bar'><a class='brand' href='../'><svg viewBox='0 0 64 64' aria-hidden='true'><defs><linearGradient id='lg-h' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#2743E3'/><stop offset='1' stop-color='#6247F0'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(#lg-h)'/><circle cx='32' cy='32' r='20' fill='none' stroke='#fff' stroke-width='4'/><circle cx='32' cy='32' r='9' fill='none' stroke='#fff' stroke-width='3' opacity='.7'/><path d='M32 32 L47 19' stroke='#fff' stroke-width='4' stroke-linecap='round'/><circle cx='32' cy='32' r='3.5' fill='#fff'/></svg><span>Opportunity Radar</span><span class='live'>live</span></a><nav class='nav' aria-label='Site'><a class='hide-sm' href='../#projects'>Radar</a><details><summary>Free tools</summary><div class='menu'><a href='../llm-cost-calculator/'>LLM API Cost Calculator<small>Cost per request, day, month and year for every Claude, GPT and Gemini model, cheapest first.</small></a><a href='../token-counter/'>Token Counter &amp; Prompt Cost Estimator<small>Paste a prompt or document. See its tokens and what each call costs on every model.</small></a><a href='../model-picker/'>Which AI Model? Model Picker<small>Answer 4 questions, get the cheapest model in the right size class and its monthly cost.</small></a><a href='../api/'>LLM Prices API (JSON) + MCP server<small>Current Claude, GPT and Gemini prices per 1M tokens as free JSON, plus an MCP server for AI assistants.</small></a><a href='../arabic-token-tax/'>Arabic Token Tax (measured)<small>How many more tokens Arabic uses than English, measured with real tokenizers.</small></a><a href='../ai-chatbot-cost/'>AI Chatbot Cost Calculator<small>What a support chatbot costs per conversation and per month, vs a human team.</small></a><a href='../ai-content-cost/'>AI Content Cost Calculator<small>API cost per piece and per month for the content you publish, revisions included.</small></a><a href='../ai-translation-cost/'>AI Translation Cost Calculator<small>AI translation cost per 1,000 words and per month, next to human rates.</small></a><a href='../ai-agent-cost/'>AI Agent Cost Calculator<small>What an AI agent costs per task and per month, with the context every step resends.</small></a><a href='../zatca-qr/'>ZATCA QR Code Checker &amp; Generator<small>Read or make the QR on a Saudi e-invoice: seller, VAT number, time, total and VAT, with checks. AR + EN.</small></a><a href='../amount-in-words/'>Amount in Words: Arabic &amp; English (Tafqit)<small>Write any amount in correct Arabic words and in English for invoices and cheques. 9 currencies. AR + EN.</small></a><a href='../remove-tashkeel/'>Remove Tashkeel: Arabic Diacritics Remover<small>Strip Arabic diacritics (harakat) and tatweel, unify letter forms, convert digits, transliterate. AR + EN.</small></a><a href='../fix-arabic-text/' aria-current='page'>Fix Garbled Arabic Text &amp; CSV for Excel<small>Turn Ø§Ù„ / ط§ظ„ / ÇáÚÑ back into Arabic, and re-save Arabic CSV files so Excel opens them. AR + EN.</small></a><a class='menu-cta' href='https://htoomee.gumroad.com/l/leumxa'>Solo Business Skill Pack ($19)<small>4 ready-made AI agent skills for Claude, ChatGPT or coding agents</small></a></div></details><a class='cta' href='https://htoomee.gumroad.com/l/leumxa'>Skill Pack $19</a></nav></div></header><!-- /chrome:header -->
+<main class="page">
+<section class="hero">
+<div class="tag">FREE TOOL · by Opportunity Radar</div>
+<h1>Fix Garbled Arabic Text and Arabic CSV Files for Excel</h1>
+<p>Arabic showing up as <code class="fx-garbled">Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</code>, <span class="ar" lang="ar">ط§ظ„ط¹ط±ط¨ظٹط©</span> or <code class="fx-garbled">ÇáÚÑÈíÉ</code>? The letters are still there, just read in the wrong encoding. Paste the text to get <span class="ar" lang="ar">العربية</span> back, or open the CSV or text file and download a copy that Excel opens correctly. Everything runs in your browser; nothing is uploaded.</p>
+<p class="ar" lang="ar"><b>إصلاح النص العربي المشوه:</b> هل يظهر النص العربي رموزًا غريبة مثل «Ø§Ù„» أو «ط§ظ„» أو «ÇáÚÑ»؟ الحروف ما زالت موجودة لكنها قُرئت بترميز خاطئ. الصق النص لتستعيده عربيًا سليمًا، أو افتح ملف CSV أو TXT ونزّل نسخة يفتحها Excel بشكل صحيح. كل شيء يعمل داخل متصفحك ولا يُرفع أي ملف.</p>
+</section>
+
+<div class="card">
+  <b>1 · Paste garbled text<br><span class="ar" lang="ar">الصق النص المشوه</span></b>
+  <label for="src">Garbled text (any length; correct text in the same paste is left as it is)</label>
+  <textarea id="src" dir="auto" spellcheck="false" autocomplete="off">Ø§Ù„Ø§Ø³Ù…: Ù…Ø­Ù…Ø¯ Ø£Ø­Ù…Ø¯
+Ø§Ù„Ù…Ø¯ÙŠÙ†Ø©: Ø§Ù„Ø±ÙŠØ§Ø¶
+Invoice #1042 – ط§ظ„ظ…ط¨ظ„ط؛: 1,250.00 ط±ظٹط§ظ„</textarea>
+  <div id="out"><div class="fx-label">Result · النتيجة</div><div class="fx-out" dir="auto" id="outText">الاسم: محمد أحمد
+المدينة: الرياض
+Invoice #1042 – المبلغ: 1,250.00 ريال</div><p class="muted">7 garbled stretches repaired (UTF-8 read as Windows-1252 / Latin-1; UTF-8 read as Windows-1256 (Arabic Windows))</p></div>
+  <div class="fx-row"><button id="copyOut" type="button">Copy result</button><button id="dlOut" type="button" class="ghost">Download .txt</button></div>
+</div>
+
+<div class="card">
+  <b>2 · Or fix a whole CSV / text file for Excel<br><span class="ar" lang="ar">أو أصلح ملف CSV كاملًا ليفتحه Excel</span></b>
+  <p>Opens the file on your device, works out how it was saved, repairs any garbled Arabic inside, and gives you a UTF-8 copy with the marker (BOM) that tells Excel how to read it. Columns, commas and line endings are not touched.</p>
+  <div class="grid">
+    <div><label for="file">CSV or text file · الملف</label><input type="file" id="file" accept=".csv,.txt,.tsv,.json,.xml,.sql,.srt,.vtt,text/*"></div>
+    <div><label for="enc">File was saved as · ترميز الملف</label><select id="enc"><option value="auto" selected>Detect automatically</option><option value="utf-8">UTF-8</option><option value="windows-1256">Windows-1256 (Arabic Windows / ANSI)</option><option value="iso-8859-6">ISO-8859-6 (Arabic)</option><option value="utf-16le">UTF-16 LE (Unicode text)</option></select></div>
+  </div>
+  <div id="fileOut"><p class="muted">No file chosen yet. Nothing leaves your computer.</p></div>
+  <div class="fx-row"><button id="dlFile" type="button" disabled>Download fixed file (UTF-8 for Excel)</button></div>
+</div>
+
+<div class="card">
+  <b>Which kind of garbled text is it?</b>
+  <div class="tablewrap"><table><thead><tr><th>You see</th><th>What happened</th><th>Fixable?</th></tr></thead><tbody>
+    <tr><td><code class="fx-garbled">Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</code></td><td>UTF-8 text read as Windows-1252 / Latin-1 (old databases, PHP, some email and CSV exports)</td><td>Yes. If an editor dropped invisible characters, a few <span class="ar" lang="ar">ف</span> letters are filled back in and the count is shown so you can check them</td></tr>
+    <tr><td class="fx-ar" lang="ar" dir="rtl">ط§ظ„ط¹ط±ط¨ظٹط©</td><td>UTF-8 text read as Windows-1256, typical when Excel on an Arabic Windows PC opens a UTF-8 CSV without a BOM</td><td>Yes</td></tr>
+    <tr><td><code class="fx-garbled">ÇáÚÑÈíÉ</code></td><td>Arabic Windows (Windows-1256 / ANSI) text read as Western Windows-1252</td><td>Yes</td></tr>
+    <tr><td><code class="fx-garbled">Ã˜Â§Ã™â€ž</code></td><td>The first mistake made twice</td><td>Yes (up to three layers)</td></tr>
+    <tr><td><code class="fx-garbled">????? ????</code></td><td>The file was saved in an encoding with no Arabic letters, so each letter was replaced by a question mark</td><td>No. The letters are gone; go back to the original file or export again as UTF-8</td></tr>
+  </tbody></table></div>
+</div>
+
+<div class="card">
+  <b>How to stop it happening</b>
+  <ul>
+    <li><b>Excel, opening a CSV:</b> use Data › From Text/CSV and choose File origin <i>65001: Unicode (UTF-8)</i> instead of double-clicking the file. Or fix the file once with this page: files with a UTF-8 BOM open correctly by double-click.</li>
+    <li><b>Excel, saving:</b> choose <i>CSV UTF-8 (Comma delimited)</i>, not plain <i>CSV (Comma delimited)</i>. On a non-Arabic Windows PC the plain CSV option writes Arabic as <code>?</code> and the letters are lost.</li>
+    <li><b>Databases and code:</b> store and send text as UTF-8 end to end (MySQL: <code>utf8mb4</code> on the column <i>and</i> the connection), and add a BOM to CSV files meant for Excel.</li>
+  </ul>
+  <p>Cleaning the repaired text for search, deduplication or AI? Remove diacritics and unify letter forms with <a href="../remove-tashkeel/">Remove Tashkeel</a>.</p>
+  <p id="actorCta" hidden></p>
+</div>
+
+<div class="card ar" lang="ar">
+  <b>بالعربية</b>
+  <p>يحدث تشوّه النص العربي عندما يُحفظ النص بترميز ويُقرأ بترميز آخر: فالنص المحفوظ بترميز UTF-8 يظهر «Ø§Ù„» إذا قُرئ بالترميز الغربي، ويظهر «ط§ظ„» إذا فتحه Excel على ويندوز العربي دون علامة BOM، أما النص المحفوظ بترميز ويندوز العربي (1256) فيظهر «ÇáÚÑ» على الأجهزة الغربية. في كل هذه الحالات يمكن استعادة الحروف كاملة. أما إذا ظهرت الحروف علامات استفهام «؟؟؟؟» فقد فُقدت الحروف عند الحفظ ولا يمكن استعادتها، فارجع إلى الملف الأصلي. ولتجنّب المشكلة احفظ من Excel بصيغة «CSV UTF-8» أو افتح الملف من «البيانات › من نص/CSV» واختر الترميز 65001.</p>
+</div>
+
+<div class="card">
+  <b>More free tools</b>
+  <p>Writing invoices? Get amounts in Arabic words with <a href="../amount-in-words/">Amount in Words (Tafqit)</a>, or check a Saudi invoice QR with the <a href="../zatca-qr/">ZATCA QR Code Checker</a>. Sending Arabic to AI models? See the <a href="../arabic-token-tax/">Arabic Token Tax</a>.</p>
+  <a class="btn" href="../">See today's fastest-rising GitHub projects</a>
+</div>
+</main>
+<!-- chrome:footer --><footer class='site-footer'><div class='inner'><div><a class='brand' href='../'><svg viewBox='0 0 64 64' aria-hidden='true'><defs><linearGradient id='lg-f' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#2743E3'/><stop offset='1' stop-color='#6247F0'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(#lg-f)'/><circle cx='32' cy='32' r='20' fill='none' stroke='#fff' stroke-width='4'/><circle cx='32' cy='32' r='9' fill='none' stroke='#fff' stroke-width='3' opacity='.7'/><path d='M32 32 L47 19' stroke='#fff' stroke-width='4' stroke-linecap='round'/><circle cx='32' cy='32' r='3.5' fill='#fff'/></svg><span>Opportunity Radar</span></a><p>Fast-rising GitHub projects, scored for the money-making gaps around them, plus free AI cost tools. Rescans itself every 5 hours.</p><p><a href='../data.json'>data.json</a> · <a href='../feed.xml'>RSS feed</a> · <a href='https://htoomee.gumroad.com/l/leumxa'>Solo Business Skill Pack</a></p></div><div><h4>Free tools</h4><div class='links'><a href='../llm-cost-calculator/'>LLM API Cost Calculator</a><a href='../token-counter/'>Token Counter &amp; Prompt Cost Estimator</a><a href='../model-picker/'>Which AI Model? Model Picker</a><a href='../api/'>LLM Prices API (JSON) + MCP server</a><a href='../arabic-token-tax/'>Arabic Token Tax (measured)</a><a href='../ai-chatbot-cost/'>AI Chatbot Cost Calculator</a><a href='../ai-content-cost/'>AI Content Cost Calculator</a><a href='../ai-translation-cost/'>AI Translation Cost Calculator</a><a href='../ai-agent-cost/'>AI Agent Cost Calculator</a><a href='../zatca-qr/'>ZATCA QR Code Checker &amp; Generator</a><a href='../amount-in-words/'>Amount in Words: Arabic &amp; English (Tafqit)</a><a href='../remove-tashkeel/'>Remove Tashkeel: Arabic Diacritics Remover</a><a href='../fix-arabic-text/'>Fix Garbled Arabic Text &amp; CSV for Excel</a></div></div></div><div class='legal'>Estimates and ideas to research, not income promises or financial advice. Not affiliated with GitHub, Anthropic, OpenAI or Google.</div></footer><!-- /chrome:footer -->
+<script src="fix.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
