@@ -21,6 +21,10 @@ on:
       - "docs/fix-arabic-text/**"
       - "tools/fix-arabic-text/**"
       - "docs/calc-common.js"
+      - "docs/assets/pro-core.js"
+      - "docs/assets/pro.js"
+      - "tools/pro/**"
+      - "tools/zatca-qr/**"
       - "tools/prerender/**"
       - "tools/api/**"
       - "docs/api/**"
@@ -63,6 +67,12 @@ jobs:
         run: |
           python3 tools/fix-arabic-text/make_vectors.py --check
           node tools/fix-arabic-text/test.mjs
+      # Pele360 Pro license rules (one Gumroad key for every tool) + the ZATCA page's bulk CSV → ZIP feature
+      # (payloads must equal the Actor-checked single-invoice path; the ZIP must open in Python's zipfile).
+      - name: Pro license logic + ZATCA bulk QR
+        run: |
+          node tools/pro/test.mjs
+          node tools/zatca-qr/bulk-test.mjs
       - name: Apify Actor logic test (offline, no packages needed)
         run: python3 llm-prices-actor/tests/test_prices.py
       - name: MCP server end-to-end test (offline + live-list fallback)

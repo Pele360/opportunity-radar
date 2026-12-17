@@ -30,6 +30,10 @@ label.btnlike { display: inline-block; cursor: pointer; border: 1px solid var(--
 label.btnlike input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 button.ghost { background: transparent; color: var(--accent-text); border: 1px solid var(--border-strong); box-shadow: none; }
 #payload { min-height: 90px; font-family: var(--mono); font-size: 13px; }
+#bulkPro { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px; }
+.pro-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.pro-row input { flex: 1 1 260px; font-family: var(--mono); font-size: 14px; }
+.pro-ok { color: var(--good); font-weight: 600; } .pro-bad { color: var(--warn); }
 @media (max-width: 560px) { .zq-gen { grid-template-columns: 1fr; } .zq-qr { max-width: 240px; } }
 </style>
 </head>
@@ -77,6 +81,20 @@ button.ghost { background: transparent; color: var(--accent-text); border: 1px s
 </div>
 
 <div class="card">
+  <b>3 · Many invoices at once (CSV → ZIP of QR codes)<br><span class="ar" lang="ar">رموز QR لعدة فواتير دفعة واحدة من ملف CSV</span></b>
+  <p>Export your invoices from Excel or your accounting software as a CSV with the columns <code>invoice_number, seller_name, vat_number, timestamp, invoice_total, vat_total</code> (Arabic seller names are fine). You get a ZIP with one QR image per invoice, named after the invoice number, and a <code>results.csv</code> listing every row's status and QR text. Rows with mistakes are listed, not skipped silently.</p>
+  <p class="ar" lang="ar">صدّر فواتيرك من إكسل أو برنامج المحاسبة كملف CSV بالأعمدة أعلاه، وستحصل على ملف ZIP فيه صورة رمز QR لكل فاتورة باسم رقمها، وملف results.csv بحالة كل صف.</p>
+  <div class="zq-row">
+    <label class="btnlike" for="bulkFile">Pick a CSV file<input id="bulkFile" type="file" accept=".csv,.txt,text/csv"></label>
+    <button id="bulkTemplate" type="button" class="ghost">Download a template CSV</button>
+  </div>
+  <p class="muted" id="bulkLimit">Free: the first 5 invoices of each file. Pele360 Pro: up to 1000.</p>
+  <p class="muted">In Excel, save as "CSV UTF-8" and format the VAT number column as Text (otherwise Excel may write it as 3E+14). Times like 2026-12-15T17:30:00+03:00. The file is read on your device; nothing is uploaded.</p>
+  <div id="bulkOut"></div>
+  <div id="bulkPro"></div>
+</div>
+
+<div class="card">
   <b>What a ZATCA QR holds</b>
   <p>The QR text is Base64. Decoded, it is a row of fields, each written as 1 byte for the tag number, 1 byte for the length, then the value. The length counts UTF-8 <i>bytes</i>, not letters, so an Arabic letter usually counts as 2: counting letters instead is a common mistake in home-made QR codes.</p>
   <div class="tablewrap"><table><thead><tr><th>Tag</th><th>Field</th><th>Phase</th></tr></thead><tbody>
@@ -116,5 +134,8 @@ button.ghost { background: transparent; color: var(--accent-text); border: 1px s
 <script src="zatca.js"></script>
 <script src="qrcode.js"></script>
 <script src="app.js"></script>
+<script src="../assets/pro-core.js"></script>
+<script src="../assets/pro.js"></script>
+<script src="bulk.js"></script>
 </body>
 </html>
