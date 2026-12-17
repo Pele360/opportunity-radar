@@ -22,4 +22,4 @@ Each skill comes from a paid pack with three more skills for the same job ($19 o
 - [Recruiter Skill Pack](https://htoomee.gumroad.com/l/recruiter-skill-pack)
 - [Online Store Skill Pack](https://htoomee.gumroad.com/l/online-store-skill-pack)
 
-Licence: free for personal and business use. Please don't resell these skills.
+Licence: free for personal and business use, but not for resale. See [LICENSE](LICENSE) in this folder; it replaces the repository's MIT licence for these files.
