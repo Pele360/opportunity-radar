@@ -24,6 +24,8 @@ on:
       - "docs/calc-common.js"
       - "docs/assets/pro-core.js"
       - "docs/assets/pro.js"
+      - "docs/assets/csv.js"
+      - "tools/tafqit/bulk-test.mjs"
       - "tools/pro/**"
       - "tools/zatca-qr/**"
       - "tools/prerender/**"
@@ -78,6 +80,10 @@ jobs:
       # cleaned cell must equal the paste box's result, and Python's csv module must read the file back.
       - name: Remove Tashkeel CSV columns
         run: node tools/arabic-text/bulk-test.mjs
+      # Amount in Words page: a whole CSV file (free 100 rows, Pro 100,000); every word cell must equal the
+      # single-amount box's result, decimal commas must be refused, and Python's csv must read the file back.
+      - name: Amount in Words CSV file
+        run: node tools/tafqit/bulk-test.mjs
       - name: Apify Actor logic test (offline, no packages needed)
         run: python3 llm-prices-actor/tests/test_prices.py
       - name: MCP server end-to-end test (offline + live-list fallback)

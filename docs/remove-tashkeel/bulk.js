@@ -1,70 +1,17 @@
 // Clean whole columns of a CSV file with the Remove Tashkeel rules (same mode and options as the paste box).
 // Free: the first 100 rows of each file. Pele360 Pro: up to 100,000. Everything runs in the browser.
-// Pure parts (decoding, CSV reader/writer, column guess, cleaning) are tested in Node: node tools/arabic-text/bulk-test.mjs
+// Needs ../assets/csv.js first. Pure parts (decoding, CSV reader/writer, column guess, cleaning) are tested in Node: node tools/arabic-text/bulk-test.mjs
 (function (root) {
   "use strict";
   var FREE_LIMIT = 100, PRO_LIMIT = 100000;
 
-  // ---------- bytes → text ----------
-  // UTF-8 (with or without BOM), UTF-16 with a BOM, else Windows-1256 (what older Arabic Excel saves as "CSV").
-  function decodeBytes(u8) {
-    if (u8.length >= 2 && u8[0] === 0xFF && u8[1] === 0xFE) return { text: new TextDecoder("utf-16le").decode(u8.subarray(2)), encoding: "UTF-16" };
-    if (u8.length >= 2 && u8[0] === 0xFE && u8[1] === 0xFF) return { text: new TextDecoder("utf-16be").decode(u8.subarray(2)), encoding: "UTF-16" };
-    try { return { text: new TextDecoder("utf-8", { fatal: true }).decode(u8).replace(/^\uFEFF/, ""), encoding: "UTF-8" }; }
-    catch (e) { return { text: new TextDecoder("windows-1256").decode(u8), encoding: "Windows-1256" }; }
-  }
-
-  // ---------- CSV ----------
-  // Delimiter , ; or tab, picked from the header line (quotes ignored).
-  function detectDelimiter(text) {
-    var line = "", q = false;
-    for (var i = 0; i < text.length; i++) {
-      var c = text[i];
-      if (c === '"') q = !q;
-      else if (!q && (c === "\n" || c === "\r")) break;
-      line += q ? "" : c;
-    }
-    var best = ",", n = 0;
-    [",", ";", "\t"].forEach(function (d) { var k = line.split(d).length - 1; if (k > n) { n = k; best = d; } });
-    return best;
-  }
-  // RFC 4180 with Excel's habits (BOM, CRLF or LF). Blank lines inside the file are kept as rows, so the output
-  // has the same rows as the input; only blank lines at the very end are dropped.
-  function parseCsv(text) {
-    text = String(text || "").replace(/^\uFEFF/, "");
-    var d = detectDelimiter(text), rows = [], row = [], cell = "", q = false, dirty = false;
-    for (var i = 0; i < text.length; i++) {
-      var c = text[i];
-      if (q) {
-        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
-        else cell += c;
-        continue;
-      }
-      if (c === '"' && cell === "") { q = true; dirty = true; }
-      else if (c === d) { row.push(cell); cell = ""; dirty = true; }
-      else if (c === "\r" || c === "\n") {
-        if (c === "\r" && text[i + 1] === "\n") i++;
-        row.push(cell); rows.push(row); row = []; cell = ""; dirty = false;
-      } else { cell += c; dirty = true; }
-    }
-    if (dirty) { row.push(cell); rows.push(row); }
-    while (rows.length && rows[rows.length - 1].every(function (x) { return x === ""; })) rows.pop();
-    return { rows: rows, delimiter: d };
-  }
-  function writeCell(v, d) {
-    var s = v == null ? "" : String(v);
-    return (s.indexOf(d) >= 0 || /["\r\n]/.test(s)) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }
-  // UTF-8 BOM + CRLF so Excel opens Arabic correctly; same delimiter as the file that came in.
-  function writeCsv(rows, d) {
-    return "\uFEFF" + rows.map(function (r) { return r.map(function (c) { return writeCell(c, d); }).join(d); }).join("\r\n") + "\r\n";
-  }
+  // Decoding, CSV reading/writing and the formula guard live in ../assets/csv.js (shared with Amount in Words).
+  var C = (typeof module === "object" && module.exports) ? require("../assets/csv.js") : root.Pele360Csv;
+  var decodeBytes = C.decodeBytes, detectDelimiter = C.detectDelimiter, parseCsv = C.parseCsv, writeCsv = C.writeCsv,
+    columnNames = C.columnNames, guard = C.guard;
 
   // ---------- columns ----------
   var ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
-  function columnNames(header) {
-    return header.map(function (h, i) { var s = String(h == null ? "" : h).trim(); return s || "column " + (i + 1); });
-  }
   // Columns where at least 30% of the non-empty cells (first 200 rows) contain Arabic script: checked by default.
   function arabicColumns(rows) {
     if (!rows.length) return [];
@@ -77,9 +24,6 @@
     }
     return out;
   }
-
-  // A new or changed cell that starts like a formula gets a leading apostrophe, so Excel shows it as text.
-  function guard(s) { return /^[=+@\t\r]/.test(s) ? "'" + s : s; }
 
   // rows: parsed CSV (first = header). cols: column indexes to clean. opts: ArabicText options (incl. transliteration).
   // cfg: { keepLines (clean each line of a cell on its own), replace (overwrite instead of adding "_clean"), limit }
@@ -166,10 +110,7 @@
     var res = cleanRows(window.ArabicText, file.rows, cols, o.opts, { keepLines: o.keepLines, replace: replace, limit: isPro() ? PRO_LIMIT : FREE_LIMIT });
     if (res.error) { out.innerHTML = "<p class='pro-bad'>" + esc(res.error) + "</p>"; return; }
     var name = file.name.replace(/\.(csv|tsv|txt)$/i, "") + "-clean.csv";
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([writeCsv(res.rows, file.delimiter)], { type: "text/csv;charset=utf-8" }));
-    a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    C.download(writeCsv(res.rows, file.delimiter), name);
     var h = "<p class='pro-ok'>" + fmt(res.done) + " row" + (res.done === 1 ? "" : "s") + " cleaned · " + fmt(res.changed) + " cell" + (res.changed === 1 ? "" : "s") + " changed" +
       (o.opts.removeDiacritics ? " · " + fmt(res.marks) + " mark" + (res.marks === 1 ? "" : "s") + " removed" : "") + ". " + esc(name) + " is downloading.</p>";
     if (res.limited) h += "<p class='pro-bad'>Your file has " + fmt(res.total) + " rows; " +

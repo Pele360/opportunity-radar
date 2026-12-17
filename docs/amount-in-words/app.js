@@ -6,6 +6,7 @@
   function opts() {
     return { currency: $("cur").value, miah: $("miah").value, only: $("only").checked, tanween: $("tanween").checked };
   }
+  window.TafqitPage = { options: opts }; // read by bulk.js (CSV file card)
   function convert(value, o) { return Tafqit.amountInWords(value, o.currency, o.miah, o.only, o.tanween); }
 
   var last = null;
