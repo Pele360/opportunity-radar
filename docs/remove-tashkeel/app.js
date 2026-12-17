@@ -86,5 +86,7 @@
     markPreset();
     run();
   }
+  // The CSV card (bulk.js) cleans files with the same mode and options as the paste box.
+  window.TashkeelPage = { options: function () { return { opts: opts(), keepLines: $("keepLines").checked }; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

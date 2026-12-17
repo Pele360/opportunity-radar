@@ -18,6 +18,7 @@ on:
       - "docs/zatca-qr/**"
       - "docs/amount-in-words/**"
       - "docs/remove-tashkeel/**"
+      - "tools/arabic-text/**"
       - "docs/fix-arabic-text/**"
       - "tools/fix-arabic-text/**"
       - "docs/calc-common.js"
@@ -73,6 +74,10 @@ jobs:
         run: |
           node tools/pro/test.mjs
           node tools/zatca-qr/bulk-test.mjs
+      # Remove Tashkeel page: whole CSV columns cleaned in the browser (free 100 rows, Pro 100,000); each
+      # cleaned cell must equal the paste box's result, and Python's csv module must read the file back.
+      - name: Remove Tashkeel CSV columns
+        run: node tools/arabic-text/bulk-test.mjs
       - name: Apify Actor logic test (offline, no packages needed)
         run: python3 llm-prices-actor/tests/test_prices.py
       - name: MCP server end-to-end test (offline + live-list fallback)

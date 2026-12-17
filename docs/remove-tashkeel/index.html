@@ -28,6 +28,12 @@ button.ghost { background: transparent; color: var(--accent-text); border: 1px s
 li .ar, p .ar, td .ar { unicode-bidi: isolate; }
 .tn-ar-cell { font-family: var(--arabic); text-align: right; font-size: 17px; }
 details.tn-more summary { cursor: pointer; font-weight: 600; margin-top: 8px; }
+label.btnlike { display: inline-block; cursor: pointer; border: 1px solid var(--border-strong); border-radius: 10px; color: var(--accent-text); font-weight: 600; margin: 0; font-size: 14px; padding: 8px 14px; }
+label.btnlike input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#bulkPro { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px; }
+.pro-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.pro-row input { flex: 1 1 260px; font-family: var(--mono); font-size: 14px; }
+.pro-ok { color: var(--good); font-weight: 600; } .pro-bad { color: var(--warn); }
 </style>
 </head>
 <body>
@@ -74,6 +80,17 @@ details.tn-more summary { cursor: pointer; font-weight: 600; margin-top: 8px; }
   <div class="tn-row"><button id="copyOut" type="button">Copy result</button><button id="copyLatin" type="button" class="ghost" hidden>Copy Latin</button><button id="dlOut" type="button" class="ghost">Download .txt</button></div>
 </div>
 
+<div class="card" id="bulkCard">
+  <b>2 · Clean whole columns of a CSV file<br><span class="ar" lang="ar">نظّف أعمدة كاملة في ملف CSV</span></b>
+  <p>Pick a CSV file (in Excel: Save As, then "CSV UTF-8"). Tick the columns to clean; the mode and options in box 1 are used. You get the same file back with a cleaned column next to each one (or in its place), ready for Excel. The file stays in your browser.</p>
+  <p class="ar" lang="ar">اختر ملف CSV وحدّد الأعمدة، فتُطبَّق عليها الإعدادات نفسها في المربع 1، ويُحمَّل الملف نفسه مع عمود منظَّف بجانب كل عمود. لا يُرفع الملف إلى أي مكان.</p>
+  <div class="tn-row"><label class="btnlike" for="bulkFile">Pick a CSV file<input id="bulkFile" type="file" accept=".csv,.tsv,.txt,text/csv"></label></div>
+  <p class="muted" id="bulkLimit">Free: the first 100 rows of each file. Pele360 Pro: up to 100,000.</p>
+  <div id="bulkCols"></div>
+  <div id="bulkOut"></div>
+  <div id="bulkPro"></div>
+</div>
+
 <div class="card">
   <b>What each option does</b>
   <div class="tablewrap"><table><thead><tr><th>Option</th><th>Before</th><th>After</th></tr></thead><tbody>
@@ -94,7 +111,7 @@ details.tn-more summary { cursor: pointer; font-weight: 600; margin-top: 8px; }
   <ul>
     <li>Removing tashkeel can make words ambiguous (<span class="ar" lang="ar">عَلِمَ / عُلِمَ / عِلْم</span> all become <span class="ar" lang="ar">علم</span>). Keep the original if meaning matters, for example in Quranic or legal text.</li>
     <li>The simple Latin spelling is approximate, because written Arabic leaves out short vowels: <span class="ar" lang="ar">محمد</span> becomes “mhmd”. Turn off <i>Remove tashkeel</i> on vowelled text to get “muhammad”.</li>
-    <li>It sends nothing anywhere and keeps nothing.</li>
+    <li>Your text and files are never sent anywhere or kept. If you turn on Pele360 Pro, only the license key is sent, to Gumroad, to check it.</li>
   </ul>
   <p>Cleaning thousands of names or documents, or need it inside an app or AI agent? The same rules run in our <a href="https://github.com/Pele360/opportunity-radar/tree/main/arabic-text-actor">open-source Arabic Text Normalizer</a> (Python, one function call).</p>
   <p id="actorCta" hidden></p>
@@ -114,5 +131,8 @@ details.tn-more summary { cursor: pointer; font-weight: 600; margin-top: 8px; }
 <!-- chrome:footer --><footer class='site-footer'><div class='inner'><div><a class='brand' href='../'><svg viewBox='0 0 64 64' aria-hidden='true'><defs><linearGradient id='lg-f' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#2743E3'/><stop offset='1' stop-color='#6247F0'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(#lg-f)'/><circle cx='32' cy='32' r='20' fill='none' stroke='#fff' stroke-width='4'/><circle cx='32' cy='32' r='9' fill='none' stroke='#fff' stroke-width='3' opacity='.7'/><path d='M32 32 L47 19' stroke='#fff' stroke-width='4' stroke-linecap='round'/><circle cx='32' cy='32' r='3.5' fill='#fff'/></svg><span>Opportunity Radar</span></a><p>Fast-rising GitHub projects, scored for the money-making gaps around them, plus free AI cost tools. Rescans itself every 5 hours.</p><p><a href='../data.json'>data.json</a> · <a href='../feed.xml'>RSS feed</a> · <a href='https://htoomee.gumroad.com/l/leumxa'>Solo Business Skill Pack</a></p></div><div><h4>Free tools</h4><div class='links'><a href='../llm-cost-calculator/'>LLM API Cost Calculator</a><a href='../token-counter/'>Token Counter &amp; Prompt Cost Estimator</a><a href='../model-picker/'>Which AI Model? Model Picker</a><a href='../api/'>LLM Prices API (JSON) + MCP server</a><a href='../arabic-token-tax/'>Arabic Token Tax (measured)</a><a href='../ai-chatbot-cost/'>AI Chatbot Cost Calculator</a><a href='../ai-content-cost/'>AI Content Cost Calculator</a><a href='../ai-translation-cost/'>AI Translation Cost Calculator</a><a href='../ai-agent-cost/'>AI Agent Cost Calculator</a><a href='../zatca-qr/'>ZATCA QR Code Checker &amp; Generator</a><a href='../amount-in-words/'>Amount in Words: Arabic &amp; English (Tafqit)</a><a href='../remove-tashkeel/'>Remove Tashkeel: Arabic Diacritics Remover</a><a href='../fix-arabic-text/'>Fix Garbled Arabic Text &amp; CSV for Excel</a></div></div></div><div class='legal'>Estimates and ideas to research, not income promises or financial advice. Not affiliated with GitHub, Anthropic, OpenAI or Google.</div></footer><!-- /chrome:footer -->
 <script src="normalize.js"></script>
 <script src="app.js"></script>
+<script src="../assets/pro-core.js"></script>
+<script src="../assets/pro.js"></script>
+<script src="bulk.js"></script>
 </body>
 </html>
