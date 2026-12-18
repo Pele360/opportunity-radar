@@ -1,0 +1,12 @@
+{
+  "name": "pele360-clinic-shared-memory",
+  "version": "0.1.0",
+  "description": "Shared caller memory for the Nakheel bilingual clinic voice desk: returning callers recognised across calls and agents, with built-in discernment (no health data, hashed numbers, erasure). ContextCon entry.",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node scripts/demo.js"
+  }
+}

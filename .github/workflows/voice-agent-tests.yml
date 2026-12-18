@@ -1,12 +1,12 @@
-# Runs the Twilio Voice AI Hackathon prototype's tests (hackathons/twilio-voice). Read-only.
+# Runs the Twilio Voice AI Hackathon prototype's tests (hackathons/twilio-voice) and the ContextCon shared-memory add-on that extends it. Read-only.
 name: Voice agent tests
 on:
   push:
     branches: [main]
-    paths: ["hackathons/twilio-voice/**", ".github/workflows/voice-agent-tests.yml"]
+    paths: ["hackathons/twilio-voice/**", "hackathons/contextcon-memory/**", ".github/workflows/voice-agent-tests.yml"]
   pull_request:
     branches: [main]
-    paths: ["hackathons/twilio-voice/**", ".github/workflows/voice-agent-tests.yml"]
+    paths: ["hackathons/twilio-voice/**", "hackathons/contextcon-memory/**", ".github/workflows/voice-agent-tests.yml"]
 permissions:
   contents: read
 jobs:
@@ -23,3 +23,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run simulate
+      - name: ContextCon memory add-on
+        working-directory: hackathons/contextcon-memory
+        run: npm test && npm run demo
