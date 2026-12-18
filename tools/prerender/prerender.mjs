@@ -36,6 +36,7 @@ const PAGES = {
   "amount-in-words": ["out", "batchOut"],
   "remove-tashkeel": ["out"],
   "fix-arabic-text": ["out", "pdfOut"],
+  "arabic-reshaper": ["out"],
   "api": ["count", "models", "checked", "sources"],
   "arabic-token-tax": ["r_o200k", "r_cl100k", "d_o200k", "d_cl100k", "ar_o200k", "ar_cl100k", "measured", "lib", "rows", "bills"],
 };

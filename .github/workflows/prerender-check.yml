@@ -21,6 +21,8 @@ on:
       - "tools/arabic-text/**"
       - "docs/fix-arabic-text/**"
       - "tools/fix-arabic-text/**"
+      - "docs/arabic-reshaper/**"
+      - "tools/arabic-reshaper/**"
       - "docs/calc-common.js"
       - "docs/assets/pro-core.js"
       - "docs/assets/pro.js"
@@ -94,6 +96,10 @@ jobs:
         run: node tools/tafqit/bulk-test.mjs
       # Demo support assistant (docs/services/demo/): FAQ answers in Arabic + English, medical questions,
       # complaints, refunds and unknown questions always handed to a person, every suggestion chip correct.
+      # Arabic Reshaper page: output must equal Chromium's own layout of the joined shapes (pdf-vectors.json)
+      # and turn back into the original with the PDF repair.
+      - name: Arabic Reshaper (vs Chromium layout)
+        run: node tools/arabic-reshaper/test.mjs
       - name: Demo support assistant
         run: node tools/support-demo/test.mjs
       - name: Apify Actor logic test (offline, no packages needed)

@@ -87,6 +87,12 @@
       "url": "fix-arabic-text/",
       "icon": "Ø",
       "blurb": "Turn Ø§Ù„ / ط§ظ„ / ÇáÚÑ or reversed Arabic copied from a PDF back into Arabic, and fix Arabic CSV files for Excel. AR + EN."
+    },
+    {
+      "name": "Arabic Reshaper for Photoshop, Premiere & Unity",
+      "url": "arabic-reshaper/",
+      "icon": "ﻉ",
+      "blurb": "Arabic showing as separate or backwards letters in a design, video or game app? Paste it, copy back joined right-to-left text. AR + EN."
     }
   ]
 }
