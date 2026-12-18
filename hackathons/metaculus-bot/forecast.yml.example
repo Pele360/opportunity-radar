@@ -1,0 +1,30 @@
+# Copy to .github/workflows/metaculus-forecast.yml ONLY after the owner has:
+#  1) created the bot's Metaculus account + token, 2) registered it for the tournament,
+#  3) added repo secrets METACULUS_TOKEN and ANTHROPIC_API_KEY, 4) set TOURNAMENT below.
+# Runs every 6 hours; forecasts only questions it has not forecast yet.
+name: Metaculus forecast
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: metaculus-forecast
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: hackathons/metaculus-bot
+    env:
+      TOURNAMENT: "SET-ME"   # tournament slug or id from the FutureEval page
+      METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests
+      - run: python -m bot.runner --tournament "$TOURNAMENT" --live --runs 5 --max 60

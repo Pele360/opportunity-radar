@@ -1,0 +1,23 @@
+# Runs the Metaculus forecasting bot's offline tests (hackathons/metaculus-bot). Read-only, no secrets, no network.
+name: Forecast bot tests
+on:
+  push:
+    branches: [main]
+    paths: ["hackathons/metaculus-bot/**", ".github/workflows/metaculus-bot-tests.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["hackathons/metaculus-bot/**", ".github/workflows/metaculus-bot-tests.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hackathons/metaculus-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
