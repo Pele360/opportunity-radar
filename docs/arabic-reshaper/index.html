@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arabic Reshaper: Fix Separated or Backwards Arabic in Photoshop, Premiere, After Effects &amp; Unity · تحويل النص العربي للتصميم</title>
-<meta name="description" content="Free Arabic reshaper: Arabic shows as separate or reversed letters in your design, video or game app? Paste normal Arabic, copy back joined, right-to-left text for Photoshop, Premiere Pro, After Effects, Unity and more. Runs in your browser.">
+<meta name="description" content="Free Arabic reshaper: Arabic shows as separate or reversed letters in your design, video or game app? Paste normal Arabic, copy back joined, right-to-left text for Photoshop, Premiere Pro, After Effects, Unity and more, or reshape whole .srt / .vtt subtitle files. Runs in your browser.">
 <link rel="canonical" href="https://pele360.github.io/opportunity-radar/arabic-reshaper/">
 <meta property="og:title" content="Arabic Reshaper for Photoshop, Premiere, After Effects &amp; Unity, free">
 <meta property="og:description" content="Arabic showing as separate or backwards letters? Paste it here, copy back joined right-to-left text. Runs in your browser.">
@@ -25,6 +25,11 @@
 button.ghost { background: transparent; color: var(--accent-text); border: 1px solid var(--border-strong); box-shadow: none; }
 .fx-ar { font-family: var(--arabic); font-size: 18px; }
 li .ar, p .ar, td .ar { unicode-bidi: isolate; }
+input[type=file] { max-width: 100%; }
+#rsPro { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px; }
+.pro-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.pro-row input { flex: 1 1 260px; font-family: var(--mono); font-size: 14px; }
+.pro-ok { color: var(--good); font-weight: 600; } .pro-bad { color: var(--warn); }
 </style>
 </head>
 <body>
@@ -32,7 +37,7 @@ li .ar, p .ar, td .ar { unicode-bidi: isolate; }
 <main class="page">
 <div class="tag">FREE TOOL · RUNS IN YOUR BROWSER · AR + EN</div>
 <h1>Arabic Reshaper: Fix Separated or Backwards Arabic in Photoshop, Premiere, After Effects &amp; Unity</h1>
-<p>Your app shows <span class="ar fx-ar" lang="ar" dir="ltr" style="unicode-bidi:bidi-override">ا ل ع ر ب ي ة</span> instead of <span class="ar fx-ar" lang="ar">العربية</span>? Apps that can't lay out Arabic draw each letter on its own and from left to right. Paste normal Arabic here and copy back text that is already joined and in display order, so the app shows it correctly. Numbers and English inside the Arabic stay the right way round. Nothing is uploaded.</p>
+<p>Your app shows <span class="ar fx-ar" lang="ar" dir="ltr" style="unicode-bidi:bidi-override">ا ل ع ر ب ي ة</span> instead of <span class="ar fx-ar" lang="ar">العربية</span>? Apps that can't lay out Arabic draw each letter on its own and from left to right. Paste normal Arabic here and copy back text that is already joined and in display order, so the app shows it correctly. Numbers and English inside the Arabic stay the right way round. Whole subtitle files? <a href="#files">Card 2</a> reshapes .srt, .vtt and .txt files. Nothing is uploaded.</p>
 <p class="ar" lang="ar"><b>تحويل النص العربي للبرامج التي لا تدعمه:</b> هل تظهر الحروف العربية منفصلة أو مقلوبة في برنامج التصميم أو المونتاج أو الألعاب؟ الصق النص العربي العادي هنا وانسخ النتيجة إلى البرنامج: الحروف موصولة ومرتبة للعرض، والأرقام والكلمات الإنجليزية في اتجاهها الصحيح.</p>
 
 <div class="card">
@@ -53,12 +58,26 @@ li .ar, p .ar, td .ar { unicode-bidi: isolate; }
   <div class="fx-row"><button id="copy" type="button">Copy result</button><button id="dl" type="button" class="ghost">Download .txt (UTF-8)</button></div>
 </div>
 
+<div class="card" id="files">
+  <b>2 · Subtitle and text files (.srt, .vtt, .txt), one ZIP<br><span class="ar" lang="ar">ملفات الترجمة والنصوص دفعة واحدة في ملف ZIP</span></b>
+  <p>Arabic subtitles come out backwards or with separate letters after you import an .srt into your video app? Pick the subtitle or text files here. Every Arabic line gets the same result as the box above (same "For" and line-length settings); subtitle numbers, timings and lines without Arabic are copied unchanged, and line breaks stay as they were. Tags like <code>&lt;i&gt;</code> are taken out of Arabic lines (a reversed line would break them); a position tag like <code>{\an8}</code> at the start of a line is kept. Old Windows-1256 files are read too. Each file is saved as UTF-8 with BOM, and <code>reshape-report.csv</code> in the ZIP lists what was done. The files stay on your device.</p>
+  <p class="ar" lang="ar">هل تظهر الترجمة العربية مقلوبة أو بحروف منفصلة بعد استيراد ملف .srt إلى برنامج المونتاج؟ اختر ملفات الترجمة أو النصوص هنا، فيُحوَّل كل سطر عربي كما في المربع أعلاه، وتبقى الأرقام والتوقيتات والأسطر غير العربية كما هي، ثم تنزّل ملف ZIP واحدًا. لا يُرفع أي ملف.</p>
+  <div class="grid">
+    <div><label for="rsFiles">Files · الملفات</label><input type="file" id="rsFiles" multiple accept=".srt,.vtt,.txt,text/plain,text/vtt"></div>
+  </div>
+  <p class="muted" id="rsLimit">Free: 3 files per batch. Pele360 Pro: up to 500. Pasting text in card 1 is always free.</p>
+  <div class="fx-row"><button id="rsGo" type="button" disabled>Reshape all and download ZIP</button></div>
+  <div id="rsOut"></div>
+  <div id="rsPro"></div>
+</div>
+
 <div class="card">
   <b>How to use it</b>
   <ul>
     <li><b>Try your app's own Arabic setting first.</b> Many recent design and video apps can lay out Arabic themselves once their Middle Eastern or "world-ready" text option is switched on (in Adobe apps it is usually under Preferences › Type). If that works, paste normal Arabic and skip this page.</li>
     <li><b>If the letters still come out separate or backwards</b> (your app or version has no such option, or it is a game engine, LED-sign, subtitle-burning or older video tool), paste the result from this page instead.</li>
     <li><b>Long text:</b> set a line length and put the line breaks in here. If the app wraps the converted text by itself, the lines come out in the wrong order.</li>
+    <li><b>Subtitles:</b> before reshaping, try your video app's own Arabic caption support (recent versions may handle Arabic themselves). If the imported .srt still shows reversed or separate letters, reshape it in card 2 and set a line length (for example 40), so your app doesn't re-wrap the lines in the wrong order. Players and tools that already show Arabic correctly (browsers, YouTube, most phones) need the original file, not the reshaped one.</li>
     <li><b>Unity (UI Text or TextMeshPro without an Arabic plugin):</b> paste the result into the text field and leave any right-to-left option off, because the text is already in display order. Use a font that contains Arabic letter shapes.</li>
     <li><b>Display only.</b> The result is meant to be looked at, not searched or stored: keep your original text for files, databases and web pages (browsers already show Arabic correctly). To turn a converted text back, use <a href="../fix-arabic-text/#pdf">Fix Arabic copied from a PDF</a>.</li>
   </ul>
@@ -80,5 +99,12 @@ li .ar, p .ar, td .ar { unicode-bidi: isolate; }
 <script src="../fix-arabic-text/pdf.js"></script>
 <script src="shape.js"></script>
 <script src="app.js"></script>
+<script src="../fix-arabic-text/fix.js"></script>
+<script src="../assets/csv.js"></script>
+<script src="../assets/zip.js"></script>
+<script src="../assets/pro-core.js"></script>
+<script src="../assets/pro.js"></script>
+<script src="../fix-arabic-text/batch.js"></script>
+<script src="batch.js"></script>
 </body>
 </html>

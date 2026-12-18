@@ -92,7 +92,7 @@
     return { text: out.join("\n"), lines: out.length, arabicLines: arabicLines, shaped: shaped };
   }
 
-  var api = { shape: shape, wrap: wrap, convert: convert };
+  var api = { shape: shape, wrap: wrap, convert: convert, hasArabic: hasArabic };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ArabicReshaper = api;
 })(typeof window !== "undefined" ? window : this);

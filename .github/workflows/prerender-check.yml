@@ -105,6 +105,10 @@ jobs:
       # and turn back into the original with the PDF repair.
       - name: Arabic Reshaper (vs Chromium layout)
         run: node tools/arabic-reshaper/test.mjs
+      # Same page, card 2 (Pele360 Pro: subtitle/text files → one ZIP, free 3 / Pro 500): every Arabic line must equal
+      # card 1's result, timings and non-Arabic lines must stay byte-identical, Python must read the ZIP + report back.
+      - name: Arabic Reshaper subtitle/text files → ZIP
+        run: node tools/arabic-reshaper/batch-test.mjs
       - name: Demo support assistant
         run: node tools/support-demo/test.mjs
       - name: Apify Actor logic test (offline, no packages needed)
