@@ -11,6 +11,7 @@ const { Book } = require('./booking');
 const { Session } = require('./agent');
 const { createLlm } = require('./llm');
 const { dashboardHtml } = require('./dashboard');
+const tracing = require('./tracing');
 
 const LANG_CODES = { ar: process.env.AR_LANG_CODE || 'ar-SA', en: process.env.EN_LANG_CODE || 'en-US' };
 
@@ -89,6 +90,7 @@ async function sendSms({ to, body }, env = process.env, fetchImpl = globalThis.f
 // endDelay: ms to wait before ending the session so the last sentence is heard (≈380 ms per word).
 function createApp({ clinic = loadClinic(), book, llm = createLlm(), env = process.env, now, log = console,
   endDelay = (words) => Math.min(9000, 600 + words * 380) } = {}) {
+  tracing.initTracing(env);
   const theBook = book || new Book(clinic, now ? { now } : {});
   const calls = []; // recent call summaries for the dashboard (newest first, capped)
   const smsEnabled = Boolean(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_NUMBER);
@@ -117,6 +119,11 @@ function createApp({ clinic = loadClinic(), book, llm = createLlm(), env = proce
       if (req.method === 'GET' && url.pathname === '/api/calls') {
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify(calls));
+        return;
+      }
+      if (req.method === 'GET' && url.pathname === '/api/traces') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(tracing.recentSpans().slice(-200)));
         return;
       }
       if (req.method === 'GET' && url.pathname === '/healthz') { res.writeHead(200); res.end('ok'); return; }
@@ -169,9 +176,11 @@ function createApp({ clinic = loadClinic(), book, llm = createLlm(), env = proce
         } else if (!session) {
           // Messages before setup are ignored.
         } else if (msg.type === 'prompt' && msg.last !== false) {
-          await deliver(await session.handle(msg.voicePrompt, { lang: msg.lang }));
+          await deliver(await tracing.invokeAgent({ callSid: session.callSid, lang: session.lang, input: msg.voicePrompt },
+            () => session.handle(msg.voicePrompt, { lang: msg.lang })));
         } else if (msg.type === 'dtmf') {
-          await deliver(await session.dtmf(String(msg.digit)));
+          await deliver(await tracing.invokeAgent({ callSid: session.callSid, lang: session.lang, input: `[keypad ${msg.digit}]` },
+            () => session.dtmf(String(msg.digit))));
         } else if (msg.type === 'interrupt') {
           session.transcript.push({ who: 'system', text: `caller interrupted after: ${msg.utteranceUntilInterrupt || ''}`, at: new Date().toISOString() });
         } else if (msg.type === 'error') {
@@ -188,6 +197,7 @@ function createApp({ clinic = loadClinic(), book, llm = createLlm(), env = proce
 if (require.main === module) {
   const port = Number(process.env.PORT || 8080);
   const { server } = createApp();
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => tracing.flush().finally(() => process.exit(0)));
   server.listen(port, () => console.log(`Clinic voice agent listening on :${port}. Twilio voice webhook: https://${process.env.PUBLIC_HOST || '<your-host>'}/voice`));
 }
 

@@ -5,13 +5,16 @@
   "main": "src/server.js",
   "license": "MIT",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test test/*.test.js",
     "simulate": "node scripts/simulate.js"
   },
   "dependencies": {
+    "@sentry/node": "^11.28.0",
     "ws": "8.18.3"
   }
 }

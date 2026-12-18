@@ -40,6 +40,8 @@ const DEFAULT_CLINIC = {
   ],
   insurance: { en: 'Bupa, Tawuniya and MedGulf (demo list)', ar: 'بوبا والتعاونية وميدغلف (قائمة تجريبية)' },
   emergencyNumber: '997',
+  // Extra facts the optional LLM may use for open questions (demo data).
+  extraFacts: ['Parking: free parking behind the building (demo)', 'Languages spoken by doctors: Arabic and English (demo)'],
   currency: { en: 'riyals', ar: 'ريال' },
 };
 

@@ -7,6 +7,7 @@ const { detectLang, normalize } = require('./lang');
 
 const letterCount = (t) => (String(t).match(/[A-Za-z\u0600-\u06FF]/g) || []).length;
 const { parseDay, parseTime, fmtTime, fmtDay, localParts, dateStr } = require('./booking');
+const { executeTool } = require('./tracing');
 
 const has = (s, words) => words.some((w) => new RegExp(`(^| )${w}( |$)`).test(s));
 const hasPart = (s, parts) => parts.some((p) => s.includes(p));
@@ -152,43 +153,51 @@ class Session {
 
     if (out.switchLang && s.split(' ').length <= 4 && (has(s, KW.english) || has(s, KW.arabic))) {
       say(L.switched);
+      out.intent = 'switch_language';
       return this.finish(out);
     }
 
     // Safety and escalation always win, whatever stage we are in.
     if (has(s, KW.emergency)) {
+      executeTool('escalate_emergency', { lang: this.lang }, () => ({ ok: true, advised: this.clinic.emergencyNumber }),
+        'Tell the caller to call the ambulance number and end the AI session');
       say(L.emergency(this.clinic));
+      out.intent = 'emergency';
       out.end = { reason: 'emergency' };
       return this.finish(out);
     }
     if (has(s, KW.human)) {
+      executeTool('transfer_to_staff', { reason: 'caller_request' }, () => ({ ok: true }), 'End the AI session; Twilio dials the front desk');
       say(L.handoff);
+      out.intent = 'human_handoff';
       out.end = { reason: 'caller_request', summary: this.summary() };
       return this.finish(out);
     }
 
     if (this.stage !== 'idle') {
+      out.intent = `continue_${this.stage}`;
       await this.continueFlow(s, raw, out);
       return this.finish(out);
     }
 
-    if (has(s, KW.cancel) || hasPart(s, KW.cancel)) { this.startCancel(out); return this.finish(out); }
-    if (hasPart(s, KW.book)) { this.startBooking(s, out); return this.finish(out); }
+    if (has(s, KW.cancel) || hasPart(s, KW.cancel)) { out.intent = 'cancel'; this.startCancel(out); return this.finish(out); }
+    if (hasPart(s, KW.book)) { out.intent = 'book'; this.startBooking(s, out); return this.finish(out); }
 
     const svc = findService(this.clinic, s);
-    if (has(s, KW.price)) { say(svc ? L.price(svc, this.clinic) : L.prices(this.clinic)); return this.finish(out); }
-    if (hasPart(s, KW.hours)) { say(L.hours(this.clinic)); return this.finish(out); }
-    if (hasPart(s, KW.location)) { say(L.location(this.clinic)); return this.finish(out); }
-    if (hasPart(s, KW.insurance)) { say(L.insurance(this.clinic)); return this.finish(out); }
-    if (hasPart(s, KW.services)) { say(L.services(this.clinic)); return this.finish(out); }
-    if (has(s, KW.bye) || hasPart(s, ['bye', 'مع السلامه'])) { say(L.bye); out.end = { reason: 'completed' }; return this.finish(out); }
-    if (svc || parseDay(s, this.now(), this.clinic.timezoneOffsetMinutes)) { this.startBooking(s, out); return this.finish(out); }
+    if (has(s, KW.price)) { out.intent = 'faq_price'; say(svc ? L.price(svc, this.clinic) : L.prices(this.clinic)); return this.finish(out); }
+    if (hasPart(s, KW.hours)) { out.intent = 'faq_hours'; say(L.hours(this.clinic)); return this.finish(out); }
+    if (hasPart(s, KW.location)) { out.intent = 'faq_location'; say(L.location(this.clinic)); return this.finish(out); }
+    if (hasPart(s, KW.insurance)) { out.intent = 'faq_insurance'; say(L.insurance(this.clinic)); return this.finish(out); }
+    if (hasPart(s, KW.services)) { out.intent = 'faq_services'; say(L.services(this.clinic)); return this.finish(out); }
+    if (has(s, KW.bye) || hasPart(s, ['bye', 'مع السلامه'])) { out.intent = 'goodbye'; say(L.bye); out.end = { reason: 'completed' }; return this.finish(out); }
+    if (svc || parseDay(s, this.now(), this.clinic.timezoneOffsetMinutes)) { out.intent = 'book'; this.startBooking(s, out); return this.finish(out); }
 
     // Open question: let the LLM answer strictly from the clinic profile, else offer the menu.
+    out.intent = 'open_question';
     if (this.llm && raw) {
       try {
         const answer = await this.llm.answer(raw, this.lang, this.clinic);
-        if (answer && answer.handoff) { say(L.handoff); out.end = { reason: 'llm_unsure', summary: this.summary() }; return this.finish(out); }
+        if (answer && answer.handoff) { out.intent = 'llm_handoff'; say(L.handoff); out.end = { reason: 'llm_unsure', summary: this.summary() }; return this.finish(out); }
         if (answer && answer.text) { say(answer.text); return this.finish(out); }
       } catch (err) {
         out.actions.push({ type: 'log', level: 'warn', message: `llm failed: ${err.message}` });
@@ -199,6 +208,7 @@ class Session {
   }
 
   finish(out) {
+    out.stage = this.stage;
     for (const r of out.replies) this.transcript.push({ who: 'agent', text: r, at: this.now().toISOString() });
     if (out.end) this.ended = out.end;
     return out;
@@ -232,9 +242,10 @@ class Session {
     if (!d.serviceId) { this.stage = 'book_service'; say(L.askService(this.clinic)); return; }
     if (!d.date) { this.stage = 'book_day'; say(L.askDay); return; }
     if (d.minutes === undefined) {
-      const free = this.book.freeSlots(d.date);
+      const free = executeTool('find_free_slots', { date: d.date, serviceId: d.serviceId }, () => this.book.freeSlots(d.date),
+        'List free appointment times on a clinic day');
       if (!free.length) {
-        const nextDay = this.book.nextOpenDay(d.date);
+        const nextDay = executeTool('find_next_open_day', { from: d.date }, () => this.book.nextOpenDay(d.date));
         const msg = this.book.openingHours(d.date) ? L.full(this.dayLabel(d.date)) : L.closedOn(this.dayLabel(d.date));
         if (!nextDay) { delete d.date; say(msg); return this.next(out); }
         d.date = nextDay;
@@ -244,7 +255,8 @@ class Session {
       }
       if (d.wanted !== undefined) {
         if (free.includes(d.wanted)) { d.minutes = d.wanted; return this.next(out); }
-        this.offered = this.book.nearestSlots(d.date, d.wanted, 2);
+        this.offered = executeTool('suggest_nearest_slots', { date: d.date, wanted: d.wanted }, () => this.book.nearestSlots(d.date, d.wanted, 2),
+          'The asked time is taken: find the two closest free times');
         this.stage = 'book_time';
         say(L.taken(fmtTime(d.wanted, this.lang), this.offered.map((m) => fmtTime(m, this.lang))));
         delete d.wanted;
@@ -306,7 +318,8 @@ class Session {
       }
       case 'book_confirm': {
         if (has(s, KW.yes) || hasPart(s, ['yes', 'نعم', 'اكد'])) {
-          const res = this.book.book({ ...d, phone: this.from, lang: this.lang, callSid: this.callSid });
+          const res = executeTool('book_appointment', { ...d, phone: this.from, lang: this.lang },
+            () => this.book.book({ ...d, phone: this.from, lang: this.lang, callSid: this.callSid }), 'Write the appointment to the clinic calendar');
           if (!res.ok) {
             d.wanted = d.minutes; // someone took the slot meanwhile: offer the nearest ones
             delete d.minutes;
@@ -332,7 +345,7 @@ class Session {
       }
       case 'cancel_confirm': {
         if (has(s, KW.yes) || hasPart(s, ['yes', 'نعم'])) {
-          const a = this.book.cancel(this.cancelId);
+          const a = executeTool('cancel_appointment', { id: this.cancelId }, () => this.book.cancel(this.cancelId));
           this.stage = 'idle';
           if (a) out.actions.push({ type: 'cancelled', appt: a });
           out.replies.push(L.cancelled);
@@ -350,7 +363,8 @@ class Session {
 
   startCancel(out) {
     const L = this.t();
-    const [a] = this.book.upcomingForPhone(this.from);
+    const [a] = executeTool('lookup_caller_bookings', { phone: this.from }, () => this.book.upcomingForPhone(this.from),
+      'Find the caller\'s upcoming appointments by phone number');
     if (!a) { out.replies.push(L.noBooking); return; }
     this.cancelId = a.id;
     this.stage = 'cancel_confirm';

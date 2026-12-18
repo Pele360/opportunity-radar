@@ -68,7 +68,7 @@ Requires Node.js 20+.
 
 ```bash
 npm install
-npm test            # 24 tests: parsing, booking, safety, language switching, full WebSocket calls
+npm test            # 28 tests: parsing, booking, safety, language switching, full WebSocket calls
 npm run simulate    # scripted Arabic + English + handoff calls over the real WebSocket
 PUBLIC_HOST=<your-public-host> npm start   # listens on :8080
 ```
@@ -88,9 +88,29 @@ to `POST https://<PUBLIC_HOST>/voice`. ConversationRelay may need to be enabled 
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Optional LLM for open questions, restricted to the clinic profile |
 | `CLINIC_CONFIG` | Path to a JSON file overriding the demo clinic profile |
 | `BOOKINGS_FILE` | Persist bookings to a JSON file |
+| `SENTRY_DSN`, `SENTRY_RECORD_MESSAGES`, `SENTRY_ENVIRONMENT` | Agent tracing in Sentry (see below) |
 | `VALIDATE_SIGNATURE=false` | Turn off signature checks (local testing only) |
 
 A `Dockerfile` is included for any container host.
+
+## Agent tracing with Sentry
+
+Every caller turn is traced with Sentry's AI Agent conventions (`src/tracing.js`):
+
+```
+invoke_agent Nakheel Voice Desk          one span per caller turn; gen_ai.conversation.id = Twilio CallSid
+├─ execute_tool find_free_slots          clinic calendar lookups
+├─ execute_tool suggest_nearest_slots    when the asked time is taken
+├─ execute_tool book_appointment         error status + error.type when the slot was lost
+├─ execute_tool lookup_caller_bookings / cancel_appointment
+├─ execute_tool escalate_emergency / transfer_to_staff
+└─ chat claude-haiku-5-5                 open questions only, with input/output token usage
+```
+
+Set `SENTRY_DSN` to send traces (Sentry → Insights → AI Agents). Phone numbers and patient names are
+redacted from tool arguments; caller speech and replies are attached only with `SENTRY_RECORD_MESSAGES=true`.
+Without a DSN the same spans are kept in memory and served at `GET /api/traces`.
+`SENTRY_DSN=… ANTHROPIC_API_KEY=… npm run simulate` produces a full set of traces without a phone line.
 
 ## Limits and next steps
 
