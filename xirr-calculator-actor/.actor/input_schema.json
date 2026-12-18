@@ -1,0 +1,85 @@
+{
+  "title": "XIRR, IRR & NPV Calculator input",
+  "description": "Give one or more investments as cash flows: money paid in is negative, money received is positive. Give a date for every cash flow to get XIRR, or a plain list of amounts (one per period) to get IRR. Every investment becomes one result row.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "investments": {
+      "title": "Investments",
+      "type": "array",
+      "editor": "json",
+      "prefill": [
+        {
+          "name": "Rental flat",
+          "cashflows": [
+            {
+              "date": "2021-03-01",
+              "amount": -250000
+            },
+            {
+              "date": "2022-03-01",
+              "amount": 14000
+            },
+            {
+              "date": "2023-03-01",
+              "amount": 14500
+            },
+            {
+              "date": "2024-03-01",
+              "amount": 15000
+            },
+            {
+              "date": "2025-09-15",
+              "amount": 290000
+            }
+          ]
+        },
+        {
+          "name": "Machine upgrade (yearly)",
+          "cashflows": [
+            -70000,
+            12000,
+            15000,
+            18000,
+            21000,
+            26000
+          ]
+        }
+      ],
+      "description": "A list of investments. Each is an object with \"name\" (optional) and \"cashflows\": either objects like {\"date\": \"2024-01-31\", \"amount\": -1000} for XIRR, or plain numbers like [-1000, 300, 400, 500] (one per period, first at time 0) for IRR. Optional per investment: \"discountRatePercent\" and \"periodsPerYear\" to override the settings below."
+    },
+    "cashflowsCsv": {
+      "title": "Cash flows as CSV",
+      "type": "string",
+      "editor": "textarea",
+      "description": "Paste cash flows from a spreadsheet instead, one per line: name,date,amount (several investments) or date,amount (one investment). Dates as YYYY-MM-DD. A header line is fine. Added to \"Investments\" if both are given."
+    },
+    "discountRatePercent": {
+      "title": "Discount rate for NPV (% a year)",
+      "type": "number",
+      "editor": "number",
+      "minimum": -99.99,
+      "maximum": 10000,
+      "default": 10,
+      "description": "Annual rate used for NPV (XNPV for dated cash flows), e.g. 8 for 8%. To skip NPV for one investment, give it \"discountRatePercent\": null."
+    },
+    "periodsPerYear": {
+      "title": "Periods per year (undated cash flows)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 365,
+      "default": 1,
+      "description": "How far apart plain lists of amounts are: 1 yearly, 2 half-yearly, 4 quarterly, 12 monthly, 52 weekly, 365 daily. Used to turn the per-period IRR into an annual rate and to discount NPV. Ignored for dated cash flows."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 1000,
+      "description": "Maximum number of investments to analyze, in input order. You are charged per investment analyzed."
+    }
+  }
+}
