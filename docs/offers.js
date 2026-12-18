@@ -2,6 +2,7 @@
 // After the Gumroad product is live, paste its link here; every page with a matching card shows it.
 const OFFERS = {
   "support-bot": "https://htoomee.gumroad.com/l/ai-support-bot", // AI Support Bot, set up in 48 hours ($299 / $599)
+  "whatsapp-bot": "https://htoomee.gumroad.com/l/whatsapp-ai-assistant", // WhatsApp AI Assistant, set up in 5 working days (from $449, 50% deposit)
 };
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-offer]").forEach((card) => {

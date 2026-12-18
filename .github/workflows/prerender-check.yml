@@ -26,6 +26,8 @@ on:
       - "docs/assets/pro.js"
       - "docs/assets/csv.js"
       - "tools/tafqit/bulk-test.mjs"
+      - "docs/services/demo/**"
+      - "tools/support-demo/**"
       - "tools/pro/**"
       - "tools/zatca-qr/**"
       - "tools/prerender/**"
@@ -90,6 +92,10 @@ jobs:
       # single-amount box's result, decimal commas must be refused, and Python's csv must read the file back.
       - name: Amount in Words CSV file
         run: node tools/tafqit/bulk-test.mjs
+      # Demo support assistant (docs/services/demo/): FAQ answers in Arabic + English, medical questions,
+      # complaints, refunds and unknown questions always handed to a person, every suggestion chip correct.
+      - name: Demo support assistant
+        run: node tools/support-demo/test.mjs
       - name: Apify Actor logic test (offline, no packages needed)
         run: python3 llm-prices-actor/tests/test_prices.py
       - name: MCP server end-to-end test (offline + live-list fallback)

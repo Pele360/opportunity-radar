@@ -284,6 +284,7 @@ open("docs/sitemap.xml", "w").write(
     "<url><loc>" + esc(site_url) + "</loc><lastmod>" + now.date().isoformat() + "</lastmod><changefreq>hourly</changefreq></url>"
     + "".join("<url><loc>" + esc(site_url + t["url"]) + "</loc></url>" for t in tools if not t["url"].startswith("http"))
     + "<url><loc>" + esc(site_url) + "p/</loc></url>"
+    + "".join("<url><loc>" + esc(site_url + u) + "</loc></url>" for u in ("services/", "services/demo/"))
     + "".join("<url><loc>" + esc(site_url + "p/" + slug(n) + "/") + "</loc><lastmod>" + esc(r["last_seen"])
               + "</lastmod></url>" for n, r in p_index.items())
     + "</urlset>"
