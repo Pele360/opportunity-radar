@@ -86,7 +86,7 @@
       "name": "Fix Garbled Arabic Text & CSV for Excel",
       "url": "fix-arabic-text/",
       "icon": "Ø",
-      "blurb": "Turn Ø§Ù„ / ط§ظ„ / ÇáÚÑ back into Arabic, and re-save Arabic CSV files so Excel opens them. AR + EN."
+      "blurb": "Turn Ø§Ù„ / ط§ظ„ / ÇáÚÑ or reversed Arabic copied from a PDF back into Arabic, and fix Arabic CSV files for Excel. AR + EN."
     }
   ]
 }

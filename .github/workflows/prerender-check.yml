@@ -70,6 +70,12 @@ jobs:
         run: |
           python3 tools/fix-arabic-text/make_vectors.py --check
           node tools/fix-arabic-text/test.mjs
+      # Same page, card 3: Arabic copied from a PDF. Vectors come from a real Chromium PDF read by
+      # pdftotext and from Chromium's own bidi layout (tools/fix-arabic-text/make-pdf-vectors.mjs, run locally).
+      - name: Fix Arabic copied from a PDF (page logic vs pdftotext + Chromium layout)
+        run: |
+          python3 tools/fix-arabic-text/make_pdf_forms.py --check
+          node tools/fix-arabic-text/pdf-test.mjs
       # Pele360 Pro license rules (one Gumroad key for every tool) + the ZATCA page's bulk CSV → ZIP feature
       # (payloads must equal the Actor-checked single-invoice path; the ZIP must open in Python's zipfile).
       - name: Pro license logic + ZATCA bulk QR

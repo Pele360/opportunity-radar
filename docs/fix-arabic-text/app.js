@@ -54,7 +54,38 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
+  // Card 3: Arabic copied from a PDF.
+  var ORDER = { letters: "letters of each line were backwards", words: "words of each line were backwards", keep: "reading order was already right" };
+  var pdfResult = "";
+  function runPdf() {
+    var src = $("pdfSrc").value, want = $("pdfOrder").value;
+    if (!src.trim()) { pdfResult = ""; $("pdfOut").innerHTML = "<p class='muted'>Paste some text above.</p>"; return; }
+    var r = window.ArabicPdfFix.fixPdfText(src, { order: want });
+    pdfResult = r.text;
+    var notes = [];
+    notes.push((r.auto ? "Detected: " : "You chose: ") + ORDER[r.order]);
+    if (r.forms) notes.push(n(r.forms) + " letter-shape character" + (r.forms === 1 ? "" : "s") + " turned into normal letters");
+    if (r.marks) notes.push(n(r.marks) + " invisible direction mark" + (r.marks === 1 ? "" : "s") + " removed");
+    if (r.lamAlef) notes.push(n(r.lamAlef) + " <span class='ar' lang='ar'>لا</span> put back the right way round");
+    var html = "<div class='fx-label'>Result · النتيجة</div><div class='fx-out' dir='rtl' id='pdfText'>" + esc(r.text) + "</div>" +
+      "<p class='muted'>" + (r.changed ? notes.join(" · ") : "Nothing to fix: this already reads as normal Arabic.") + "</p>";
+    if (r.auto && r.order === "keep" && !r.forms && !r.marks && /[\u0600-\u06ff]/.test(src))
+      html += "<p class='muted'>Still reads backwards? Choose <i>Letters of each line are backwards</i> above: a short line can look right either way.</p>";
+    if (r.lamAlefSuspect) html += "<p class='fx-warn'>This PDF seems to copy <span class='ar' lang='ar'>لا</span> as <span class='ar' lang='ar'>ال</span>. Words such as <span class='ar' lang='ar'>السالم</span> (<span class='ar' lang='ar'>السلام</span>) or <span class='ar' lang='ar'>خالل</span> (<span class='ar' lang='ar'>خلال</span>) can be real words, so they were left as they are: check them.</p>";
+    $("pdfOut").innerHTML = html;
+  }
+
   function init() {
+    $("pdfSrc").addEventListener("input", runPdf);
+    $("pdfOrder").addEventListener("change", runPdf);
+    $("copyPdf").addEventListener("click", function () {
+      var btn = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(pdfResult) : Promise.reject()).then(
+        function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy result"; }, 1500); },
+        function () { btn.textContent = "Select and copy by hand"; });
+    });
+    $("dlPdf").addEventListener("click", function () { download(window.ArabicFix.encodeUtf8Bom(pdfResult + "\n"), "arabic-from-pdf-fixed.txt"); });
+    runPdf();
     $("src").addEventListener("input", run);
     $("copyOut").addEventListener("click", function () {
       var btn = this;
