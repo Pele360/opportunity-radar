@@ -27,6 +27,10 @@ button.ghost { background: transparent; color: var(--accent-text); border: 1px s
 li .ar, p .ar, td .ar { unicode-bidi: isolate; }
 .fx-warn { border-left: 3px solid var(--warn, #c77700); padding: 6px 10px; margin: 8px 0; }
 input[type=file] { max-width: 100%; }
+#batchPro { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px; }
+.pro-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.pro-row input { flex: 1 1 260px; font-family: var(--mono); font-size: 14px; }
+.pro-ok { color: var(--good); font-weight: 600; } .pro-bad { color: var(--warn); }
 </style>
 </head>
 <body>
@@ -35,7 +39,7 @@ input[type=file] { max-width: 100%; }
 <section class="hero">
 <div class="tag">FREE TOOL · by Opportunity Radar</div>
 <h1>Fix Garbled Arabic Text, Arabic Copied from PDFs and CSV Files for Excel</h1>
-<p>Arabic showing up as <code class="fx-garbled">Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</code>, <span class="ar" lang="ar">ط§ظ„ط¹ط±ط¨ظٹط©</span> or <code class="fx-garbled">ÇáÚÑÈíÉ</code>? The letters are still there, just read in the wrong encoding. Paste the text to get <span class="ar" lang="ar">العربية</span> back, or open the CSV or text file and download a copy that Excel opens correctly. Arabic copied from a PDF comes out backwards or in odd letter shapes? <a href="#pdf">Card 3</a> fixes that. Everything runs in your browser; nothing is uploaded.</p>
+<p>Arabic showing up as <code class="fx-garbled">Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©</code>, <span class="ar" lang="ar">ط§ظ„ط¹ط±ط¨ظٹط©</span> or <code class="fx-garbled">ÇáÚÑÈíÉ</code>? The letters are still there, just read in the wrong encoding. Paste the text to get <span class="ar" lang="ar">العربية</span> back, or open the CSV or text file and download a copy that Excel opens correctly. Arabic copied from a PDF comes out backwards or in odd letter shapes? <a href="#pdf">Card 3</a> fixes that, and <a href="#batch">card 4</a> fixes many files in one go. Everything runs in your browser; nothing is uploaded.</p>
 <p class="ar" lang="ar"><b>إصلاح النص العربي المشوه:</b> هل يظهر النص العربي رموزًا غريبة مثل «Ø§Ù„» أو «ط§ظ„» أو «ÇáÚÑ»؟ الحروف ما زالت موجودة لكنها قُرئت بترميز خاطئ. الصق النص لتستعيده عربيًا سليمًا، أو افتح ملف CSV أو TXT ونزّل نسخة يفتحها Excel بشكل صحيح، أو أصلح النص العربي المنسوخ من ملف PDF إذا ظهر مقلوبًا أو بحروف منفصلة. كل شيء يعمل داخل متصفحك ولا يُرفع أي ملف.</p>
 </section>
 
@@ -76,6 +80,21 @@ Invoice #1042 – المبلغ: 1,250.00 ريال</div><p class="muted">7 garble
   <div class="fx-row"><button id="copyPdf" type="button">Copy result</button><button id="dlPdf" type="button" class="ghost">Download .txt</button></div>
 </div>
 
+<div class="card" id="batch">
+  <b>4 · Fix many files at once, one ZIP<br><span class="ar" lang="ar">أصلح عدة ملفات دفعة واحدة في ملف ZIP</span></b>
+  <p>Pick several CSV or text files. Each one gets the same repair as card 2 (garbled encoding) or card 3 (text copied from a PDF) and is saved as UTF-8 with BOM for Excel. You download one ZIP with the fixed files and <code>fix-report.csv</code>, which lists what was done to each file. The files stay on your device.</p>
+  <p class="ar" lang="ar">اختر عدة ملفات CSV أو نصية، فيُصلَح كل ملف كما في البطاقة 2 (الترميز المشوه) أو البطاقة 3 (النص المنسوخ من PDF) ويُحفظ بترميز UTF-8 مع BOM ليفتحه Excel، ثم تنزّل ملف ZIP واحدًا فيه الملفات المصلحة وتقرير بما تم في كل ملف. لا يُرفع أي ملف.</p>
+  <div class="grid">
+    <div><label for="batchFiles">Files · الملفات</label><input type="file" id="batchFiles" multiple accept=".csv,.txt,.tsv,.json,.xml,.sql,.srt,.vtt,text/*"></div>
+    <div><label for="batchMode">Repair · نوع الإصلاح</label><select id="batchMode"><option value="garbled" selected>Garbled encoding (Ø§Ù„ / ط§ظ„ / ÇáÚÑ), like card 2</option><option value="pdf">Text copied from a PDF (reversed / broken letters), like card 3</option></select></div>
+    <div id="batchOrderWrap" hidden><label for="batchOrder">Order · ترتيب النص</label><select id="batchOrder"><option value="auto" selected>Detect automatically (per file)</option><option value="letters">Letters of each line are backwards</option><option value="words">Words of each line are backwards</option><option value="keep">Order is right, fix letters and marks only</option></select></div>
+  </div>
+  <p class="muted" id="batchLimit">Free: 3 files per batch. Pele360 Pro: up to 500. One file at a time in cards 2 and 3 is always free.</p>
+  <div class="fx-row"><button id="batchGo" type="button" disabled>Fix all and download ZIP</button></div>
+  <div id="batchOut"></div>
+  <div id="batchPro"></div>
+</div>
+
 <div class="card">
   <b>Which kind of garbled text is it?</b>
   <div class="tablewrap"><table><thead><tr><th>You see</th><th>What happened</th><th>Fixable?</th></tr></thead><tbody>
@@ -96,6 +115,7 @@ Invoice #1042 – المبلغ: 1,250.00 ريال</div><p class="muted">7 garble
     <li><b>Excel, saving:</b> choose <i>CSV UTF-8 (Comma delimited)</i>, not plain <i>CSV (Comma delimited)</i>. On a non-Arabic Windows PC the plain CSV option writes Arabic as <code>?</code> and the letters are lost.</li>
     <li><b>Databases and code:</b> store and send text as UTF-8 end to end (MySQL: <code>utf8mb4</code> on the column <i>and</i> the connection), and add a BOM to CSV files meant for Excel.</li>
   </ul>
+  <p>Your text and files are never sent anywhere or kept. If you turn on Pele360 Pro, only the license key is sent, to Gumroad, to check it.</p>
   <p>Cleaning the repaired text for search, deduplication or AI? Remove diacritics and unify letter forms with <a href="../remove-tashkeel/">Remove Tashkeel</a>.</p>
   <p id="actorCta" hidden></p>
 </div>
@@ -115,5 +135,10 @@ Invoice #1042 – المبلغ: 1,250.00 ريال</div><p class="muted">7 garble
 <script src="fix.js"></script>
 <script src="pdf.js"></script>
 <script src="app.js"></script>
+<script src="../assets/csv.js"></script>
+<script src="../assets/zip.js"></script>
+<script src="../assets/pro-core.js"></script>
+<script src="../assets/pro.js"></script>
+<script src="batch.js"></script>
 </body>
 </html>

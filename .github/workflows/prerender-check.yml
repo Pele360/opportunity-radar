@@ -27,6 +27,7 @@ on:
       - "docs/assets/pro-core.js"
       - "docs/assets/pro.js"
       - "docs/assets/csv.js"
+      - "docs/assets/zip.js"
       - "tools/tafqit/bulk-test.mjs"
       - "docs/services/demo/**"
       - "tools/support-demo/**"
@@ -80,6 +81,10 @@ jobs:
         run: |
           python3 tools/fix-arabic-text/make_pdf_forms.py --check
           node tools/fix-arabic-text/pdf-test.mjs
+      # Same page, card 4 (Pele360 Pro: many files → one ZIP, free 3 / Pro 500): each file must equal cards 2/3's
+      # single-file result; the shared ZIP writer must match the ZATCA page's byte for byte; Python reads ZIP + report.
+      - name: Fix Arabic text, many files → ZIP
+        run: node tools/fix-arabic-text/batch-test.mjs
       # Pele360 Pro license rules (one Gumroad key for every tool) + the ZATCA page's bulk CSV → ZIP feature
       # (payloads must equal the Actor-checked single-invoice path; the ZIP must open in Python's zipfile).
       - name: Pro license logic + ZATCA bulk QR
