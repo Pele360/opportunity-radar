@@ -121,7 +121,7 @@ def test_scanned_arabic_pdf_is_read_with_ocr():
     res = convert((FIXTURES / "scanned_ar.pdf").read_bytes(), "scanned_ar.pdf")
     assert res.ocr_page_count == 1
     for word in ["تقرير", "المبيعات", "الرياض", "1,250,000", "Revenue"]:
-        assert word in res.markdown
+        assert word in res.markdown, "missing " + word + "; full OCR output:\n" + res.markdown
 
 
 @pytest.mark.skipif(not _has_tesseract(), reason="tesseract not installed")
@@ -135,3 +135,15 @@ def test_ocr_budget_is_respected():
     res = convert((FIXTURES / "scanned_ar.pdf").read_bytes(), "scanned_ar.pdf", ocr_budget=0)
     assert res.ocr_page_count == 0
     assert any("budget" in w for w in res.warnings)
+
+
+def test_missed_large_lines_are_merged_in_place():
+    from convert import _add_missed_lines
+    main = "first body line here\nsecond body line here"
+    extra = [("Big Title Text", 95.0), ("first body line here", 90.0),
+             ("noisy junk", 40.0), ("second body line here", 90.0)]
+    out = _add_missed_lines(main, extra)
+    assert out.splitlines()[0] == "Big Title Text"
+    assert "noisy junk" not in out
+    assert out.count("first body line here") == 1
+    assert _add_missed_lines(main, [("first body line", 99.0)]) == main

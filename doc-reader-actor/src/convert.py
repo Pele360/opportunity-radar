@@ -169,33 +169,91 @@ def md_table(rows: list[list]) -> str:
 LOW_CONFIDENCE = 75.0
 
 
-def _tesseract(img, languages: str) -> tuple[str, float]:
+def _tesseract(img, languages: str) -> tuple[str, float, list[tuple[str, float]]]:
+    """Text, mean word confidence, and each line's (text, mean confidence)."""
     import pytesseract
     txt, tsv = pytesseract.run_and_get_multiple_output(img, extensions=["txt", "tsv"], lang=languages)
-    confs = []
-    for line in tsv.splitlines()[1:]:
-        cols = line.split("\t")
-        if len(cols) >= 12 and cols[11].strip():
-            try:
-                c = float(cols[10])
-            except ValueError:
-                continue
-            if c >= 0:
-                confs.append(c)
-    return txt, (sum(confs) / len(confs) if confs else 0.0)
+    confs: list[float] = []
+    lines: dict[tuple, list[tuple[str, float]]] = {}
+    for row in tsv.splitlines()[1:]:
+        cols = row.split("\t")
+        if len(cols) < 12 or not cols[11].strip():
+            continue
+        try:
+            c = float(cols[10])
+        except ValueError:
+            continue
+        if c < 0:
+            continue
+        confs.append(c)
+        lines.setdefault((cols[1], cols[2], cols[3], cols[4]), []).append((cols[11].strip(), c))
+    line_list = [(" ".join(w for w, _ in ws), sum(c for _, c in ws) / len(ws)) for ws in lines.values()]
+    return txt, (sum(confs) / len(confs) if confs else 0.0), line_list
+
+
+WORD_RE = re.compile(r"\w{2,}")
+LARGE_TEXT_SCALE = 0.4
+LARGE_TEXT_MIN_CONF = 80.0
+
+
+def _words(text: str) -> list[str]:
+    return WORD_RE.findall(normalize_text(text))
+
+
+def _add_missed_lines(text: str, extra: list[tuple[str, float]]) -> str:
+    """Insert confident lines from a second reading that the first reading lacks,
+    keeping them in place relative to the lines both readings share."""
+    main = text.splitlines()
+    main_words = set(_words(text))
+    line_words = [set(_words(l)) for l in main]
+    inserts: dict[int, list[str]] = {}
+    pos = 0
+    for line, conf in extra:
+        ws = _words(line)
+        if not ws:
+            continue
+        if sum(w in main_words for w in ws) / len(ws) >= 0.5:
+            # shared line: move the anchor to just after its best match
+            best, score = pos, 0
+            for i in range(pos, len(main)):
+                o = len(line_words[i] & set(ws))
+                if o > score:
+                    best, score = i, o
+            if score:
+                pos = best + 1
+        elif conf >= LARGE_TEXT_MIN_CONF and len(ws) >= 2:
+            inserts.setdefault(pos, []).append(line.strip())
+    if not inserts:
+        return text
+    out: list[str] = []
+    for i in range(len(main) + 1):
+        for l in inserts.get(i, []):
+            out += [l, ""]
+        if i < len(main):
+            out.append(main[i])
+    return "\n".join(out)
 
 
 def ocr_image(img, languages: str) -> str:
     """OCR a page. A noisy or blurry scan gets a second, cleaned-up pass; the more
-    confident reading wins. Clean pages are read once (cleaning can erase Arabic dots)."""
+    confident reading wins. Clean pages are read once (cleaning can erase Arabic dots).
+    A reduced copy is also read to catch very large text such as titles."""
     from PIL import ImageFilter, ImageOps
-    text, conf = _tesseract(img, languages)
+    # Coloured headings (e.g. a blue Arabic title) can drop out of Tesseract's own
+    # thresholding. A contrast-stretched grayscale copy keeps more of them.
+    gray = ImageOps.autocontrast(img.convert("L"))
+    text, conf, _ = _tesseract(gray, languages)
     if conf < LOW_CONFIDENCE:
         cleaned = ImageOps.autocontrast(img.convert("L").filter(ImageFilter.MedianFilter(5)))
-        text2, conf2 = _tesseract(cleaned, languages)
+        text2, conf2, _ = _tesseract(cleaned, languages)
         if conf2 > conf:
             text = text2
-    return normalize_text(text)
+    # Tesseract 5.5 finds no text block at all for glyphs that are too tall in pixels
+    # (a 300 dpi title); the same title is read cleanly at 40% size.
+    small = gray.resize((max(1, int(gray.width * LARGE_TEXT_SCALE)),
+                         max(1, int(gray.height * LARGE_TEXT_SCALE))))
+    _, _, small_lines = _tesseract(small, languages)
+    return normalize_text(_add_missed_lines(text, small_lines))
 
 
 def ocr_bytes(data: bytes, languages: str) -> str:
