@@ -1,0 +1,17 @@
+{
+  "name": "pele360-clinic-voice-agent",
+  "version": "0.1.0",
+  "description": "Bilingual (Saudi Arabic + English) phone receptionist for clinics on Twilio ConversationRelay: answers FAQs, books and cancels appointments, hands over to staff.",
+  "main": "src/server.js",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "simulate": "node scripts/simulate.js"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}
