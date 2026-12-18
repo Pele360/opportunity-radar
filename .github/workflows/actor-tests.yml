@@ -8,12 +8,14 @@ on:
   push:
     branches: [main]
     paths:
+      - "ab-test-actor/**"
       - "apify-actor/**"
       - "arabic-text-actor/**"
       - "doc-reader-actor/**"
       - "hijri-date-actor/**"
       - "llm-prices-actor/**"
       - "tafqit-actor/**"
+      - "xirr-calculator-actor/**"
       - "zatca-qr-actor/**"
       - "docs/zatca-qr/**"
       - "tools/zatca-qr/**"
@@ -25,12 +27,14 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "ab-test-actor/**"
       - "apify-actor/**"
       - "arabic-text-actor/**"
       - "doc-reader-actor/**"
       - "hijri-date-actor/**"
       - "llm-prices-actor/**"
       - "tafqit-actor/**"
+      - "xirr-calculator-actor/**"
       - "zatca-qr-actor/**"
       - "docs/zatca-qr/**"
       - "tools/zatca-qr/**"
@@ -49,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        actor: [apify-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor, tafqit-actor, zatca-qr-actor]
+        actor: [ab-test-actor, apify-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor, tafqit-actor, xirr-calculator-actor, zatca-qr-actor]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
