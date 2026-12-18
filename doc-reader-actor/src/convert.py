@@ -189,7 +189,11 @@ def ocr_image(img, languages: str) -> str:
     """OCR a page. A noisy or blurry scan gets a second, cleaned-up pass; the more
     confident reading wins. Clean pages are read once (cleaning can erase Arabic dots)."""
     from PIL import ImageFilter, ImageOps
-    text, conf = _tesseract(img, languages)
+    # Coloured headings (e.g. a blue Arabic title) can drop out of Tesseract's own
+    # thresholding (seen with Tesseract 5.5). A contrast-stretched grayscale copy keeps
+    # them across page-segmentation modes; a hard black/white threshold did not.
+    gray = ImageOps.autocontrast(img.convert("L"))
+    text, conf = _tesseract(gray, languages)
     if conf < LOW_CONFIDENCE:
         cleaned = ImageOps.autocontrast(img.convert("L").filter(ImageFilter.MedianFilter(5)))
         text2, conf2 = _tesseract(cleaned, languages)

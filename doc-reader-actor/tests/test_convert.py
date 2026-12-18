@@ -121,7 +121,7 @@ def test_scanned_arabic_pdf_is_read_with_ocr():
     res = convert((FIXTURES / "scanned_ar.pdf").read_bytes(), "scanned_ar.pdf")
     assert res.ocr_page_count == 1
     for word in ["تقرير", "المبيعات", "الرياض", "1,250,000", "Revenue"]:
-        assert word in res.markdown
+        assert word in res.markdown, "missing " + word + "; full OCR output:\n" + res.markdown
 
 
 @pytest.mark.skipif(not _has_tesseract(), reason="tesseract not installed")
