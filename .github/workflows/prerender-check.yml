@@ -111,6 +111,12 @@ jobs:
         run: node tools/arabic-reshaper/batch-test.mjs
       - name: Arabic Reshaper Persian, Urdu + Hebrew (Chromium order + pixel vectors)
         run: node tools/arabic-reshaper/scripts-test.mjs
+      # Card 2 reading old Windows-1255 (Hebrew) vs Windows-1256 (Arabic/Persian/Urdu) files: files written by
+      # Python's own codecs must be read in the right code page and give the same output as UTF-8 copies.
+      - name: Arabic Reshaper old code-page files (Python cp1255/cp1256 vectors)
+        run: |
+          python3 tools/arabic-reshaper/make-legacy-vectors.py --check
+          node tools/arabic-reshaper/legacy-test.mjs
       - name: Demo support assistant
         run: node tools/support-demo/test.mjs
       - name: Apify Actor logic test (offline, no packages needed)

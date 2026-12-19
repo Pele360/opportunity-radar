@@ -9,7 +9,8 @@
   var FREE_LIMIT = 3, PRO_LIMIT = 500;
   var MAX_FILE_BYTES = 20 * 1024 * 1024, MAX_TOTAL_BYTES = 300 * 1024 * 1024;
   var REPORT_NAME = "reshape-report.csv";
-  var ENC_LABEL = { "utf-8": "UTF-8", "utf-16le": "UTF-16 LE", "utf-16be": "UTF-16 BE", "windows-1256": "Windows-1256 (Arabic Windows)" };
+  var ENC_LABEL = { "utf-8": "UTF-8", "utf-16le": "UTF-16 LE", "utf-16be": "UTF-16 BE", "windows-1256": "Windows-1256 (Arabic Windows)",
+    "windows-1255": "Windows-1255 (Hebrew Windows)" };
   var SUBTITLE = { srt: true, vtt: true };
   var REFUSE = {
     ass: "ASS/SSA subtitle files keep their text inside formatting fields: export the subtitles as .srt and reshape that.",
@@ -51,6 +52,31 @@
     return { text: out.join(eol), arabicLines: arabicLines, shaped: shaped, tagsRemoved: tagsRemoved };
   }
 
+  // Old files without a byte-order mark that are not valid UTF-8 are either Arabic Windows-1256 or Hebrew
+  // Windows-1255. Both are read, and each word (a run of non-ASCII characters) is checked against the script:
+  // in the wrong code page most words come out as Latin accents, stray vowel points or unknown bytes. The
+  // code page with more well-formed words wins; a tie stays Windows-1256 (as before). Tests:
+  // tools/arabic-reshaper/legacy-test.mjs (files written by Python's cp1255/cp1256 codecs).
+  var HEB_WORD = /^[\u05D0-\u05EA][\u05B0-\u05C7\u05D0-\u05EA\u05F3\u05F4"'\u2019-]*$/;
+  var ARB_WORD = /^[\u0621-\u063A\u0641-\u064A\u066E-\u06D3\u06D5][\u0610-\u061A\u0621-\u063A\u0640-\u065F\u0670-\u06D3\u06D5\u200C\u200D]*$/;
+  var ARB_STRICT = { test: function (w) { return ARB_WORD.test(w) && !/[\u0629\u0649][\u0610-\u061A\u0640\u064B-\u065F\u0670]*[\u0621-\u063A\u0641-\u064A\u066E-\u06D3\u06D5]/.test(w); } };
+  function goodWords(text, re) {
+    var n = 0, words = String(text).match(/[^\s\x00-\x7F\u060C\u061B\u061F\u00AB\u00BB\u2013\u2014\u2026]+/g) || [];
+    for (var i = 0; i < words.length; i++) if (re.test(words[i])) n++;
+    return n;
+  }
+  function decodeLegacy(fix, bytes) {
+    var d = fix.decodeBytes(bytes, "auto");
+    if (d.encoding !== "windows-1256") return d;
+    var heb;
+    try { heb = new TextDecoder("windows-1255").decode(bytes); } catch (e) { return d; }
+    var h = goodWords(heb, HEB_WORD), a = goodWords(d.text, ARB_WORD);
+    // a tie (e.g. a file holding only לו, which Windows-1256 reads as the Arabic-looking «ىه») is settled by
+    // Arabic spelling: ى and ة end a word, so a word with either one before another letter is not counted
+    if (h > a || (h && h === a && goodWords(d.text, ARB_STRICT) < a)) return { text: heb, encoding: "windows-1255", bom: false, note: "1255" };
+    return d;
+  }
+
   // One file. lib: { R: ArabicReshaper, fix: ArabicFix (decode/encode), names: ArabicFixBatch (names, sniff) }
   function reshapeOne(lib, name, bytes, opts) {
     opts = opts || {};
@@ -59,7 +85,7 @@
     var err = lib.names.sniff(bytes);
     if (err) return { status: "error", note: err };
     if (bytes.length > MAX_FILE_BYTES) return { status: "error", note: "Larger than " + fmt(MAX_FILE_BYTES / 1048576) + " MB: split it and try again." };
-    var d = lib.fix.decodeBytes(bytes, "auto");
+    var d = decodeLegacy(lib.fix, bytes);
     var r = reshapeText(lib.R, d.text, { reverse: opts.reverse, wrap: opts.wrap, subtitle: !!SUBTITLE[e] });
     var note = [];
     if (r.tagsRemoved) note.push(fmt(r.tagsRemoved) + " formatting tag" + (r.tagsRemoved === 1 ? "" : "s") + " (like <i>) taken out of Arabic lines");
@@ -115,7 +141,7 @@
   }
 
   var api = { FREE_LIMIT: FREE_LIMIT, PRO_LIMIT: PRO_LIMIT, MAX_FILE_BYTES: MAX_FILE_BYTES, MAX_TOTAL_BYTES: MAX_TOTAL_BYTES,
-    REPORT_NAME: REPORT_NAME, outName: outName, splitTags: splitTags, reshapeText: reshapeText, reshapeOne: reshapeOne,
+    REPORT_NAME: REPORT_NAME, outName: outName, decodeLegacy: decodeLegacy, goodWords: goodWords, splitTags: splitTags, reshapeText: reshapeText, reshapeOne: reshapeOne,
     runBatch: runBatch, reportCsv: reportCsv, build: build };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
   root.ArabicReshapeBatch = api;

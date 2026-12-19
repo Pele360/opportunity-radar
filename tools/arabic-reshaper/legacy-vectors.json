@@ -1,0 +1,96 @@
+{
+ "generated": "python 3.13 codecs cp1255/cp1256",
+ "cases": [
+  {
+   "name": "hebrew-dialogue.srt",
+   "codepage": "cp1255",
+   "script": "hebrew",
+   "text": "1\r\n00:00:01,000 --> 00:00:01,900\r\nשלום, מה שלומך?\r\n\r\n2\r\n00:00:02,000 --> 00:00:02,900\r\nאני בסדר, תודה רבה.\r\n\r\n3\r\n00:00:03,000 --> 00:00:03,900\r\nבוא נלך הביתה לפני שיתחיל לרדת גשם.\r\n\r\n4\r\n00:00:04,000 --> 00:00:04,900\r\nהוא אמר לי: \"אל תדאג\".\r\n\r\n5\r\n00:00:05,000 --> 00:00:05,900\r\nזה היה ב-2024, לפני 3 שנים.\r\n",
+   "b64": "MQ0KMDA6MDA6MDEsMDAwIC0tPiAwMDowMDowMSw5MDANCvns5e0sIO7kIPns5e7qPw0KDQoyDQowMDowMDowMiwwMDAgLS0+IDAwOjAwOjAyLDkwMA0K4PDpIOHx4/gsIPrl4+Qg+OHkLg0KDQozDQowMDowMDowMywwMDAgLS0+IDAwOjAwOjAzLDkwMA0K4eXgIPDs6iDk4en65CDs9PDpIPnp+ufp7CDs+OP6IOL57S4NCg0KNA0KMDA6MDA6MDQsMDAwIC0tPiAwMDowMDowNCw5MDANCuTl4CDg7vgg7Ok6ICLg7CD64+DiIi4NCg0KNQ0KMDA6MDA6MDUsMDAwIC0tPiAwMDowMDowNSw5MDANCubkIOTp5CDhLTIwMjQsIOz08OkgMyD58OntLg0K"
+  },
+  {
+   "name": "hebrew-points.srt",
+   "codepage": "cp1255",
+   "script": "hebrew",
+   "text": "1\r\n00:00:01,000 --> 00:00:01,900\r\nבְּרֵאשִׁית\r\n\r\n2\r\n00:00:02,000 --> 00:00:02,900\r\nשָׁלוֹם עֲלֵיכֶם\r\n\r\n3\r\n00:00:03,000 --> 00:00:03,900\r\nתּוֹדָה רַבָּה לְכֻלָּם\r\n",
+   "b64": "MQ0KMDA6MDA6MDEsMDAwIC0tPiAwMDowMDowMSw5MDANCuHAzPjF4PnE0en6DQoNCjINCjAwOjAwOjAyLDAwMCAtLT4gMDA6MDA6MDIsOTAwDQr5yNHs5cntIPLC7MXp68btDQoNCjMNCjAwOjAwOjAzLDAwMCAtLT4gMDA6MDA6MDMsOTAwDQr6zOXJ48jkIPjH4cjM5CDswOvL7MjM7Q0K"
+  },
+  {
+   "name": "hebrew-short-words.txt",
+   "codepage": "cp1255",
+   "script": "hebrew",
+   "text": "לו\nהוא\nמה\nזה\nלא\n",
+   "b64": "7OUK5OXgCu7kCubkCuzgCg=="
+  },
+  {
+   "name": "hebrew-one-word.txt",
+   "codepage": "cp1255",
+   "script": "hebrew",
+   "text": "שלום\n",
+   "b64": "+ezl7Qo="
+  },
+  {
+   "name": "hebrew-in-english.srt",
+   "codepage": "cp1255",
+   "script": "hebrew",
+   "text": "1\r\n00:00:01,000 --> 00:00:01,900\r\nWelcome to the show\r\n\r\n2\r\n00:00:02,000 --> 00:00:02,900\r\nNext week: Tel Aviv\r\n\r\n3\r\n00:00:03,000 --> 00:00:03,900\r\nברוכים הבאים\r\n\r\n4\r\n00:00:04,000 --> 00:00:04,900\r\nThanks for watching\r\n",
+   "b64": "MQ0KMDA6MDA6MDEsMDAwIC0tPiAwMDowMDowMSw5MDANCldlbGNvbWUgdG8gdGhlIHNob3cNCg0KMg0KMDA6MDA6MDIsMDAwIC0tPiAwMDowMDowMiw5MDANCk5leHQgd2VlazogVGVsIEF2aXYNCg0KMw0KMDA6MDA6MDMsMDAwIC0tPiAwMDowMDowMyw5MDANCuH45evp7SDk4eDp7Q0KDQo0DQowMDowMDowNCwwMDAgLS0+IDAwOjAwOjA0LDkwMA0KVGhhbmtzIGZvciB3YXRjaGluZw0K"
+  },
+  {
+   "name": "hebrew-lf.txt",
+   "codepage": "cp1255",
+   "script": "hebrew",
+   "text": "כותרת ראשית\nשורה שנייה עם מספר 42\n(בסוגריים) וגם [כאן]\n",
+   "b64": "6+X6+Pog+OD56foK+eX45CD58Onp5CDy7SDu8fT4IDQyCijh8eXi+Onp7Skg5eLtIFvr4O9dCg=="
+  },
+  {
+   "name": "arabic-dialogue.srt",
+   "codepage": "cp1256",
+   "script": "arabic",
+   "text": "1\r\n00:00:01,000 --> 00:00:01,900\r\nمرحبا، كيف حالك؟\r\n\r\n2\r\n00:00:02,000 --> 00:00:02,900\r\nأنا بخير، شكرا جزيلا.\r\n\r\n3\r\n00:00:03,000 --> 00:00:03,900\r\nلنذهب إلى البيت قبل أن تمطر.\r\n\r\n4\r\n00:00:04,000 --> 00:00:04,900\r\nقال لي: \"لا تقلق\".\r\n\r\n5\r\n00:00:05,000 --> 00:00:05,900\r\nكان ذلك في 2024، قبل 3 سنوات.\r\n",
+   "b64": "MQ0KMDA6MDA6MDEsMDAwIC0tPiAwMDowMDowMSw5MDANCuPRzcjHoSDf7d0gzcfh378NCg0KMg0KMDA6MDA6MDIsMDAwIC0tPiAwMDowMDowMiw5MDANCsPkxyDIzu3RoSDU39HHIMzS7eHHLg0KDQozDQowMDowMDowMywwMDAgLS0+IDAwOjAwOjAzLDkwMA0K4eTQ5cggxeHsIMfhyO3KIN7I4SDD5CDK49jRLg0KDQo0DQowMDowMDowNCwwMDAgLS0+IDAwOjAwOjA0LDkwMA0K3sfhIOHtOiAi4ccgyt7h3iIuDQoNCjUNCjAwOjAwOjA1LDAwMCAtLT4gMDA6MDA6MDUsOTAwDQrfx+Qg0OHfIN3tIDIwMjShIN7I4SAzINPk5sfKLg0K"
+  },
+  {
+   "name": "arabic-vowelled.srt",
+   "codepage": "cp1256",
+   "script": "arabic",
+   "text": "1\r\n00:00:01,000 --> 00:00:01,900\r\nذَهَبَ الوَلَدُ إِلَى المَدْرَسَةِ\r\n\r\n2\r\n00:00:02,000 --> 00:00:02,900\r\nمِنْ هُنَا\r\n\r\n3\r\n00:00:03,000 --> 00:00:03,900\r\nشُكْرًا لَكُمْ جَمِيعًا\r\n",
+   "b64": "MQ0KMDA6MDA6MDEsMDAwIC0tPiAwMDowMDowMSw5MDANCtDz5fPI8yDH4ebz4fPP9SDF9uHz7CDH4ePzz/rR89PzyfYNCg0KMg0KMDA6MDA6MDIsMDAwIC0tPiAwMDowMDowMiw5MDANCuP25Pog5fXk88cNCg0KMw0KMDA6MDA6MDMsMDAwIC0tPiAwMDowMDowMyw5MDANCtT13/rR8Mcg4fPf9eP6IMzz4/bt2vDHDQo="
+  },
+  {
+   "name": "arabic-short-words.txt",
+   "codepage": "cp1256",
+   "script": "arabic",
+   "text": "من\nهو\nلم\nمني\nلن\nيوم\n",
+   "b64": "4+QK5eYK4eMK4+TtCuHkCu3m4wo="
+  },
+  {
+   "name": "arabic-one-word.txt",
+   "codepage": "cp1256",
+   "script": "arabic",
+   "text": "مرحبا\n",
+   "b64": "49HNyMcK"
+  },
+  {
+   "name": "persian.srt",
+   "codepage": "cp1256",
+   "script": "arabic",
+   "text": "1\r\n00:00:01,000 --> 00:00:01,900\r\nسلام، چطوري؟\r\n\r\n2\r\n00:00:02,000 --> 00:00:02,900\r\nمن به خانه مي‌روم.\r\n\r\n3\r\n00:00:03,000 --> 00:00:03,900\r\nپدر و مادر گفتند: ژاله كجاست؟\r\n",
+   "b64": "MQ0KMDA6MDA6MDEsMDAwIC0tPiAwMDowMDowMSw5MDANCtPhx+OhII3Y5tHtvw0KDQoyDQowMDowMDowMiwwMDAgLS0+IDAwOjAwOjAyLDkwMA0K4+QgyOUgzsfk5SDj7Z3R5uMuDQoNCjMNCjAwOjAwOjAzLDAwMCAtLT4gMDA6MDA6MDMsOTAwDQqBz9Eg5iDjx8/RIJDdyuTPOiCOx+HlIN/Mx9PKvw0K"
+  },
+  {
+   "name": "urdu.srt",
+   "codepage": "cp1256",
+   "script": "arabic",
+   "text": "1\r\n00:00:01,000 --> 00:00:01,900\r\nآپ كيسے ہيں؟\r\n\r\n2\r\n00:00:02,000 --> 00:00:02,900\r\nميں ٹھيك ہوں، شكريہ.\r\n\r\n3\r\n00:00:03,000 --> 00:00:03,900\r\nگاڑي بڑي ہے\r\n",
+   "b64": "MQ0KMDA6MDA6MDEsMDAwIC0tPiAwMDowMDowMSw5MDANCsKBIN/t0/8gwO2fvw0KDQoyDQowMDowMDowMiwwMDAgLS0+IDAwOjAwOjAyLDkwMA0K4+2fIIqq7d8gwOafoSDU39HtwC4NCg0KMw0KMDA6MDA6MDMsMDAwIC0tPiAwMDowMDowMyw5MDANCpDHmu0gyJrtIMD/DQo="
+  },
+  {
+   "name": "english-only.txt",
+   "codepage": "cp1256",
+   "script": "none",
+   "text": "Hello\nNo Arabic or Hebrew here, cafe 100%\n",
+   "b64": "SGVsbG8KTm8gQXJhYmljIG9yIEhlYnJldyBoZXJlLCBjYWZlIDEwMCUK"
+  }
+ ]
+}
