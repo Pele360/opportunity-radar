@@ -71,6 +71,12 @@
       "blurb": "Read or make the QR on a Saudi e-invoice: seller, VAT number, time, total and VAT, with checks. AR + EN."
     },
     {
+      "name": "ZATCA e-invoicing Wave 25 Checker",
+      "url": "zatca-wave-25/",
+      "icon": "25",
+      "blurb": "Revenue above SAR 187,500 in any of 2022-2025? Check if you must integrate with Fatoora by 1 Feb 2027, with a countdown. AR + EN."
+    },
+    {
       "name": "Amount in Words: Arabic & English (Tafqit)",
       "url": "amount-in-words/",
       "icon": "١٢",

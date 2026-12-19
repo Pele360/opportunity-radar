@@ -16,6 +16,8 @@ on:
       - "docs/ai-translation-cost/**"
       - "docs/ai-agent-cost/**"
       - "docs/zatca-qr/**"
+      - "docs/zatca-wave-25/**"
+      - "tools/zatca-wave-25/**"
       - "docs/amount-in-words/**"
       - "docs/remove-tashkeel/**"
       - "tools/arabic-text/**"
@@ -117,6 +119,9 @@ jobs:
         run: |
           python3 tools/arabic-reshaper/make-legacy-vectors.py --check
           node tools/arabic-reshaper/legacy-test.mjs
+      # ZATCA Wave 25 page: revenue strictly above SAR 187,500 in any of 2022-2025, Riyadh-day countdown to 1 Feb 2027.
+      - name: ZATCA Wave 25 checker
+        run: node --test tools/zatca-wave-25/wave25.test.mjs
       - name: Demo support assistant
         run: node tools/support-demo/test.mjs
       - name: Apify Actor logic test (offline, no packages needed)

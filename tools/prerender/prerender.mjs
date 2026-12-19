@@ -33,6 +33,7 @@ const PAGES = {
   "ai-translation-cost": ["preset", "per1k", "perMonth", "humanMonth", "share", "compare", "checked", "sources"],
   "ai-agent-cost": ["preset", "perTask", "perMonth", "humanMonth", "share", "largest", "compare", "checked", "sources"],
   "zatca-qr": ["readOut", "genOut"],
+  "zatca-wave-25": ["result"],
   "amount-in-words": ["out", "batchOut"],
   "remove-tashkeel": ["out"],
   "fix-arabic-text": ["out", "pdfOut"],
