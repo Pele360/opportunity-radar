@@ -3,7 +3,7 @@
 Score = momentum + ecosystem angle + commercial gap. 60+ is worth a close look.
 
 ## DeadInternetStudios/100x-engineer-skill - Score: 100/100
-- Stars: 8023 | 308.6 stars/day | Found via: New repos, last 30 days
+- Stars: 8024 | 308.6 stars/day | Found via: New repos, last 30 days
 - What it is: 100x is a skill by a former Cursor engineer that turns prompts into formally verified, production-ready code
 - Why it scored: explosive growth (309 stars/day); rich ecosystem angle (agent, skill, claude, plugin); very new (early-mover window); no official site yet (gap for guides/tools)
 - Money angles: Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad); Offer $150-$500 'install + customize for your team' setup service; Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs
@@ -17,28 +17,28 @@ Score = momentum + ecosystem angle + commercial gap. 60+ is worth a close look.
 - Link: https://github.com/erkamyaman/sleepytoken
 
 ## walidboulanouar/freefall - Score: 90/100
-- Stars: 33300 | 8325.0 stars/day | Found via: New repos, last 30 days
+- Stars: 33305 | 8326.2 stars/day | Found via: New repos, last 30 days
 - What it is: The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.
-- Why it scored: explosive growth (8325 stars/day); rich ecosystem angle (agent, mcp, claude, llm); very new (early-mover window)
+- Why it scored: explosive growth (8326 stars/day); rich ecosystem angle (agent, mcp, claude, llm); very new (early-mover window)
 - Money angles: Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad); Offer $150-$500 'install + customize for your team' setup service; Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs
 - Link: https://github.com/walidboulanouar/freefall
 
 ## BaaRai/ARTEX - Score: 90/100
-- Stars: 46683 | 657.5 stars/day | Found via: AI repos, last 90 days
+- Stars: 46686 | 657.5 stars/day | Found via: AI repos, last 90 days
 - What it is: ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.
 - Why it scored: explosive growth (658 stars/day); rich ecosystem angle (agent, mcp, automation, llm); no official site yet (gap for guides/tools)
 - Money angles: Sell a $29 'Run it safely on your own lab' setup guide + hardened config (Gumroad); Offer $300-$1,500 fixed-price 'AI pentest report for your own app' service (authorized targets only); Sell a $15-$39 asset/effect pack made with it
 - Link: https://github.com/BaaRai/ARTEX
 
 ## Ebony-Vinyl/dsh-our-free-model - Score: 90/100
-- Stars: 99931 | 1162.0 stars/day | Found via: Agent/MCP ecosystem
+- Stars: 99930 | 1162.0 stars/day | Found via: Agent/MCP ecosystem
 - What it is: 无需其它操作，安装即可免费使用kimi k3.1pro，deepseek v4.1 flash等前沿模型，完全免费不限量，本地 AI 路由网关 + Agent 客户端接管：复用各家客户端登录态，一键为你设备本地的agent接入 170+ 家模型额度，统一 OpenAI / Anthropic / 接口，多账号路由、签到
 - Why it scored: explosive growth (1162 stars/day); rich ecosystem angle (agent, llm, plugin); no official site yet (gap for guides/tools)
 - Money angles: Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad); Offer $150-$500 'install + customize for your team' setup service; Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs
 - Link: https://github.com/Ebony-Vinyl/dsh-our-free-model
 
 ## microsoft/FreeHand - Score: 90/100
-- Stars: 13617 | 425.5 stars/day | Found via: Agent/MCP ecosystem
+- Stars: 13619 | 425.6 stars/day | Found via: Agent/MCP ecosystem
 - What it is: The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word p
 - Why it scored: explosive growth (426 stars/day); rich ecosystem angle (agent, workflow, llm); very new (early-mover window)
 - Money angles: Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs; Offer $200-$1,000 done-for-you setup on a client's machine or server

@@ -14,7 +14,7 @@
    "no official site yet (gap for guides/tools)"
   ],
   "score": 90,
-  "stars": 46683,
+  "stars": 46686,
   "url": "https://github.com/BaaRai/ARTEX",
   "velocity": 657.5
  },
@@ -34,7 +34,7 @@
    "no official site yet (gap for guides/tools)"
   ],
   "score": 100,
-  "stars": 8023,
+  "stars": 8024,
   "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
   "velocity": 308.6
  },
@@ -72,7 +72,7 @@
    "no official site yet (gap for guides/tools)"
   ],
   "score": 90,
-  "stars": 99931,
+  "stars": 99930,
   "url": "https://github.com/Ebony-Vinyl/dsh-our-free-model",
   "velocity": 1162.0
  },
@@ -248,9 +248,9 @@
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 13617,
+  "stars": 13619,
   "url": "https://github.com/microsoft/FreeHand",
-  "velocity": 425.5
+  "velocity": 425.6
  },
  "nexu-io/opengame": {
   "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
@@ -301,14 +301,14 @@
   ],
   "last_seen": "2026-12-19",
   "reasons": [
-   "explosive growth (8325 stars/day)",
+   "explosive growth (8326 stars/day)",
    "rich ecosystem angle (agent, mcp, claude, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 33300,
+  "stars": 33305,
   "url": "https://github.com/walidboulanouar/freefall",
-  "velocity": 8325.0
+  "velocity": 8326.2
  },
  "wangzan101/Mika": {
   "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
