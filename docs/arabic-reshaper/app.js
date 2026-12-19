@@ -13,8 +13,8 @@
       "<textarea id='res' class='rs-res' readonly spellcheck='false'>" + esc(r.text) + "</textarea>" +
       "<div class='fx-label'>How an app that draws letters left to right will show it · كيف سيظهر في البرنامج</div>" +
       "<div class='fx-out rs-app' dir='ltr'>" + esc(r.text) + "</div>" +
-      "<p class='muted'>" + r.arabicLines + " Arabic line" + (r.arabicLines === 1 ? "" : "s") + " converted · " +
-      r.shaped + " joined letter shapes" + (r.lines > r.arabicLines ? " · lines with no Arabic left as they were" : "") + "</p>";
+      "<p class='muted'>" + r.arabicLines + " right-to-left line" + (r.arabicLines === 1 ? "" : "s") + " converted · " +
+      r.shaped + " joined letter shapes" + (r.lines > r.arabicLines ? " · lines with no Arabic or Hebrew left as they were" : "") + "</p>";
   }
   function download() {
     var blob = new Blob([result + "\n"], { type: "text/plain;charset=utf-8" }), a = document.createElement("a");

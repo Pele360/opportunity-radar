@@ -1,0 +1,353 @@
+{
+ "generated": "node tools/arabic-reshaper/make-scripts-vectors.mjs (Chromium 158.0.8127.107; order = Chromium layout, shapes = pixel match vs Chromium's own RTL drawing)",
+ "cases": [
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "سلام، حال شما چطور است؟",
+   "shapes": "ﺳﻼﻡ، ﺣﺎﻝ ﺷﻤﺎ ﭼﻄﻮﺭ ﺍﺳﺖ؟",
+   "expect": "؟ﺖﺳﺍ ﺭﻮﻄﭼ ﺎﻤﺷ ﻝﺎﺣ ،ﻡﻼﺳ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2447,
+    "unjoinedDiffer": 3121
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "می‌خواهم یک کتاب فارسی بخرم",
+   "shapes": "ﻣﯽﺧﻮﺍﻫﻢ ﯾﮏ ﮐﺘﺎﺏ ﻓﺎﺭﺳﯽ ﺑﺨﺮﻡ",
+   "expect": "ﻡﺮﺨﺑ ﯽﺳﺭﺎﻓ ﺏﺎﺘﮐ ﮏﯾ ﻢﻫﺍﻮﺧﯽﻣ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2734,
+    "unjoinedDiffer": 3610
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "گزارش ماهانه فروش ۱۴۰۵",
+   "shapes": "ﮔﺰﺍﺭﺵ ﻣﺎﻫﺎﻧﻪ ﻓﺮﻭﺵ ۱۴۰۵",
+   "expect": "۱۴۰۵ ﺵﻭﺮﻓ ﻪﻧﺎﻫﺎﻣ ﺵﺭﺍﺰﮔ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2451,
+    "unjoinedDiffer": 2030
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "پژوهشگاه زبان و ادبیات",
+   "shapes": "ﭘﮋﻭﻫﺸﮕﺎﻩ ﺯﺑﺎﻥ ﻭ ﺍﺩﺑﯿﺎﺕ",
+   "expect": "ﺕﺎﯿﺑﺩﺍ ﻭ ﻥﺎﺑﺯ ﻩﺎﮕﺸﻫﻭﮋﭘ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2131,
+    "unjoinedDiffer": 2681
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "خانه‌ی ما در تهران است",
+   "shapes": "ﺧﺎﻧﻪﯼ ﻣﺎ ﺩﺭ ﺗﻬﺮﺍﻥ ﺍﺳﺖ",
+   "expect": "ﺖﺳﺍ ﻥﺍﺮﻬﺗ ﺭﺩ ﺎﻣ ﯼﻪﻧﺎﺧ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1833,
+    "unjoinedDiffer": 2395
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "قیمت ۲۵۰ هزار تومان (با تخفیف)",
+   "shapes": "ﻗﯿﻤﺖ ۲۵۰ ﻫﺰﺍﺭ ﺗﻮﻣﺎﻥ (ﺑﺎ ﺗﺨﻔﯿﻒ)",
+   "expect": "(ﻒﯿﻔﺨﺗ ﺎﺑ) ﻥﺎﻣﻮﺗ ﺭﺍﺰﻫ ۲۵۰ ﺖﻤﯿﻗ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2791,
+    "unjoinedDiffer": 3843
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "نام کاربری: Pele360",
+   "shapes": "ﻧﺎﻡ ﮐﺎﺭﺑﺮﯼ: Pele360",
+   "expect": "Pele360 :ﯼﺮﺑﺭﺎﮐ ﻡﺎﻧ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2129,
+    "unjoinedDiffer": 1161
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "چگونه ژاکت گرم بخریم",
+   "shapes": "ﭼﮕﻮﻧﻪ ﮊﺍﮐﺖ ﮔﺮﻡ ﺑﺨﺮﯾﻢ",
+   "expect": "ﻢﯾﺮﺨﺑ ﻡﺮﮔ ﺖﮐﺍﮊ ﻪﻧﻮﮕﭼ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2059,
+    "unjoinedDiffer": 3100
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "برنامه‌نویسی با پایتون ۳",
+   "shapes": "ﺑﺮﻧﺎﻣﻪﻧﻮﯾﺴﯽ ﺑﺎ ﭘﺎﯾﺘﻮﻥ ۳",
+   "expect": "۳ ﻥﻮﺘﯾﺎﭘ ﺎﺑ ﯽﺴﯾﻮﻧﻪﻣﺎﻧﺮﺑ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1948,
+    "unjoinedDiffer": 2621
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "DejaVu Sans",
+   "input": "کیف پول گوشی",
+   "shapes": "ﮐﯿﻒ ﭘﻮﻝ ﮔﻮﺷﯽ",
+   "expect": "ﯽﺷﻮﮔ ﻝﻮﭘ ﻒﯿﮐ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1445,
+    "unjoinedDiffer": 2233
+   }
+  },
+  {
+   "lang": "fa",
+   "font": "FreeSerif",
+   "input": "پیشنهاد ویژه برای مشتریان",
+   "shapes": "ﭘﯿﺸﻨﻬﺎﺩ ﻭﯾﮋﻩ ﺑﺮﺍﯼ ﻣﺸﺘﺮﯾﺎﻥ",
+   "expect": "ﻥﺎﯾﺮﺘﺸﻣ ﯼﺍﺮﺑ ﻩﮋﯾﻭ ﺩﺎﻬﻨﺸﯿﭘ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1394,
+    "unjoinedDiffer": 1839
+   }
+  },
+  {
+   "lang": "ur",
+   "font": "FreeSerif",
+   "input": "پاکستان میں خوش آمدید",
+   "shapes": "ﭘﺎﮐﺴﺘﺎﻥ ﻣﯿﮟ ﺧﻮﺵ ﺁﻣﺪﯾﺪ",
+   "expect": "ﺪﯾﺪﻣﺁ ﺵﻮﺧ ﮟﯿﻣ ﻥﺎﺘﺴﮐﺎﭘ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1249,
+    "unjoinedDiffer": 1859
+   }
+  },
+  {
+   "lang": "ur",
+   "font": "FreeSerif",
+   "input": "آپ کا شکریہ",
+   "shapes": "ﺁﭖ ﮐﺎ ﺷﮑﺮﯾﮧ",
+   "expect": "ﮧﯾﺮﮑﺷ ﺎﮐ ﭖﺁ",
+   "pixels": {
+    "differ": 23,
+    "ink": 648,
+    "unjoinedDiffer": 884
+   }
+  },
+  {
+   "lang": "ur",
+   "font": "FreeSerif",
+   "input": "یہ کتاب بہت اچھی ہے",
+   "shapes": "ﯾﮧ ﮐﺘﺎﺏ ﺑﮩﺖ ﺍﭼﮭﯽ ﮨﮯ",
+   "expect": "ﮯﮨ ﯽﮭﭼﺍ ﺖﮩﺑ ﺏﺎﺘﮐ ﮧﯾ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1081,
+    "unjoinedDiffer": 1014
+   }
+  },
+  {
+   "lang": "ur",
+   "font": "FreeSerif",
+   "input": "ٹرین لاہور سے کراچی جائے گی",
+   "shapes": "ﭨﺮﯾﻦ ﻻﮨﻮﺭ ﺳﮯ ﮐﺮﺍﭼﯽ ﺟﺎﺋﮯ ﮔﯽ",
+   "expect": "ﯽﮔ ﮯﺋﺎﺟ ﯽﭼﺍﺮﮐ ﮯﺳ ﺭﻮﮨﻻ ﻦﯾﺮﭨ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1640,
+    "unjoinedDiffer": 2327
+   }
+  },
+  {
+   "lang": "ur",
+   "font": "FreeSerif",
+   "input": "بڑا گھر اور چھوٹا باغ",
+   "shapes": "ﺑﮍﺍ ﮔﮭﺮ ﺍﻭﺭ ﭼﮭﻮﭨﺎ ﺑﺎﻍ",
+   "expect": "ﻍﺎﺑ ﺎﭨﻮﮭﭼ ﺭﻭﺍ ﺮﮭﮔ ﺍﮍﺑ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1122,
+    "unjoinedDiffer": 1432
+   }
+  },
+  {
+   "lang": "ur",
+   "font": "FreeSerif",
+   "input": "اردو زبان ۲۰۲۶",
+   "shapes": "ﺍﺭﺩﻭ ﺯﺑﺎﻥ ۲۰۲۶",
+   "expect": "۲۰۲۶ ﻥﺎﺑﺯ ﻭﺩﺭﺍ",
+   "pixels": {
+    "differ": 0,
+    "ink": 725,
+    "unjoinedDiffer": 484
+   }
+  },
+  {
+   "lang": "ur",
+   "font": "FreeSerif",
+   "input": "ڈاک خانہ کہاں ہے؟",
+   "shapes": "ﮈﺍﮎ ﺧﺎﻧﮧ ﮐﮩﺎﮞ ﮨﮯ؟",
+   "expect": "؟ﮯﮨ ﮞﺎﮩﮐ ﮧﻧﺎﺧ ﮎﺍﮈ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1002,
+    "unjoinedDiffer": 999
+   }
+  },
+  {
+   "lang": "ur",
+   "font": "FreeSerif",
+   "input": "ہم نے نیا کام شروع کیا",
+   "shapes": "ﮨﻢ ﻧﮯ ﻧﯿﺎ ﮐﺎﻡ ﺷﺮﻭﻉ ﮐﯿﺎ",
+   "expect": "ﺎﯿﮐ ﻉﻭﺮﺷ ﻡﺎﮐ ﺎﯿﻧ ﮯﻧ ﻢﮨ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1218,
+    "unjoinedDiffer": 1879
+   }
+  },
+  {
+   "lang": "he",
+   "font": "DejaVu Sans",
+   "input": "שלום עולם",
+   "shapes": "שלום עולם",
+   "expect": "םלוע םולש",
+   "pixels": {
+    "differ": 0,
+    "ink": 1097,
+    "unjoinedDiffer": 0
+   }
+  },
+  {
+   "lang": "he",
+   "font": "DejaVu Sans",
+   "input": "שָׁלוֹם עֲלֵיכֶם",
+   "shapes": "שָׁלוֹם עֲלֵיכֶם",
+   "expect": "םכֶילֵעֲ םוֹלשָׁ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1275,
+    "unjoinedDiffer": 0
+   }
+  },
+  {
+   "lang": "he",
+   "font": "DejaVu Sans",
+   "input": "המחיר הוא 120 ש״ח",
+   "shapes": "המחיר הוא 120 ש״ח",
+   "expect": "ח״ש 120 אוה ריחמה",
+   "pixels": {
+    "differ": 0,
+    "ink": 1907,
+    "unjoinedDiffer": 0
+   }
+  },
+  {
+   "lang": "he",
+   "font": "DejaVu Sans",
+   "input": "פגישה ב-10:30 (חדר ישיבות)",
+   "shapes": "פגישה ב-10:30 (חדר ישיבות)",
+   "expect": "(תובישי רדח) 10:30-ב השיגפ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2650,
+    "unjoinedDiffer": 0
+   }
+  },
+  {
+   "lang": "he",
+   "font": "DejaVu Sans",
+   "input": "ברוכים הבאים ל-Pele360",
+   "shapes": "ברוכים הבאים ל-Pele360",
+   "expect": "Pele360-ל םיאבה םיכורב",
+   "pixels": {
+    "differ": 0,
+    "ink": 2517,
+    "unjoinedDiffer": 0
+   }
+  },
+  {
+   "lang": "he",
+   "font": "DejaVu Sans",
+   "input": "תודה רבה!",
+   "shapes": "תודה רבה!",
+   "expect": "!הבר הדות",
+   "pixels": {
+    "differ": 0,
+    "ink": 851,
+    "unjoinedDiffer": 0
+   }
+  },
+  {
+   "lang": "he",
+   "font": "DejaVu Sans",
+   "input": "ספר בראשית, פרק א׳",
+   "shapes": "ספר בראשית, פרק א׳",
+   "expect": "׳א קרפ ,תישארב רפס",
+   "pixels": {
+    "differ": 0,
+    "ink": 1770,
+    "unjoinedDiffer": 0
+   }
+  },
+  {
+   "lang": "he",
+   "font": "DejaVu Sans",
+   "input": "בְּרֵאשִׁית בָּרָא אֱלֹהִים",
+   "shapes": "בְּרֵאשִׁית בָּרָא אֱלֹהִים",
+   "expect": "םיהִלֹאֱ ארָבָּ תישִׁארֵבְּ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1905,
+    "unjoinedDiffer": 0
+   }
+  },
+  {
+   "lang": "ar",
+   "font": "DejaVu Sans",
+   "input": "ذهبت إلى المستشفى",
+   "shapes": "ﺫﻫﺒﺖ ﺇﻟﻰ ﺍﻟﻤﺴﺘﺸﻔﻰ",
+   "expect": "ﻰﻔﺸﺘﺴﻤﻟﺍ ﻰﻟﺇ ﺖﺒﻫﺫ",
+   "pixels": {
+    "differ": 0,
+    "ink": 1887,
+    "unjoinedDiffer": 2522
+   }
+  },
+  {
+   "lang": "ar",
+   "font": "DejaVu Sans",
+   "input": "السلام عليكم ورحمة الله",
+   "shapes": "ﺍﻟﺴﻼﻡ ﻋﻠﻴﻜﻢ ﻭﺭﺣﻤﺔ ﺍﻟﻠﻪ",
+   "expect": "ﻪﻠﻟﺍ ﺔﻤﺣﺭﻭ ﻢﻜﻴﻠﻋ ﻡﻼﺴﻟﺍ",
+   "pixels": {
+    "differ": 0,
+    "ink": 2301,
+    "unjoinedDiffer": 3212
+   }
+  }
+ ]
+}

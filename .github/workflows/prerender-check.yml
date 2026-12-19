@@ -109,6 +109,8 @@ jobs:
       # card 1's result, timings and non-Arabic lines must stay byte-identical, Python must read the ZIP + report back.
       - name: Arabic Reshaper subtitle/text files → ZIP
         run: node tools/arabic-reshaper/batch-test.mjs
+      - name: Arabic Reshaper Persian, Urdu + Hebrew (Chromium order + pixel vectors)
+        run: node tools/arabic-reshaper/scripts-test.mjs
       - name: Demo support assistant
         run: node tools/support-demo/test.mjs
       - name: Apify Actor logic test (offline, no packages needed)
