@@ -1,0 +1,6 @@
+{"question": "In TS 23.501 Rel-18, what new slice function does the AMF support?", "gold_ids": ["c2", "c9"], "gold_spec": "TS 23.501", "gold_release": 18}
+{"question": "What does the AMF support for network slices in Release 17 of 23.501?", "gold_ids": ["c1"], "gold_spec": "TS 23.501", "gold_release": 17}
+{"question": "Which message completes RRC connection establishment in 38.331 Rel-18?", "gold_ids": ["c4"], "gold_spec": "TS 38.331", "gold_release": 18}
+{"question": "Which nodes make up the ML pipeline in ITU-T Y.3172?", "gold_ids": ["c6"], "gold_spec": "ITU-T Y.3172"}
+{"question": "How are partial updates done according to TMF630?", "gold_ids": ["c7"], "gold_spec": "TMF630"}
+{"question": "Which function allocates UE IP addresses?", "gold_ids": ["c3"]}
