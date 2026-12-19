@@ -54,7 +54,7 @@ for (const c of V) {
   eq(got.text, want.text, c.name + ": same output as the UTF-8 file");
   eq(Buffer.from(got.bytes), Buffer.from(want.bytes), c.name + ": same bytes saved");
   eq(got.arabicLines, want.arabicLines, c.name + ": same line count");
-  eq(got.status, c.script === "none" ? "no Arabic found" : "reshaped", c.name + ": status");
+  eq(got.status, c.script === "none" ? "no right-to-left text found" : "reshaped", c.name + ": status");
   if (c.script !== "none") {
     eq(got.readAs, LABEL[c.codepage], c.name + ": report says which code page");
     ok(/saved as UTF-8/.test(got.note), c.name + ": note");

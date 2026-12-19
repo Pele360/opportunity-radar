@@ -91,7 +91,7 @@ eq(l.text, "1\r\n00:00:01,000 --> 00:00:02,000\r\n" + R.convert("مرحبا").te
 const u16 = new Uint8Array(2 + 2 * 5); u16.set([0xff, 0xfe]);
 Array.from("مرحبا").forEach((c, i) => { u16[2 + 2 * i] = c.charCodeAt(0) & 0xff; u16[3 + 2 * i] = c.charCodeAt(0) >> 8; });
 eq(B.reshapeOne(lib, "w.txt", u16, {}).text, R.convert("مرحبا").text, "UTF-16 LE read");
-eq(B.reshapeOne(lib, "en.srt", enc.encode("1\n00:00:01,000 --> 00:00:02,000\nHello\n"), {}).status, "no Arabic found");
+eq(B.reshapeOne(lib, "en.srt", enc.encode("1\n00:00:01,000 --> 00:00:02,000\nHello\n"), {}).status, "no right-to-left text found");
 
 // ---------- refused files ----------
 for (const [name, re] of [["a.ass", /export the subtitles as \.srt/], ["b.SSA", /ASS\/SSA/], ["c.csv", /reverse its columns/], ["d.tsv", /TSV/]])

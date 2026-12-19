@@ -88,9 +88,9 @@
     var d = decodeLegacy(lib.fix, bytes);
     var r = reshapeText(lib.R, d.text, { reverse: opts.reverse, wrap: opts.wrap, subtitle: !!SUBTITLE[e] });
     var note = [];
-    if (r.tagsRemoved) note.push(fmt(r.tagsRemoved) + " formatting tag" + (r.tagsRemoved === 1 ? "" : "s") + " (like <i>) taken out of Arabic lines");
+    if (r.tagsRemoved) note.push(fmt(r.tagsRemoved) + " formatting tag" + (r.tagsRemoved === 1 ? "" : "s") + " (like <i>) taken out of right-to-left lines");
     if (d.encoding !== "utf-8") note.push("read as " + (ENC_LABEL[d.encoding] || d.encoding) + ", saved as UTF-8");
-    return { status: r.arabicLines ? "reshaped" : "no Arabic found", text: r.text, bytes: lib.fix.encodeUtf8Bom(r.text),
+    return { status: r.arabicLines ? "reshaped" : "no right-to-left text found", text: r.text, bytes: lib.fix.encodeUtf8Bom(r.text),
       readAs: ENC_LABEL[d.encoding] || d.encoding, arabicLines: r.arabicLines, shaped: r.shaped, tagsRemoved: r.tagsRemoved,
       note: note.join("; ") };
   }
@@ -187,7 +187,7 @@
           : "The free version reshapes " + FREE_LIMIT + " files per batch. Pele360 Pro reshapes up to " + fmt(PRO_LIMIT) + " (see below).") + "</p>";
         h += "<div class='tablewrap'><table><thead><tr><th>File</th><th>Result</th><th>Notes</th></tr></thead><tbody>" +
           res.rows.slice(0, 50).map(function (r) {
-            return "<tr><td dir='auto'>" + esc(r.file) + "</td><td>" + esc(r.status) + (+r.arabicLines ? " <span class='muted'>(" + esc(r.arabicLines) + " Arabic line" + (r.arabicLines === "1" ? "" : "s") + ")</span>" : "") +
+            return "<tr><td dir='auto'>" + esc(r.file) + "</td><td>" + esc(r.status) + (+r.arabicLines ? " <span class='muted'>(" + esc(r.arabicLines) + " right-to-left line" + (r.arabicLines === "1" ? "" : "s") + ")</span>" : "") +
               "</td><td dir='auto'>" + esc(r.note) + "</td></tr>";
           }).join("") + "</tbody></table></div>" + (res.rows.length > 50 ? "<p class='muted'>First 50 of " + fmt(res.rows.length) + " shown; the report has all.</p>" : "");
         $("rsOut").innerHTML = h;
