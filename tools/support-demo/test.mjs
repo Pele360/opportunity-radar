@@ -102,15 +102,104 @@ for (const [q, kind, ids, lang] of CASES) {
   }
 }
 
+// Other sample businesses: [profile, question, kind, ids, lang]
+const PCASES = [
+  ["skin", "What are your opening hours?", "faq", ["hours"], "en"],
+  ["skin", "Where are you located?", "faq", ["location"], "en"],
+  ["skin", "Can I book a laser appointment on Sunday?", "faq", ["booking"], "en"],
+  ["skin", "I need to cancel my session", "faq", ["reschedule"], "en"],
+  ["skin", "How much is laser hair removal?", "faq", ["prices"], "en"],
+  ["skin", "How much is a laser session?", "faq", ["prices"], "en"],
+  ["skin", "What's the price of a HydraFacial?", "faq", ["prices"], "en"],
+  ["skin", "Do you have any offers?", "faq", ["packages"], "en"],
+  ["skin", "How many sessions will I need?", "faq", ["sessions"], "en"],
+  ["skin", "Does insurance cover laser?", "faq", ["insurance"], "en"],
+  ["skin", "Is there a female doctor?", "faq", ["doctors"], "en"],
+  ["skin", "Can I pay with Apple Pay?", "faq", ["payment"], "en"],
+  ["skin", "Is laser safe if I'm pregnant?", "handover", ["medical"], "en"],
+  ["skin", "I got a rash after the peel", "handover", ["medical"], "en"],
+  ["skin", "Does laser hurt?", "handover", ["medical"], "en"],
+  ["skin", "Any side effects of the peel?", "handover", ["medical"], "en"],
+  ["skin", "I want a refund for my package", "handover", ["complaint"], "en"],
+  ["skin", "Can I talk to a real person?", "handover", ["human"], "en"],
+  ["skin", "Do you do Botox?", "handover", ["unknown"], "en"],
+  ["skin", "Do you sell sunscreen?", "handover", ["unknown"], "en"],
+  ["skin", "متى تفتحون؟", "faq", ["hours"], "ar"],
+  ["skin", "كم سعر الليزر للجسم كامل؟", "faq", ["prices"], "ar"],
+  ["skin", "بكم تنظيف البشرة؟", "faq", ["prices"], "ar"],
+  ["skin", "عندكم عروض على الليزر؟", "faq", ["packages"], "ar"],
+  ["skin", "كم جلسة أحتاج؟", "faq", ["sessions"], "ar"],
+  ["skin", "فيه قسم نسائي؟", "faq", ["doctors"], "ar"],
+  ["skin", "يغطي التأمين الليزر؟", "faq", ["insurance"], "ar"],
+  ["skin", "ابغى احجز موعد ليزر", "faq", ["booking"], "ar"],
+  ["skin", "عندي احمرار بعد الجلسة", "handover", ["medical"], "ar"],
+  ["skin", "هل الليزر آمن للحامل؟", "handover", ["medical"], "ar"],
+  ["skin", "عندي حساسية من الكريم", "handover", ["medical"], "ar"],
+  ["skin", "أبي أكلم موظف", "handover", ["human"], "ar"],
+  ["skin", "عندي شكوى", "handover", ["complaint"], "ar"],
+  ["skin", "هل تسوون فيلر؟", "handover", ["unknown"], "ar"],
+  ["skin", "Hi", "smalltalk", ["greeting"], "en"],
+  ["physio", "Are you open on Friday?", "faq", ["hours"], "en"],
+  ["physio", "Where is the centre?", "faq", ["location"], "en"],
+  ["physio", "I have back pain, can I book an appointment?", "faq", ["booking"], "en"],
+  ["physio", "Do I need a doctor's referral?", "faq", ["referral"], "en"],
+  ["physio", "Can I reschedule my session?", "faq", ["reschedule"], "en"],
+  ["physio", "How much is a session?", "faq", ["prices"], "en"],
+  ["physio", "What does the first assessment cost?", "faq", ["prices"], "en"],
+  ["physio", "Do you accept insurance?", "faq", ["insurance"], "en"],
+  ["physio", "Do you do home visits?", "faq", ["home"], "en"],
+  ["physio", "Is there a female therapist?", "faq", ["therapists"], "en"],
+  ["physio", "Do you treat children?", "faq", ["children"], "en"],
+  ["physio", "What should I wear?", "faq", ["prepare"], "en"],
+  ["physio", "Which exercises help my back?", "handover", ["medical"], "en"],
+  ["physio", "Should I use ice or heat on my knee?", "handover", ["medical"], "en"],
+  ["physio", "I fell and my leg feels numb", "handover", ["medical"], "en"],
+  ["physio", "My pain got worse after the session", "handover", ["medical"], "en"],
+  ["physio", "I want to complain about my therapist", "handover", ["complaint"], "en"],
+  ["physio", "Can someone call me?", "handover", ["human"], "en"],
+  ["physio", "Do you do dry needling?", "handover", ["unknown"], "en"],
+  ["physio", "متى تفتحون؟", "faq", ["hours"], "ar"],
+  ["physio", "وين موقعكم", "faq", ["location"], "ar"],
+  ["physio", "ابي احجز موعد عندي الم في ظهري", "faq", ["booking"], "ar"],
+  ["physio", "أحتاج تحويل من الطبيب؟", "faq", ["referral"], "ar"],
+  ["physio", "كم سعر الجلسة؟", "faq", ["prices"], "ar"],
+  ["physio", "عندكم زيارات منزلية؟", "faq", ["home"], "ar"],
+  ["physio", "عندكم أخصائية؟", "faq", ["therapists"], "ar"],
+  ["physio", "تقبلون التأمين؟", "faq", ["insurance"], "ar"],
+  ["physio", "وش ألبس للجلسة؟", "faq", ["prepare"], "ar"],
+  ["physio", "طحت وعندي تنميل في رجلي", "handover", ["medical"], "ar"],
+  ["physio", "هل أحتاج عملية؟", "handover", ["medical"], "ar"],
+  ["physio", "أبي أكلم موظف", "handover", ["human"], "ar"],
+  ["physio", "هل عندكم مسبح علاجي؟", "handover", ["unknown"], "ar"],
+  ["physio", "شكرا لك", "smalltalk", ["thanks"], "ar"],
+];
+for (const [prof, q, kind, ids, lang] of PCASES) {
+  const r = bot.answer(q, prof);
+  const got = r.kind + " " + r.ids.join(",") + " " + r.lang;
+  check("[" + prof + "] " + JSON.stringify(q), r.kind === kind && r.ids.join(",") === ids.join(",") && r.lang === lang,
+    "want " + kind + " " + ids.join(",") + " " + lang + ", got " + got);
+  for (const rep of r.replies) {
+    const arabic = /[\u0621-\u064A]/.test(rep.text.replace(/Apple Pay|SAR|mada|Visa|Mastercard|HydraFacial/g, ""));
+    check("[" + prof + "] reply language " + JSON.stringify(q), lang === "ar" ? arabic : !arabic, rep.text.slice(0, 40));
+  }
+}
+// The default (no profile, or an unknown one) is still the dental clinic.
+check("default profile is dental", bot.answer("How much is a cleaning?").ids.join() === "prices" && bot.answer("How much is a cleaning?", "nope").replies[0].text.includes("cleaning"));
+check("profiles answer differently", bot.answer("How much is it?", "skin").replies[0].text !== bot.answer("How much is it?", "physio").replies[0].text);
+
 // Every entry has a complete answer in both languages and a topic label.
-for (const e of [...bot.FAQ, ...bot.GUARDS]) {
+for (const e of Object.values(bot.PROFILES).flatMap((P) => [...P.FAQ, ...P.GUARDS])) {
   check(e.id + " has en+ar text", e.en.length > 20 && e.ar.length > 20 && /[\u0621-\u064A]/.test(e.ar) && !/[\u0621-\u064A]/.test(e.en));
   check(e.id + " has topics", !!(e.topic && e.topic.en && e.topic.ar));
   check(e.id + " has keys", e.keys.length >= 3 && e.keys.every((k) => typeof k[0] === "string" && k[1] >= 1));
 }
 // Medical safety line is in every handover that can involve health.
-for (const id of ["medical"]) {
-  const g = bot.GUARDS.find((x) => x.id === id);
+for (const [pid, P] of Object.entries(bot.PROFILES)) {
+  const id = "medical", g = P.GUARDS.find((x) => x.id === id);
+  check(pid + " has a medical guard, complaint and human handover", !!g && ["complaint", "human"].every((h) => P.GUARDS.some((x) => x.id === h)));
+  check(pid + " greeting names the business", P.SMALLTALK[0].en.includes(P.BUSINESS.en) && P.SMALLTALK[0].ar.includes(P.BUSINESS.ar));
+  const ids = P.FAQ.map((e) => e.id);
+  check(pid + " FAQ ids unique", new Set(ids).size === ids.length, ids.join(","));
   check(id + " sends emergencies to hospital (en)", /emergency department/.test(g.en));
   check(id + " sends emergencies to hospital (ar)", /طوارئ مستشفى/.test(g.ar));
   check(id + " gives no advice", !/take|rinse|apply/i.test(g.en));
@@ -123,14 +212,21 @@ check("forms strip prefix+suffix", bot.forms("بمواعيدكم").includes("م�
 
 // Suggestion chips on the page: data-q must give the answer named by data-expect.
 const html = readFileSync(path.join(root, "docs/services/demo/index.html"), "utf8");
-const chips = [...html.matchAll(/data-q="([^"]+)" data-expect="([^"]+)"/g)];
-check("page has suggestion chips", chips.length >= 8, String(chips.length));
-for (const [, q, expect] of chips) {
+const chips = [...html.matchAll(/<button type="button" class="chip"[^>]*?(?:data-profile="([a-z]+)" )?data-q="([^"]+)" data-expect="([^"]+)"/g)];
+check("page has suggestion chips", chips.length >= 28, String(chips.length));
+for (const id of Object.keys(bot.PROFILES)) {
+  const n = chips.filter((c) => (c[1] || "dental") === id).length;
+  check("profile " + id + " has 8+ chips", n >= 8, String(n));
+  check("page has a switch button for " + id, html.includes("data-b='" + id + "'"));
+  if (id !== "dental") check("page links ?b=" + id, html.includes("href='?b=" + id + "'"));
+}
+for (const [, prof, q, expect] of chips) {
   const text = q.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
-  const r = bot.answer(text);
-  check("chip " + text, r.ids.join(",") === expect, "got " + r.ids.join(","));
+  const r = bot.answer(text, prof || "dental");
+  check("chip [" + (prof || "dental") + "] " + text, r.ids.join(",") === expect, "got " + r.ids.join(","));
 }
 check("page says it is a made-up business", /made-up/.test(html) && /نموذجي|تجريبي/.test(html));
+check("hidden chips really hide (site.css sets button display)", html.includes("button.chip[hidden]{display:none}"));
 check("page loads bot.js", /<script src="bot\.js"><\/script>/.test(html));
 
 console.log((fail ? "FAILED " : "ok ") + pass + " passed, " + fail + " failed");
