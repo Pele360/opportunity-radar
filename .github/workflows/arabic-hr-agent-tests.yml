@@ -1,12 +1,13 @@
-# Runs the Arabic HR-policy assistant demo's offline tests and eval (client-demos/arabic-hr-policy-agent). Read-only, no secrets, no network.
+# Runs the Arabic HR-policy assistant demo's offline tests and eval (client-demos/arabic-hr-policy-agent), and checks the
+# browser copy on docs/services/arabic-policy-assistant/ gives the same answers (tools/hr-demo). Read-only, no secrets, no network.
 name: Arabic HR agent tests
 on:
   push:
     branches: [main]
-    paths: ["client-demos/arabic-hr-policy-agent/**", ".github/workflows/arabic-hr-agent-tests.yml"]
+    paths: ["client-demos/arabic-hr-policy-agent/**", "docs/services/arabic-policy-assistant/**", "tools/hr-demo/**", ".github/workflows/arabic-hr-agent-tests.yml"]
   pull_request:
     branches: [main]
-    paths: ["client-demos/arabic-hr-policy-agent/**", ".github/workflows/arabic-hr-agent-tests.yml"]
+    paths: ["client-demos/arabic-hr-policy-agent/**", "docs/services/arabic-policy-assistant/**", "tools/hr-demo/**", ".github/workflows/arabic-hr-agent-tests.yml"]
 permissions:
   contents: read
 jobs:
@@ -23,3 +24,11 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m hr_agent.cli eval
       - run: python -m hr_agent.cli eval --set heldout
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Browser copy matches the Python agent (data.js + vectors up to date, 2,178 checks)
+        working-directory: .
+        run: |
+          python tools/hr-demo/make_data.py --check
+          node tools/hr-demo/test.mjs
