@@ -7,16 +7,16 @@
    "Offer $300-$1,500 fixed-price 'AI pentest report for your own app' service (authorized targets only)",
    "Sell a $15-$39 asset/effect pack made with it"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (658 stars/day)",
+   "explosive growth (651 stars/day)",
    "rich ecosystem angle (agent, mcp, automation, llm)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 90,
-  "stars": 46686,
+  "stars": 46863,
   "url": "https://github.com/BaaRai/ARTEX",
-  "velocity": 657.5
+  "velocity": 650.9
  },
  "DeadInternetStudios/100x-engineer-skill": {
   "description": "100x is a skill by a former Cursor engineer that turns prompts into formally verified, production-ready code",
@@ -26,17 +26,17 @@
    "Offer $150-$500 'install + customize for your team' setup service",
    "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (309 stars/day)",
+   "explosive growth (311 stars/day)",
    "rich ecosystem angle (agent, skill, claude, plugin)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 100,
-  "stars": 8024,
+  "stars": 8079,
   "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
-  "velocity": 308.6
+  "velocity": 310.7
  },
  "EL4CTEO/fast-anything": {
   "description": "Find what's slow, test a fix in a private copy and prove the time saved, with the diff and the memory cost. CLI, MCP server and plugin for coding agents.",
@@ -65,16 +65,16 @@
    "Offer $150-$500 'install + customize for your team' setup service",
    "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
    "explosive growth (1162 stars/day)",
    "rich ecosystem angle (agent, llm, plugin)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 90,
-  "stars": 99930,
+  "stars": 99954,
   "url": "https://github.com/Ebony-Vinyl/dsh-our-free-model",
-  "velocity": 1162.0
+  "velocity": 1162.3
  },
  "Jakeschincariol/day-trader-skill": {
   "description": "11 Claude skills for day trading: scan thousands of charts, track breaking news, time every entry and exit, and replay every outcome before you risk a dollar.",
@@ -104,17 +104,17 @@
    "Offer $200-$1,000 done-for-you setup on a client's machine or server",
    "No official site: launch an SEO guide/docs site and capture search traffic"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (375 stars/day)",
+   "explosive growth (376 stars/day)",
    "ecosystem angle (llm)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 8990,
+  "stars": 9022,
   "url": "https://github.com/alesha-pro/llm.asm",
-  "velocity": 374.6
+  "velocity": 375.9
  },
  "deepseek-ai/dsh-superagent-prototype": {
   "description": "Towards a More Autonomous Agent System",
@@ -124,7 +124,7 @@
    "Offer $200-$1,000 done-for-you setup on a client's machine or server",
    "No official site: launch an SEO guide/docs site and capture search traffic"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
    "explosive growth (523 stars/day)",
    "ecosystem angle (agent)",
@@ -132,7 +132,7 @@
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 25615,
+  "stars": 25618,
   "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
   "velocity": 522.8
  },
@@ -163,17 +163,17 @@
    "Publish a before/after benchmark case study and sell the prompts/workflow as a $19 pack",
    "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (206 stars/day)",
+   "explosive growth (207 stars/day)",
    "rich ecosystem angle (agent, claude, automation, llm)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 95,
-  "stars": 2268,
+  "stars": 2277,
   "url": "https://github.com/erkamyaman/sleepytoken",
-  "velocity": 206.2
+  "velocity": 207.0
  },
  "heydamir/unslop": {
   "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
@@ -183,17 +183,17 @@
    "Offer $150-$500 'install + customize for your team' setup service",
    "No official site: launch an SEO guide/docs site and capture search traffic"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (625 stars/day)",
+   "explosive growth (627 stars/day)",
    "ecosystem angle (skill, claude)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 31874,
+  "stars": 31957,
   "url": "https://github.com/heydamir/unslop",
-  "velocity": 625.0
+  "velocity": 626.6
  },
  "janestreet/agent_skills": {
   "description": "Agent skills",
@@ -241,16 +241,16 @@
    "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs",
    "Offer $200-$1,000 done-for-you setup on a client's machine or server"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (426 stars/day)",
+   "explosive growth (428 stars/day)",
    "rich ecosystem angle (agent, workflow, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 13619,
+  "stars": 13680,
   "url": "https://github.com/microsoft/FreeHand",
-  "velocity": 425.6
+  "velocity": 427.5
  },
  "nexu-io/opengame": {
   "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
@@ -280,16 +280,16 @@
    "Offer custom asset commissions on Fiverr using the tool",
    "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (266 stars/day)",
+   "explosive growth (267 stars/day)",
    "rich ecosystem angle (agent, skill, claude, plugin)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 13318,
+  "stars": 13339,
   "url": "https://github.com/patch-gg/pixelfx",
-  "velocity": 266.4
+  "velocity": 266.8
  },
  "walidboulanouar/freefall": {
   "description": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
@@ -299,16 +299,16 @@
    "Offer $150-$500 'install + customize for your team' setup service",
    "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (8326 stars/day)",
+   "explosive growth (6761 stars/day)",
    "rich ecosystem angle (agent, mcp, claude, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 33305,
+  "stars": 33807,
   "url": "https://github.com/walidboulanouar/freefall",
-  "velocity": 8326.2
+  "velocity": 6761.4
  },
  "wangzan101/Mika": {
   "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
@@ -318,16 +318,16 @@
    "Offer $200-$1,000 done-for-you setup on a client's machine or server",
    "Sell $9-$19 premium template/widget packs for a specific niche (traders, streamers, devs)"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
    "explosive growth (231 stars/day)",
    "rich ecosystem angle (agent, automation, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 11767,
+  "stars": 11776,
   "url": "https://github.com/wangzan101/Mika",
-  "velocity": 230.7
+  "velocity": 230.9
  },
  "wrong-nebula/sculta": {
   "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
@@ -337,16 +337,16 @@
    "Offer custom asset commissions on Fiverr using the tool",
    "Offer a $500-$2,000 fixed-price 'speed up your hot path' audit using the tool (Upwork / X DMs)"
   ],
-  "last_seen": "2026-12-19",
+  "last_seen": "2026-12-20",
   "reasons": [
-   "explosive growth (1942 stars/day)",
+   "explosive growth (1952 stars/day)",
    "ecosystem angle (agent, mcp)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 33010,
+  "stars": 33179,
   "url": "https://github.com/wrong-nebula/sculta",
-  "velocity": 1941.8
+  "velocity": 1951.7
  }
 }
