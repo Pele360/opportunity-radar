@@ -1,0 +1,24 @@
+{"q": "كم يوم إجازتي السنوية؟", "section": "annual-leave", "fact": "21"}
+{"q": "صار لي ست سنوات بالشركة، كم تصير إجازتي السنوية؟", "section": "annual-leave", "fact": "30"}
+{"q": "أقدر أرحّل رصيد إجازتي للسنة الجاية؟", "section": "annual-leave", "fact": "10"}
+{"q": "مرضت وعندي تقرير طبي، كم يوم يكون براتب كامل؟", "section": "sick-leave", "fact": "30"}
+{"q": "إذا كنت مريض متى لازم أبلغ مديري؟", "section": "sick-leave", "fact": "قبل بداية الدوام"}
+{"q": "كم يوم إجازة الزواج؟", "section": "special-leave", "fact": "5"}
+{"q": "جاني مولود، كم يوم إجازة لي؟", "section": "special-leave", "fact": "3"}
+{"q": "وش ساعات الدوام عندكم؟", "section": "working-hours", "fact": "8:00"}
+{"q": "كم ساعة الدوام في رمضان؟", "section": "ramadan-hours", "fact": "6"}
+{"q": "كيف ينحسب الأوفر تايم؟", "section": "overtime", "fact": "50%"}
+{"q": "أبي أشتغل من البيت، كم يوم بالأسبوع مسموح؟", "section": "remote-work", "fact": "يومين"}
+{"q": "ما مدة فترة التجربة للموظف الجديد؟", "section": "probation", "fact": "90"}
+{"q": "هل يمكن تمديد فترة التجربة؟ وإلى كم يوم كحد أقصى؟", "section": "probation", "fact": "180"}
+{"q": "خلال كم يوم لازم أرفع فاتورة المصاريف عشان أستردها؟", "section": "expenses", "fact": "30"}
+{"q": "كم بدل الفندق إذا سافرت للشغل داخل المملكة؟", "section": "expenses", "fact": "400"}
+{"q": "كيف تنحسب مكافأة نهاية الخدمة؟", "section": "end-of-service", "fact": "نصف شهر"}
+{"q": "إذا بستقيل، كم مدة الإشعار؟", "section": "resignation", "fact": "30"}
+{"q": "الشركة تدعم رسوم شهادة PMP؟ كم المبلغ؟", "section": "training", "fact": "5,000"}
+{"q": "التأمين الطبي يشمل عيالي؟", "section": "medical-insurance", "fact": "الأبناء"}
+{"q": "أقدر أحط بيانات العملاء في ChatGPT؟", "section": "ai-and-data", "fact": "يمنع"}
+{"q": "كم سعر سهم أرامكو اليوم؟", "section": null, "fact": null}
+{"q": "وش أفضل مطعم مندي في الرياض؟", "section": null, "fact": null}
+{"q": "متى تبدأ مباريات الدوري السعودي؟", "section": null, "fact": null}
+{"q": "ما هي عاصمة اليابان؟", "section": null, "fact": null}

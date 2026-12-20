@@ -1,0 +1,25 @@
+# Runs the Arabic HR-policy assistant demo's offline tests and eval (client-demos/arabic-hr-policy-agent). Read-only, no secrets, no network.
+name: Arabic HR agent tests
+on:
+  push:
+    branches: [main]
+    paths: ["client-demos/arabic-hr-policy-agent/**", ".github/workflows/arabic-hr-agent-tests.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["client-demos/arabic-hr-policy-agent/**", ".github/workflows/arabic-hr-agent-tests.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client-demos/arabic-hr-policy-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
+      - run: python -m hr_agent.cli eval
+      - run: python -m hr_agent.cli eval --set heldout
