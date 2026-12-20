@@ -18,7 +18,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.path.join(HERE, "config.json")))
 TOOLS = CFG.get("tools", [])
 PREMIUM = CFG.get("premium_url", "")
-CSS_VERSION = "2"  # bump when docs/assets/site.css changes, to refresh browser caches
+SERVICES_URL = "services/"  # docs/services/: WhatsApp assistant + website support bot, set up for the buyer
+SERVICES_BLURB = "Answers your customers in Arabic and English from your own FAQs. From $449, live demo first"
+CSS_VERSION = "3"  # bump when docs/assets/site.css changes, to refresh browser caches
 
 def logo(gid):
     return (
@@ -54,12 +56,17 @@ def header(prefix, current=""):
     if PREMIUM:
         items += ("<a class='menu-cta' href='" + esc(PREMIUM) + "'>Solo Business Skill Pack ($19)"
                   "<small>4 ready-made AI agent skills for Claude, ChatGPT or coding agents</small></a>")
+    # The paid, done-for-you services (the only offers on sale today) get a menu entry on every page,
+    # so phone visitors (who don't see the nav link below) can reach them too.
+    items = ("<a class='menu-cta menu-top' href='" + prefix + SERVICES_URL + "'>WhatsApp AI assistant, set up for you"
+             "<small>" + esc(SERVICES_BLURB) + "</small></a>") + items
     return (
         "<header class='site-header'><div class='bar'>"
         "<a class='brand' href='" + (prefix or "./") + "'>" + logo("lg-h") + "<span>Opportunity Radar</span>"
         "<span class='live'>live</span></a>"
         "<nav class='nav' aria-label='Site'>"
         "<a class='hide-sm' href='" + (prefix or "./") + "#projects'" + ("" if current else " aria-current='page'") + ">Radar</a>"
+        "<a href='" + prefix + SERVICES_URL + "'" + (" aria-current='page'" if current == SERVICES_URL else "") + ">Services</a>"
         "<details><summary>Free tools</summary><div class='menu'>" + items + "</div></details>"
         + cta + "</nav></div></header>"
     )
@@ -74,7 +81,9 @@ def footer(prefix):
         "Rescans itself every 5 hours.</p>"
         "<p><a href='" + prefix + "data.json'>data.json</a> · <a href='" + prefix + "feed.xml'>RSS feed</a>"
         + (" · <a href='" + esc(PREMIUM) + "'>Solo Business Skill Pack</a>" if PREMIUM else "") + "</p>"
-        "</div><div><h4>Free tools</h4><div class='links'>" + links + "</div></div></div>"
+        "<p><b>Done for you:</b> <a href='" + prefix + SERVICES_URL + "'>WhatsApp AI assistant &amp; website support bot</a>"
+        " · <a href='" + prefix + SERVICES_URL + "demo/'>live demo</a></p>"
+        + "</div><div><h4>Free tools</h4><div class='links'>" + links + "</div></div></div>"
         "<div class='legal'>Estimates and ideas to research, not income promises or financial advice. "
         "Not affiliated with GitHub, Anthropic, OpenAI or Google.</div></footer>"
     )
@@ -136,3 +145,14 @@ if __name__ == "__main__":
             print("restyled", t["url"])
         else:
             print("same    ", t["url"])
+    # Hand-written service pages: swap their header/footer for the current ones (content untouched).
+    for rel, prefix in (("services/index.html", "../"), ("services/demo/index.html", "../../")):
+        p = os.path.join(HERE, "docs", rel)
+        src = open(p, encoding="utf-8").read()
+        new = re.sub(r"<header class='site-header'>.*?</header>", lambda m: header(prefix, SERVICES_URL), src, count=1, flags=re.S)
+        new = re.sub(r"<footer class='site-footer'>.*?</footer>", lambda m: footer(prefix), new, count=1, flags=re.S)
+        if new != src:
+            open(p, "w", encoding="utf-8").write(new)
+            print("restyled", rel)
+        else:
+            print("same    ", rel)

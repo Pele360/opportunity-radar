@@ -110,11 +110,14 @@ p { margin: .6em 0; }
 .menu a:hover, .menu a[aria-current] { background: var(--accent-soft); }
 .menu a.menu-cta { border-top: 1px solid var(--border); border-radius: 0 0 10px 10px; margin-top: 4px; padding-top: 12px; color: var(--accent-text); font-weight: 600; }
 .menu a.menu-cta small { font-weight: 400; }
+.menu a.menu-cta.menu-top { border-top: 0; border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; margin: 0 0 4px; padding-top: 10px; }
+.nav > a, .nav summary { white-space: nowrap; }
 .nav .cta { background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; margin-left: 6px; white-space: nowrap; }
 .nav .cta:hover { opacity: .9; }
 @media (max-width: 640px) {
   .nav .hide-sm, .brand .live, .nav .cta { display: none; }
   .site-header .bar { padding: 8px 16px; }
+  .nav > a, .nav summary { padding: 8px 9px; }
   .menu { position: fixed; left: 16px; right: 16px; top: 58px; width: auto; }
 }
 
