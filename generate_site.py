@@ -18,6 +18,8 @@ prem_blurb = cfg.get("premium_blurb", "")
 svc = cfg.get("service_url", "")  # optional done-for-you offer shown next to the premium button
 svc_label = cfg.get("service_label", "")
 spons = cfg.get("sponsor_email", "")
+# Optional: the same scan as a paid Apify Store Actor (pay per result, billed by Apify). Empty = no line.
+actor_url = cfg.get("actor_url", "")
 tools = cfg.get("tools", [])  # list of {"name": ..., "url": ...}
 
 items = data["items"]
@@ -134,6 +136,12 @@ projects_html = (
     "<p>Score = momentum + ecosystem angle + commercial gap · data: public GitHub API</p></div>"
     "<div class='projects'>" + "".join(make_card(i, it) for i, it in enumerate(items, 1)) + "</div>"
 )
+if actor_url:
+    projects_html += (
+        "<p class='muted' id='actor'>Want this scan for your own topic, star threshold or time window, as JSON or CSV "
+        "in your own workflows or AI agents? Run <a href='" + esc(actor_url) + "'>GitHub Breakout Repos on the Apify Store</a> "
+        "(pay per repo returned, billed by Apify).</p>"
+    )
 tools_html = ""
 if tools:
     tools_html = (
