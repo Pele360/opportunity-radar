@@ -66,6 +66,12 @@
       "blurb": "What an AI agent costs per task and per month, with the context every step resends."
     },
     {
+      "name": "Feasibility Study Calculator",
+      "url": "feasibility-calculator/",
+      "icon": "F",
+      "blurb": "Cash needed, payback, NPV and IRR for a new business in a downside, base and upside case. SAR and Gulf currencies. AR + EN."
+    },
+    {
       "name": "ZATCA QR Code Checker & Generator",
       "url": "zatca-qr/",
       "icon": "QR",

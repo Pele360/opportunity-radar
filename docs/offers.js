@@ -6,6 +6,7 @@ const OFFERS = {
   "llm-planner": "", // LLM API Budget Planner (Excel), Gumroad listing ready in ai-revenue-holding sales/llm-budget-planner/; cards on /llm-cost-calculator/, /token-counter/, /api/
   "tafqit-excel": "", // Tafqit for Excel (no macros), Gumroad listing ready in ai-revenue-holding sales/tafqit-excel/; card on /amount-in-words/
   "wave25-setup": "", // ZATCA Wave 25 e-invoicing setup, done with you (listing ready in ai-revenue-holding sales/zatca-wave25-setup/; card on /zatca-wave-25/)
+  "feasibility-model": "", // Saudi Feasibility Model (Excel), listing ready in ai-revenue-holding sales/feasibility-model/; card on /feasibility-calculator/
 };
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-offer]").forEach((card) => {
