@@ -66,6 +66,12 @@
       "blurb": "What an AI agent costs per task and per month, with the context every step resends."
     },
     {
+      "name": "RAG Cost Calculator",
+      "url": "rag-cost-calculator/",
+      "icon": "RAG",
+      "blurb": "What AI answers from your own documents cost per question and per month, vs sending every document each time."
+    },
+    {
       "name": "Feasibility Study Calculator",
       "url": "feasibility-calculator/",
       "icon": "F",
