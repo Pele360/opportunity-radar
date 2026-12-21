@@ -36,6 +36,9 @@ on:
       - "tools/tafqit/bulk-test.mjs"
       - "docs/services/demo/**"
       - "tools/support-demo/**"
+      - "tools/samples/**"
+      - "docs/samples/**"
+      - "docs/services/arabic-policy-assistant/**"
       - "tools/pro/**"
       - "tools/zatca-qr/**"
       - "tools/prerender/**"
@@ -130,6 +133,8 @@ jobs:
         run: node tools/feasibility/test.mjs
       - name: Demo support assistant
         run: node tools/support-demo/test.mjs
+      - name: Contact-free demo copies are up to date
+        run: python3 tools/samples/make_samples.py --check
       - name: Apify Actor logic test (offline, no packages needed)
         run: python3 llm-prices-actor/tests/test_prices.py
       - name: MCP server end-to-end test (offline + live-list fallback)

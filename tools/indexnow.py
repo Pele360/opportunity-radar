@@ -18,7 +18,7 @@ def url_for(path):
 
 
 def main(paths):
-    urls = sorted({u for u in map(url_for, paths) if u and "/control/" not in u})
+    urls = sorted({u for u in map(url_for, paths) if u and "/control/" not in u and "/samples/" not in u}  # noindex pages)
     if not urls:
         print("IndexNow: nothing to submit"); return
     body = json.dumps({"host": "pele360.github.io", "key": KEY, "keyLocation": SITE + KEY + ".txt",

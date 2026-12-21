@@ -1,0 +1,92 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='robots' content='noindex'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Arabic HR-policy assistant: live RAG demo with a 36-question evaluation</title><meta name='description' content='Ask a sample company&#39;s HR policy in Saudi colloquial or formal Arabic. Grounded answers copied from the policy with the section named, abstention when the policy is silent, and a dev + held-out evaluation that runs in your browser.'><link rel='preconnect' href='https://fonts.googleapis.com'><link rel='preconnect' href='https://fonts.gstatic.com' crossorigin><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap'><link rel='stylesheet' href='../../assets/site.css?v=2'><meta name='theme-color' content='#2743E3'><style>
+.demo-hero{padding:48px 0 12px}.demo-hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:.2em 0}
+.chat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin:20px 0}
+.chat-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;background:var(--accent);color:#fff;font-weight:600}
+.chat-head small{font-weight:400;opacity:.85;font-family:var(--arabic)}
+.log{height:min(56vh,460px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
+.msg{max-width:min(85%,560px);padding:10px 14px;border-radius:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg[dir=rtl]{font-family:var(--arabic)}
+.msg .meta{display:block;margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.msg.handover{border-color:var(--warn)}.msg.handover .meta{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+button.chip{background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:999px;padding:6px 12px;font-family:var(--sans);font-size:13px;font-weight:500;text-transform:none;letter-spacing:normal;box-shadow:none;min-height:0}
+button.chip[dir=rtl],button.chip:lang(ar){font-family:var(--arabic)}
+.msg[dir=rtl] .meta{font-family:var(--arabic);font-size:12px}
+button.chip[hidden]{display:none}
+button.chip:hover{border-color:var(--accent);color:var(--accent-text);transform:none;box-shadow:none}
+.send{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+.send input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.rules div{background:var(--surface-2);border-radius:var(--radius-sm);padding:14px}.rules b{display:block;margin-bottom:4px}
+.x-biz{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+button.bizb{background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:999px;padding:8px 14px;font-family:var(--sans);font-size:14px;font-weight:600;text-transform:none;letter-spacing:normal;box-shadow:none;min-height:0}
+button.bizb small{font-family:var(--arabic);font-weight:400;opacity:.8;margin-inline-start:6px}
+button.bizb[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.bizb:hover{transform:none;box-shadow:none}
+.ar{direction:rtl;text-align:right;font-family:var(--arabic)}
+
+.evalbox{margin:18px 0}.evalbox h3{margin:0 0 6px;font-size:17px}
+.evalbox .sum{font-family:var(--mono);font-size:13px;margin:0 0 8px}
+.evalbox table{width:100%;border-collapse:collapse;font-size:14px}
+.evalbox th,.evalbox td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+.evalbox th{text-align:start}
+.evalbox td.ar{font-family:var(--arabic);text-align:right}
+.evalbox td.res{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.evalbox td.ar:nth-child(2){min-width:11em}
+.evalbox tr.fail td.res{color:#e5484d;font-weight:600}.evalbox tr.safe td.res{color:var(--warn)}
+.policy .sec{margin:12px 0}.policy p{margin:4px 0;line-height:1.7}
+</style></head><body><main class='page'>
+<section class='demo-hero'>
+<div class='tag'>LIVE DEMO · ARABIC DOCUMENT ASSISTANT (RAG) · MADE-UP COMPANY</div>
+<h1>Ask a company's HR policy in Arabic</h1>
+<p class='muted' style='font-size:18px;max-width:760px'>An employee asks in Saudi colloquial or formal Arabic. The assistant finds the right section of the HR policy, answers with sentences copied from it, names the section, and hands anything the policy does not cover to HR instead of guessing. Below it, the 36-question evaluation runs live in your browser, misses included.</p>
+</section>
+
+<section class='chat' aria-label='Demo chat'>
+<div class='chat-head'><span>Sample HR-policy assistant</span><small lang='ar'>مساعد سياسة الموارد البشرية · شركة الواحة للتجارة (وهمية)</small></div>
+<div class='log' id='log' role='log' aria-live='polite'><noscript><p>This demo needs JavaScript. Everything runs on your device.</p></noscript></div>
+<div class='chips' id='chips' aria-label='Example questions'><button type="button" class="chip" dir="rtl" lang="ar" data-q="كم يوم إجازتي السنوية؟" data-expect="annual-leave">كم يوم إجازتي السنوية؟</button><button type="button" class="chip" dir="rtl" lang="ar" data-q="أبي أشتغل من البيت، كم يوم بالأسبوع مسموح؟" data-expect="remote-work">أبي أشتغل من البيت، كم يوم بالأسبوع مسموح؟</button><button type="button" class="chip" dir="rtl" lang="ar" data-q="الأوفر تايم ينحسب كيف؟" data-expect="overtime">الأوفر تايم ينحسب كيف؟</button><button type="button" class="chip" dir="rtl" lang="ar" data-q="كم ساعة الدوام في رمضان؟" data-expect="ramadan-hours">كم ساعة الدوام في رمضان؟</button><button type="button" class="chip" dir="rtl" lang="ar" data-q="بستقيل، كم فترة الإشعار؟" data-expect="resignation">بستقيل، كم فترة الإشعار؟</button><button type="button" class="chip" dir="rtl" lang="ar" data-q="أقدر أستخدم ChatGPT في الشغل؟" data-expect="ai-and-data">أقدر أستخدم ChatGPT في الشغل؟</button><button type="button" class="chip" dir="rtl" lang="ar" data-q="عيالي مشمولين بالتأمين؟" data-expect="medical-insurance">عيالي مشمولين بالتأمين؟</button><button type="button" class="chip" dir="rtl" lang="ar" data-q="متى ينزل الراتب؟" data-expect="abstain">متى ينزل الراتب؟ (ليس في السياسة)</button></div>
+<form class='send' id='send' autocomplete='off'><input id='q' name='q' dir='auto' lang='ar' maxlength='300' placeholder='اكتب سؤالك… / Type a question in Arabic' aria-label='Your question'><button type='submit'>Ask</button></form>
+</section>
+
+<section class='card'>
+<h2 style='margin-top:0'>What to look for</h2>
+<div class='rules'>
+<div><b>Answers only from the document</b>Every answer is copied from the policy and names its section, so it cannot invent a rule. You can check it against the full policy below.</div>
+<div><b>Saudi colloquial works</b>Everyday words find the policy's formal wording:<span class='ar' dir='rtl' lang='ar' style='display:block;margin-top:6px'>أبي أشتغل من البيت ← العمل عن بعد<br>الأوفر تايم ← العمل الإضافي<br>عيالي ← الأبناء</span></div>
+<div><b>Says "ask HR" instead of guessing</b>If less than 30% of the question is covered by the best section, it refuses and routes to HR. In HR a confident wrong answer is the expensive failure.</div>
+<div><b>Measured, not claimed</b>The evaluation below has a dev set and a held-out set that was written first and never tuned on. The held-out number is the honest one.</div>
+</div>
+</section>
+
+<section class='card'>
+<h2 style='margin-top:0'>The evaluation, run live in your browser</h2>
+<p class='muted'>Same questions and same scoring as the open-source Python version's tests. "Refused (safe)" means it routed a question it should have answered to HR; "WRONG" means it answered from the wrong section.</p>
+<div id='evalDev' class='evalbox'><h3>Dev set (used to tune the word lists)</h3><p class='sum mono'></p>
+<details><summary>All 24 questions</summary><div class='tablewrap'><table><thead><tr><th>Result</th><th>Question</th><th>Expected section</th><th>Answered from</th></tr></thead><tbody></tbody></table></div></details></div>
+<div id='evalHeld' class='evalbox'><h3>Held-out set (written before tuning, never tuned on)</h3><p class='sum mono'></p>
+<details open><summary>All 12 questions</summary><div class='tablewrap'><table><thead><tr><th>Result</th><th>Question</th><th>Expected section</th><th>Answered from</th></tr></thead><tbody></tbody></table></div></details></div>
+<p>What the misses show: a keyword retriever cannot know that “<bdi lang='ar'>توفى أبوي</bdi>” means the death of a parent, and “<bdi lang='ar'>أسجل حضوري</bdi>” matches two sections. A client build adds Arabic embeddings (hybrid search), an AI re-ranker that rephrases the cited sentences, and a held-out set written by the client's own HR team; each change is kept only if these numbers go up.</p>
+</section>
+
+<section class='card'>
+<h2 style='margin-top:0'>How it works</h2>
+<ol>
+<li><b>Arabic normalisation:</b> hamza and alef forms, alef maqsura, ta marbuta, tashkeel, tatweel and Arabic-Indic digits are unified; a light stemmer turns <bdi lang='ar'>إجازتي</bdi> into <bdi lang='ar'>إجازة</bdi>.</li>
+<li><b>Colloquial expansion:</b> a short, visible word list maps everyday Saudi words to the policy's wording.</li>
+<li><b>BM25 search</b> over the 14 policy sections.</li>
+<li><b>Abstention</b> below 30% coverage of the question (weighted by how rare each word is).</li>
+<li><b>Cited answer:</b> the one or two most relevant sentences, copied, plus the section name.</li>
+</ol>
+<p class='muted'>This page runs a JavaScript copy of the open-source Python version (no packages, no API key); an automated test checks both give the same answer to every question. Nothing you type leaves your device. The policy is for a made-up company: some figures follow common Saudi Labour Law provisions, but it is not legal advice or any real company's policy.</p>
+<details><summary>Read the full sample policy (14 sections)</summary><div id='policy' class='ar policy' lang='ar' dir='rtl'></div></details>
+</section>
+
+</main>
+<script src="../../services/arabic-policy-assistant/data.js"></script>
+<script src="../../services/arabic-policy-assistant/hr.js"></script>
+<script src="../../services/arabic-policy-assistant/app.js"></script>
+</body>
+</html>
