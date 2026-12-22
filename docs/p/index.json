@@ -9,14 +9,14 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (659 stars/day)",
+   "explosive growth (662 stars/day)",
    "rich ecosystem angle (agent, mcp, automation, llm)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 90,
-  "stars": 48769,
+  "stars": 49014,
   "url": "https://github.com/BaaRai/ARTEX",
-  "velocity": 659.0
+  "velocity": 662.4
  },
  "DeadInternetStudios/100x-engineer-skill": {
   "description": "100x is a skill by a former Cursor engineer that turns prompts into formally verified, production-ready code",
@@ -28,15 +28,15 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (314 stars/day)",
+   "explosive growth (317 stars/day)",
    "rich ecosystem angle (agent, skill, claude, plugin)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 100,
-  "stars": 8789,
+  "stars": 8871,
   "url": "https://github.com/DeadInternetStudios/100x-engineer-skill",
-  "velocity": 313.9
+  "velocity": 316.8
  },
  "EL4CTEO/fast-anything": {
   "description": "Find what's slow, test a fix in a private copy and prove the time saved, with the diff and the memory cost. CLI, MCP server and plugin for coding agents.",
@@ -67,14 +67,14 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (1143 stars/day)",
+   "explosive growth (1144 stars/day)",
    "rich ecosystem angle (agent, llm, plugin)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 90,
-  "stars": 100582,
+  "stars": 100678,
   "url": "https://github.com/Ebony-Vinyl/dsh-our-free-model",
-  "velocity": 1143.0
+  "velocity": 1144.1
  },
  "Jakeschincariol/day-trader-skill": {
   "description": "11 Claude skills for day trading: scan thousands of charts, track breaking news, time every entry and exit, and replay every outcome before you risk a dollar.",
@@ -106,15 +106,15 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (359 stars/day)",
+   "explosive growth (360 stars/day)",
    "ecosystem angle (llm)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 9339,
+  "stars": 9357,
   "url": "https://github.com/alesha-pro/llm.asm",
-  "velocity": 359.2
+  "velocity": 359.9
  },
  "deepseek-ai/dsh-superagent-prototype": {
   "description": "Towards a More Autonomous Agent System",
@@ -165,15 +165,15 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "very fast growth (189 stars/day)",
+   "very fast growth (190 stars/day)",
    "rich ecosystem angle (agent, claude, automation, llm)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 2454,
+  "stars": 2468,
   "url": "https://github.com/erkamyaman/sleepytoken",
-  "velocity": 188.8
+  "velocity": 189.8
  },
  "heydamir/unslop": {
   "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
@@ -185,15 +185,15 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (616 stars/day)",
+   "explosive growth (617 stars/day)",
    "ecosystem angle (skill, claude)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 32654,
+  "stars": 32724,
   "url": "https://github.com/heydamir/unslop",
-  "velocity": 616.1
+  "velocity": 617.4
  },
  "janestreet/agent_skills": {
   "description": "Agent skills",
@@ -243,14 +243,14 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (414 stars/day)",
+   "explosive growth (415 stars/day)",
    "rich ecosystem angle (agent, workflow, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 14059,
+  "stars": 14110,
   "url": "https://github.com/microsoft/FreeHand",
-  "velocity": 413.5
+  "velocity": 415.0
  },
  "nexu-io/opengame": {
   "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
@@ -282,14 +282,14 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (261 stars/day)",
+   "explosive growth (262 stars/day)",
    "rich ecosystem angle (agent, skill, claude, plugin)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 13595,
+  "stars": 13628,
   "url": "https://github.com/patch-gg/pixelfx",
-  "velocity": 261.4
+  "velocity": 262.1
  },
  "the-shop/mitnc": {
   "description": "MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthropic, PBC",
@@ -301,15 +301,15 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (9758 stars/day)",
+   "explosive growth (10166 stars/day)",
    "ecosystem angle (claude)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 19516,
+  "stars": 20332,
   "url": "https://github.com/the-shop/mitnc",
-  "velocity": 9758.0
+  "velocity": 10166.0
  },
  "walidboulanouar/freefall": {
   "description": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
@@ -321,14 +321,14 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (5503 stars/day)",
+   "explosive growth (5567 stars/day)",
    "rich ecosystem angle (agent, mcp, claude, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 38520,
+  "stars": 38972,
   "url": "https://github.com/walidboulanouar/freefall",
-  "velocity": 5502.9
+  "velocity": 5567.4
  },
  "wangzan101/Mika": {
   "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
@@ -340,14 +340,14 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (225 stars/day)",
+   "explosive growth (226 stars/day)",
    "rich ecosystem angle (agent, automation, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 11945,
+  "stars": 11971,
   "url": "https://github.com/wangzan101/Mika",
-  "velocity": 225.4
+  "velocity": 225.9
  },
  "wrong-nebula/sculta": {
   "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
@@ -359,14 +359,14 @@
   ],
   "last_seen": "2026-12-22",
   "reasons": [
-   "explosive growth (1856 stars/day)",
+   "explosive growth (1867 stars/day)",
    "ecosystem angle (agent, mcp)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 35267,
+  "stars": 35466,
   "url": "https://github.com/wrong-nebula/sculta",
-  "velocity": 1856.2
+  "velocity": 1866.6
  }
 }
