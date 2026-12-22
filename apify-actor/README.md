@@ -104,3 +104,9 @@ The output fields are documented in the dataset schema, so agents know what each
 **Is it a GitHub trending scraper?** No. It ranks repos by stars per day since creation and adds an opportunity score with reasons and money angles.
 
 **What if GitHub search is down?** The run fails with a clear message and nothing is charged.
+
+## More Actors by pele360
+
+- [LLM API Prices](https://apify.com/pele360/llm-api-prices): official Claude, GPT and Gemini token prices, ranked by your monthly cost.
+- [Arabic Text Normalizer](https://apify.com/pele360/arabic-text-normalizer): removes tashkeel and tatweel, unifies letter forms, for search and RAG.
+- [Document to Markdown with Arabic OCR](https://apify.com/pele360/arabic-english-document-to-markdown): PDF, Word, Excel and scans to clean Markdown for LLMs.

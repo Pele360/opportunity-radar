@@ -76,3 +76,9 @@ the Actor stops when it is reached.
 Try it free in your browser first: [Remove Tashkeel: Arabic Diacritics Remover](https://pele360.github.io/opportunity-radar/remove-tashkeel/) (same rules, one text at a time).
 
 Open source: [github.com/Pele360/opportunity-radar](https://github.com/Pele360/opportunity-radar/tree/main/arabic-text-actor).
+
+## More Actors by pele360
+
+- [LLM API Prices](https://apify.com/pele360/llm-api-prices): official Claude, GPT and Gemini token prices, ranked by your monthly cost.
+- [GitHub Breakout Repos](https://apify.com/pele360/github-breakout-repos): fast-rising GitHub projects scored for momentum and money-making gaps.
+- [Document to Markdown with Arabic OCR](https://apify.com/pele360/arabic-english-document-to-markdown): PDF, Word, Excel and scans to clean Markdown for LLMs.

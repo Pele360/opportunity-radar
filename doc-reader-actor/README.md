@@ -95,3 +95,9 @@ reached, so a long scanned PDF never costs more than you allowed.
 - Complex multi-column layouts are read top to bottom; tables without borders in Arabic PDFs are detected from column
   alignment.
 - Password-protected PDFs are not supported.
+
+## More Actors by pele360
+
+- [LLM API Prices](https://apify.com/pele360/llm-api-prices): official Claude, GPT and Gemini token prices, ranked by your monthly cost.
+- [GitHub Breakout Repos](https://apify.com/pele360/github-breakout-repos): fast-rising GitHub projects scored for momentum and money-making gaps.
+- [Arabic Text Normalizer](https://apify.com/pele360/arabic-text-normalizer): removes tashkeel and tatweel, unifies letter forms, for search and RAG.
