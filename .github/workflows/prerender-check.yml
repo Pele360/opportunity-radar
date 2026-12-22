@@ -99,6 +99,12 @@ jobs:
         run: |
           node tools/pro/test.mjs
           node tools/zatca-qr/bulk-test.mjs
+      # ZATCA page card 4: many invoice photos/PDFs → one Excel file. Rows must equal the Actor-checked
+      # decoder; the XLSX must open in openpyxl with VAT numbers as text, Arabic intact, exact totals.
+      - name: ZATCA invoices to Excel
+        run: |
+          python3 -m pip install --quiet openpyxl
+          node tools/zatca-qr/scan-test.mjs
       # Remove Tashkeel page: whole CSV columns cleaned in the browser (free 100 rows, Pro 100,000); each
       # cleaned cell must equal the paste box's result, and Python's csv module must read the file back.
       - name: Remove Tashkeel CSV columns

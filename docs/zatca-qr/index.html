@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZATCA QR Code Checker &amp; Generator (Saudi e-invoice, free) · قارئ رمز QR للفاتورة</title>
-<meta name="description" content="Free ZATCA e-invoice QR code checker and generator. Paste or photograph the QR on a Saudi tax invoice to read the seller name, VAT number, time, total and VAT, with warnings for common mistakes, or make a Phase 1 QR (tags 1-5) as SVG or PNG. Runs in your browser; nothing is uploaded. Arabic and English.">
+<meta name="description" content="Free ZATCA e-invoice QR code checker and generator. Paste or photograph the QR on a Saudi tax invoice to read the seller name, VAT number, time, total and VAT, with warnings for common mistakes, make a Phase 1 QR (tags 1-5) as SVG or PNG, or read a batch of invoice photos and PDFs into one Excel file. Runs in your browser; nothing is uploaded. Arabic and English.">
 <link rel="canonical" href="https://pele360.github.io/opportunity-radar/zatca-qr/">
 <meta property="og:title" content="ZATCA QR Code Checker &amp; Generator (free)">
 <meta property="og:description" content="Read or make the QR code on a Saudi e-invoice: seller, VAT number, time, total and VAT, with checks. Runs in your browser.">
@@ -43,8 +43,8 @@ button.ghost { background: transparent; color: var(--accent-text); border: 1px s
 <section class="hero">
 <div class="tag">FREE TOOL · by Opportunity Radar</div>
 <h1>ZATCA QR Code Checker &amp; Generator</h1>
-<p>Every Saudi simplified tax invoice must carry a QR code holding the seller name, VAT number, time, total and VAT. Paste the QR's text or pick a photo of it to see exactly what it says and whether anything looks wrong, or make a correct Phase 1 QR. It all runs in your browser: nothing is uploaded.</p>
-<p class="ar" lang="ar"><b>قارئ ومولّد رمز QR للفاتورة الإلكترونية (هيئة الزكاة والضريبة والجمارك):</b> الصق نص الرمز أو اختر صورة له لترى اسم البائع والرقم الضريبي والوقت والإجمالي والضريبة مع تنبيه عند وجود خطأ، أو أنشئ رمز المرحلة الأولى. كل شيء يعمل في متصفحك ولا يُرفع أي شيء.</p>
+<p>Every Saudi simplified tax invoice must carry a QR code holding the seller name, VAT number, time, total and VAT. Paste the QR's text or pick a photo of it to see exactly what it says and whether anything looks wrong, or make a correct Phase 1 QR. Got a pile of purchase invoices? <a href="#many-invoices">Read them all into one Excel file</a>. It all runs in your browser: nothing is uploaded.</p>
+<p class="ar" lang="ar"><b>قارئ ومولّد رمز QR للفاتورة الإلكترونية (هيئة الزكاة والضريبة والجمارك):</b> الصق نص الرمز أو اختر صورة له لترى اسم البائع والرقم الضريبي والوقت والإجمالي والضريبة مع تنبيه عند وجود خطأ، أو أنشئ رمز المرحلة الأولى، أو <a href="#many-invoices">استخرج بيانات عدة فواتير إلى ملف Excel</a>. كل شيء يعمل في متصفحك ولا يُرفع أي شيء.</p>
 </section>
 
 <div class="card">
@@ -94,6 +94,19 @@ button.ghost { background: transparent; color: var(--accent-text); border: 1px s
   <div id="bulkPro"></div>
 </div>
 
+<div class="card" id="many-invoices">
+  <b>4 · Many invoices → one Excel file (photos, screenshots, PDFs)<br><span class="ar" lang="ar">استخراج بيانات رمز QR من عدة فواتير إلى ملف Excel</span></b>
+  <p>Pick a batch of purchase or sales invoices: phone photos, screenshots or PDFs (every page is read). The QR on each one is read on your device and you get <code>zatca-invoices.xlsx</code> with seller, VAT number, date in Riyadh time, total, VAT and total before VAT for every invoice, the same checks as above, invoices that look scanned twice, a sheet of totals by seller and a summary. Invoices with no readable QR are listed, not skipped silently.</p>
+  <p class="ar" lang="ar">اختر مجموعة فواتير (صور من الجوال أو لقطات شاشة أو ملفات PDF بكل صفحاتها). يُقرأ رمز QR في كل فاتورة على جهازك، وتحصل على ملف Excel فيه اسم البائع والرقم الضريبي والتاريخ بتوقيت الرياض والإجمالي والضريبة والمبلغ قبل الضريبة لكل فاتورة، مع التنبيهات والفواتير المكررة وإجمالي كل مورد وملخص. لا يُرفع أي ملف.</p>
+  <div class="zq-row">
+    <label class="btnlike" for="scanFiles">Pick invoices (images or PDFs)<input id="scanFiles" type="file" accept="image/*,.pdf,application/pdf" multiple></label>
+  </div>
+  <p class="muted" id="scanLimit">Free: 10 invoices (files or PDF pages) per batch. Pele360 Pro: up to 500.</p>
+  <p class="muted">Best results: the whole QR in the picture, in focus, not cut off. The values come from the QR itself, so they are what the seller encoded; check them against the printed invoice. Nothing is uploaded.</p>
+  <div id="scanOut"></div>
+  <div id="scanPro"></div>
+</div>
+
 <div class="card">
   <b>What a ZATCA QR holds</b>
   <p>The QR text is Base64. Decoded, it is a row of fields, each written as 1 byte for the tag number, 1 byte for the length, then the value. The length counts UTF-8 <i>bytes</i>, not letters, so an Arabic letter usually counts as 2: counting letters instead is a common mistake in home-made QR codes.</p>
@@ -129,7 +142,7 @@ button.ghost { background: transparent; color: var(--accent-text); border: 1px s
   <p>Writing Arabic prompts for AI? See the <a href="../arabic-token-tax/">Arabic Token Tax</a> (Arabic uses about 1.28x the tokens of English on GPT-5-family models) and the <a href="../ai-chatbot-cost/">AI Chatbot Cost Calculator</a>.</p>
   <a class="btn" href="../">See today's fastest-rising GitHub projects</a>
 </div>
-<p class="muted">Not affiliated with or endorsed by ZATCA (Zakat, Tax and Customs Authority). QR drawing: qrcode-generator (MIT). Photo reading: jsQR (Apache-2.0).</p>
+<p class="muted">Not affiliated with or endorsed by ZATCA (Zakat, Tax and Customs Authority). QR drawing: qrcode-generator (MIT). Photo reading: jsQR (Apache-2.0). PDF pages: pdf.js (Apache-2.0).</p>
 </main>
 <!-- chrome:footer --><footer class='site-footer'><div class='inner'><div><a class='brand' href='../'><svg viewBox='0 0 64 64' aria-hidden='true'><defs><linearGradient id='lg-f' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#2743E3'/><stop offset='1' stop-color='#6247F0'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(#lg-f)'/><circle cx='32' cy='32' r='20' fill='none' stroke='#fff' stroke-width='4'/><circle cx='32' cy='32' r='9' fill='none' stroke='#fff' stroke-width='3' opacity='.7'/><path d='M32 32 L47 19' stroke='#fff' stroke-width='4' stroke-linecap='round'/><circle cx='32' cy='32' r='3.5' fill='#fff'/></svg><span>Opportunity Radar</span></a><p>Fast-rising GitHub projects, scored for the money-making gaps around them, plus free AI cost tools. Rescans itself every 5 hours.</p><p><a href='../data.json'>data.json</a> · <a href='../feed.xml'>RSS feed</a> · <a href='https://htoomee.gumroad.com/l/leumxa'>Solo Business Skill Pack</a></p><p><b>Done for you:</b> <a href='../services/'>WhatsApp AI assistant &amp; website support bot</a> · <a href='../services/demo/'>live demo</a></p></div><div><h4>Free tools</h4><div class='links'><a href='../llm-cost-calculator/'>LLM API Cost Calculator</a><a href='../token-counter/'>Token Counter &amp; Prompt Cost Estimator</a><a href='../model-picker/'>Which AI Model? Model Picker</a><a href='../api/'>LLM Prices API (JSON) + MCP server</a><a href='../arabic-token-tax/'>Arabic Token Tax (measured)</a><a href='../ai-chatbot-cost/'>AI Chatbot Cost Calculator</a><a href='../ai-content-cost/'>AI Content Cost Calculator</a><a href='../ai-translation-cost/'>AI Translation Cost Calculator</a><a href='../ai-agent-cost/'>AI Agent Cost Calculator</a><a href='../rag-cost-calculator/'>RAG Cost Calculator</a><a href='../feasibility-calculator/'>Feasibility Study Calculator</a><a href='../zatca-qr/'>ZATCA QR Code Checker &amp; Generator</a><a href='../zatca-wave-25/'>ZATCA e-invoicing Wave 25 Checker</a><a href='../amount-in-words/'>Amount in Words: Arabic &amp; English (Tafqit)</a><a href='../remove-tashkeel/'>Remove Tashkeel: Arabic Diacritics Remover</a><a href='../fix-arabic-text/'>Fix Garbled Arabic Text &amp; CSV for Excel</a><a href='../arabic-reshaper/'>Arabic Reshaper for Photoshop, Premiere &amp; Unity</a></div></div></div><div class='legal'>Estimates and ideas to research, not income promises or financial advice. Not affiliated with GitHub, Anthropic, OpenAI or Google.</div></footer><!-- /chrome:footer -->
 <script src="zatca.js"></script>
@@ -138,5 +151,7 @@ button.ghost { background: transparent; color: var(--accent-text); border: 1px s
 <script src="../assets/pro-core.js"></script>
 <script src="../assets/pro.js"></script>
 <script src="bulk.js"></script>
+<script src="../assets/zip.js"></script>
+<script src="scan.js"></script>
 </body>
 </html>
