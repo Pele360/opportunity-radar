@@ -10,6 +10,9 @@
 // 2026-11-18, Google's mid-size model) and Gemini 4 Hydrogen (USD 1.50/7.50) added 2026-12-15 from the same Vertex AI page
 // (global endpoint). Third-party trackers report Gemini 4 Argon retiring on 2026-12-15; Google's pages don't say so yet, so
 // the row stays until an official source confirms. Every price is editable in the UI.
+// Re-checked 2026-12-22: Claude rows unchanged; Claude Opus 5.6 (USD 4/20), Sonnet 5.6 (USD 2/10) and Mythos 5.2 (USD 8/40)
+// added from Anthropic's pricing docs. GPT-6.x rows unchanged (OpenAI pricing page). Gemini 3.8 Flash, 4 Carbon, Neon and
+// Hydrogen unchanged on Google's pricing page (Flash still doubles on 2027-01-01); Gemini 4 Argon not re-checked.
 // size = the provider's own positioning of the model (flagship / balanced / fast); used by the model picker.
 // AFTER EDITING: run `node tools/prerender/prerender.mjs` (copies the numbers into the tool pages' HTML for non-JS
 // crawlers; the "Prerender check" workflow fails if you forget), `node tools/api/build-api.mjs` (public JSON price
@@ -19,7 +22,7 @@
 // by itself on that date (so stale snapshots stay right). When the date passes, move the new price into input/output
 // and delete next.
 // o200k = OpenAI model that tiktoken maps to the o200k_base encoding (GPT-5 family); only these rows get the exact count.
-const PRICES_CHECKED = "2026-12-15";
+const PRICES_CHECKED = "2026-12-22";
 const PRESETS = [
   { provider: "Anthropic", model: "Claude Fable 5.2", input: 8, output: 40, size: "flagship" },
   { provider: "Anthropic", model: "Claude Opus 5.5", input: 4, output: 20, size: "flagship" },
@@ -38,6 +41,10 @@ const PRESETS = [
   { provider: "Google", model: "Gemini 4 Hydrogen", input: 1.5, output: 7.5, size: "fast" },
   { provider: "Google", model: "Gemini 3.8 Flash (to $1.50/$7.50 on 2027-01-01)", input: 0.75, output: 3.75, size: "fast",
     next: { from: "2027-01-01", input: 1.5, output: 7.5 } },
+  // Added 2026-12-22 from Anthropic's pricing docs. Appended at the end so the pages' default preset indexes stay the same.
+  { provider: "Anthropic", model: "Claude Opus 5.6", input: 4, output: 20, size: "flagship" },
+  { provider: "Anthropic", model: "Claude Sonnet 5.6", input: 2, output: 10, size: "balanced" },
+  { provider: "Anthropic", model: "Claude Mythos 5.2", input: 8, output: 40, size: "flagship" },
 ];
 const SOURCES = [
   ["Anthropic", "https://platform.claude.com/docs/en/about-claude/pricing"],

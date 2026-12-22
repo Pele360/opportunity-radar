@@ -4,8 +4,19 @@ Get current list prices per 1M input and output tokens for Claude (Anthropic), G
 models, sorted cheapest first, with an estimated monthly cost for your own workload. One row per model, as JSON, CSV
 or Excel, from the Apify API or as a tool for AI agents over MCP.
 
-**Price:** pay per result. Suggested: **$2 per 1,000 results** (one result = one model). A run that returns every
-model in the list (13 today) costs a few cents. The price that applies is the one shown on this Actor's Store page.
+**Price:** pay per result (one result = one model), as shown on this Actor's Store page. A run that returns every
+model in the list (19 today) costs a few cents.
+
+## Why this one
+
+- **Official prices, not a reseller's.** Every row is the provider's own list price, checked against Anthropic's,
+  OpenAI's and Google's pricing pages, with a link to that page in each row. Aggregator lists show what a reseller
+  charges, which can differ.
+- **Announced price changes come with a date.** When a provider has announced a change (for example Gemini 3.8
+  Flash doubling on 2027-01-01), the row's `note` says so, and the free JSON list carries it as data, so your
+  budget doesn't get a surprise.
+- **Your workload, ranked.** Give tokens per request and requests per month, and every model comes back with its
+  cost per request and per month, cheapest first.
 
 ## What it does
 
@@ -42,7 +53,7 @@ Input (every field is optional):
 An empty input `{}` returns every model, priced for 1,000 input + 500 output tokens per request at 10,000 requests
 a month. Set `requestsPerMonth` to `0` for prices only.
 
-Example output with `{}` (prices checked 2026-12-13; your run returns the current list):
+Example output with `{}` (prices checked 2026-12-22; your run returns the current list):
 
 | # | Provider | Model | Input $/1M | Output $/1M | $/month (est.) |
 |---|---|---|---|---|---|
@@ -50,7 +61,7 @@ Example output with `{}` (prices checked 2026-12-13; your run returns the curren
 | 2 | OpenAI | GPT-6 Luna | 0.10 | 0.50 | 3.50 |
 | 3 | Google | Gemini 3.8 Flash | 0.75 | 3.75 | 26.25 |
 | 4 | OpenAI | GPT-5.4 mini | 0.75 | 4.50 | 30.00 |
-| 5 | Anthropic | Claude Sonnet 5.5 | 2.00 | 10.00 | 70.00 |
+| 5 | OpenAI | GPT-6.1 Terra | 1.00 | 5.00 | 35.00 |
 
 One full row:
 
@@ -69,9 +80,9 @@ One full row:
   "estimatedMonthlyCostUsd": 22.5,
   "workload": { "inputTokensPerRequest": 2000, "outputTokensPerRequest": 500, "requestsPerMonth": 50000 },
   "officialPricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-  "pricesCheckedOn": "2026-12-13",
+  "pricesCheckedOn": "2026-12-22",
   "source": "live",
-  "fetchedAt": "2026-12-14T20:55:53+00:00"
+  "fetchedAt": "2026-12-22T12:00:00+00:00"
 }
 ```
 
@@ -153,7 +164,8 @@ As fresh as the date in `pricesCheckedOn`. If the published list can't be reache
 into it and marks every row `"source": "bundled"`. Always confirm on the official page before you commit spend.
 
 **Which models are included?**
-Current Claude, GPT and Gemini API models, 13 at the moment. Run with `{}` to see the full list.
+Current Claude, GPT and Gemini API models, 19 at the moment, including Claude Opus 5.6, Sonnet 5.6 and Mythos 5.2.
+Run with `{}` to see the full list.
 
 **Are batch, cached or long-context prices included?**
 No. The list has standard per-token prices only. A `note` field flags conditions, such as a prompt-size limit
@@ -171,3 +183,9 @@ model matches, nothing is returned and no results are charged.
 **Does it need an API key or send my data anywhere?**
 No key is needed. The only network request is a plain GET of the public price list. Your input stays in your Apify
 run.
+
+## More Actors by pele360
+
+- [GitHub Breakout Repos](https://apify.com/pele360/github-breakout-repos): fast-rising GitHub projects scored for momentum and money-making gaps.
+- [Arabic Text Normalizer](https://apify.com/pele360/arabic-text-normalizer): removes tashkeel and tatweel, unifies letter forms, for search and RAG.
+- [Document to Markdown with Arabic OCR](https://apify.com/pele360/arabic-english-document-to-markdown): PDF, Word, Excel and scans to clean Markdown for LLMs.
