@@ -16,6 +16,7 @@ on:
       - "docs/ai-translation-cost/**"
       - "docs/ai-agent-cost/**"
       - "docs/rag-cost-calculator/**"
+      - "docs/ai-document-summary-cost/**"
       - "docs/feasibility-calculator/**"
       - "tools/feasibility/**"
       - "docs/zatca-qr/**"

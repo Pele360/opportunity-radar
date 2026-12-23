@@ -72,6 +72,12 @@
       "blurb": "What AI answers from your own documents cost per question and per month, vs sending every document each time."
     },
     {
+      "name": "AI Document Summarization Cost Calculator",
+      "url": "ai-document-summary-cost/",
+      "icon": "Σ",
+      "blurb": "What it costs to summarize PDFs, reports, contracts or transcripts with AI, per document and per month."
+    },
+    {
       "name": "Feasibility Study Calculator",
       "url": "feasibility-calculator/",
       "icon": "F",

@@ -33,6 +33,7 @@ const PAGES = {
   "ai-translation-cost": ["preset", "per1k", "perMonth", "humanMonth", "share", "compare", "checked", "sources"],
   "ai-agent-cost": ["preset", "perTask", "perMonth", "humanMonth", "share", "largest", "compare", "checked", "sources"],
   "rag-cost-calculator": ["preset", "perQ", "perMonth", "allMonth", "humanMonth", "share", "sizes", "compare", "checked", "sources"],
+  "ai-document-summary-cost": ["preset", "perDoc", "perMonth", "humanMonth", "share", "docTok", "fit", "compare", "checked", "sources"],
   "feasibility-calculator": ["verdict", "rows", "cash"],
   "zatca-qr": ["readOut", "genOut"],
   "zatca-wave-25": ["result"],
