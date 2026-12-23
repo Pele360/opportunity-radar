@@ -14,6 +14,7 @@ on:
       - "doc-reader-actor/**"
       - "hijri-date-actor/**"
       - "llm-prices-actor/**"
+      - "llm-prices-index-actor/**"
       - "tafqit-actor/**"
       - "xirr-calculator-actor/**"
       - "zatca-qr-actor/**"
@@ -33,6 +34,7 @@ on:
       - "doc-reader-actor/**"
       - "hijri-date-actor/**"
       - "llm-prices-actor/**"
+      - "llm-prices-index-actor/**"
       - "tafqit-actor/**"
       - "xirr-calculator-actor/**"
       - "zatca-qr-actor/**"
@@ -53,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        actor: [ab-test-actor, apify-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor, tafqit-actor, xirr-calculator-actor, zatca-qr-actor]
+        actor: [ab-test-actor, apify-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor, llm-prices-index-actor, tafqit-actor, xirr-calculator-actor, zatca-qr-actor]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -82,6 +84,31 @@ jobs:
         working-directory: ${{ matrix.actor }}
         run: |
           if [ -d tests ]; then python3 -m pytest -q tests; else echo "no tests folder"; fi
+      # The index is a Server Actor: start it in Standby mode the way Apify does, call the HTTP and MCP
+      # endpoints, then do one normal run and count the dataset items. Uses Apify's local storage, no account.
+      - name: Server and normal run, end to end (LLM Prices Index)
+        if: matrix.actor == 'llm-prices-index-actor'
+        working-directory: ${{ matrix.actor }}
+        run: |
+          export APIFY_LOCAL_STORAGE_DIR="$RUNNER_TEMP/storage"
+          APIFY_META_ORIGIN=STANDBY ACTOR_WEB_SERVER_PORT=4321 python3 -m src > "$RUNNER_TEMP/server.log" 2>&1 &
+          pid=$!
+          for i in $(seq 1 40); do curl -sf -H 'x-apify-container-server-readiness-probe: 1' localhost:4321/ && break; sleep 1; done
+          check() { python3 -c "import json,sys; d=json.load(sys.stdin); ok=eval(sys.argv[1]); print(sys.argv[1], '->', ok); sys.exit(0 if ok else 1)" "$1"; }
+          curl -sf localhost:4321/health | check "d['status']=='ok' and d['models']>0"
+          curl -sf 'localhost:4321/prices?provider=Google&maxResults=2' | check "0<d['count']<=2 and all(r['provider']=='Google' for r in d['results'])"
+          curl -sf 'localhost:4321/cheapest?requestsPerMonth=5000' | check "d['result']['rank']==1"
+          curl -sf localhost:4321/changes | check "isinstance(d['announced'], list) and isinstance(d['observed'], list)"
+          curl -sf -X POST localhost:4321/mcp -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"cheapest_llm_model","arguments":{"provider":"Anthropic"}}}' \
+            | check "d['result']['structuredContent']['result']['provider']=='Anthropic'"
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'localhost:4321/prices?bogus=1')" = 400
+          kill $pid; cat "$RUNNER_TEMP/server.log"
+          mkdir -p "$APIFY_LOCAL_STORAGE_DIR/key_value_stores/default"
+          echo '{"provider":"Anthropic","maxResults":3}' > "$APIFY_LOCAL_STORAGE_DIR/key_value_stores/default/INPUT.json"
+          python3 -m src
+          n=$(find "$APIFY_LOCAL_STORAGE_DIR/datasets/default" -name '*.json' ! -name '__metadata__.json' | wc -l)
+          echo "dataset items: $n"; test "$n" = 3
       # The free browser page docs/zatca-qr/ ports this Actor's logic to JavaScript: check both agree
       # (vectors made by the Python code) and that a QR drawn by the page scans back to its payload.
       - name: Browser page matches the Actor (ZATCA QR)

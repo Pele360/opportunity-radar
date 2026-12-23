@@ -1,0 +1,21 @@
+{
+  "actorSpecification": 1,
+  "name": "llm-prices-index",
+  "title": "LLM Prices Index: Instant Claude, GPT & Gemini Price API + MCP",
+  "description": "Always-on, cached index of official Claude, GPT and Gemini API list prices per 1M tokens. Answers each HTTP or MCP request in milliseconds: filter, rank cheapest first, estimate monthly cost, look up one model, or see price changes. Pay per call.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "webServerSchema": "./openapi.json",
+  "webServerMcpPath": "/mcp",
+  "defaultMemoryMbytes": 256,
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 512,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}

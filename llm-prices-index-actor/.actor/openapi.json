@@ -1,0 +1,608 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LLM Prices Index",
+    "version": "1.0.0",
+    "description": "Official Claude, GPT and Gemini API list prices in USD per 1M tokens, served from an always-fresh cache. Send your Apify API token as a Bearer header. Charged endpoints bill one api-call event per successful call; errors and empty results are free."
+  },
+  "servers": [
+    {
+      "url": "https://pele360--llm-prices-index.apify.actor"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "apifyToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "PriceRow": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "sizeClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputUsdPer1M": {
+            "type": "number"
+          },
+          "outputUsdPer1M": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "costPerRequestUsd": {
+            "type": "number",
+            "nullable": true
+          },
+          "estimatedMonthlyCostUsd": {
+            "type": "number",
+            "nullable": true
+          },
+          "workload": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "inputTokensPerRequest": {
+                "type": "integer"
+              },
+              "outputTokensPerRequest": {
+                "type": "integer"
+              },
+              "requestsPerMonth": {
+                "type": "integer"
+              }
+            }
+          },
+          "officialPricingUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "pricesCheckedOn": {
+            "type": "string",
+            "nullable": true
+          },
+          "source": {
+            "type": "string"
+          },
+          "fetchedAt": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "apifyToken": []
+    }
+  ],
+  "paths": {
+    "/prices": {
+      "get": {
+        "operationId": "getPrices",
+        "summary": "Models filtered and ranked cheapest first (charged)",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "description": "Only return models from this provider. Case-insensitive. Use a comma for several, e.g. \"Anthropic, Google\". Current providers: Anthropic, OpenAI, Google. Leave empty for all.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modelContains",
+            "in": "query",
+            "required": false,
+            "description": "Only return models whose name or id contains this text, case-insensitive, e.g. \"claude\", \"gpt-5\", \"flash\", \"mini\". Leave empty for all.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sizeClass",
+            "in": "query",
+            "required": false,
+            "description": "Only return models in this size class. \"any\" returns all.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "any",
+                "flagship",
+                "balanced",
+                "fast"
+              ],
+              "default": "any"
+            }
+          },
+          {
+            "name": "maxInputPricePer1M",
+            "in": "query",
+            "required": false,
+            "description": "Drop models whose input (prompt) price is above this many US dollars per 1 million tokens, e.g. 3. Leave empty for no limit.",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "maxOutputPricePer1M",
+            "in": "query",
+            "required": false,
+            "description": "Drop models whose output (completion) price is above this many US dollars per 1 million tokens, e.g. 15. Leave empty for no limit.",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "inputTokensPerRequest",
+            "in": "query",
+            "required": false,
+            "description": "Average prompt size of one request, in tokens (roughly 750 English words per 1,000 tokens). Used with the other two workload fields to estimate cost per request and per month.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 1000
+            }
+          },
+          {
+            "name": "outputTokensPerRequest",
+            "in": "query",
+            "required": false,
+            "description": "Average response size of one request, in tokens.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 500
+            }
+          },
+          {
+            "name": "requestsPerMonth",
+            "in": "query",
+            "required": false,
+            "description": "How many requests you expect to send per month. Set to 0 to skip the cost estimate and get prices only.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 10000
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "description": "Order of the results, always cheapest first. \"monthlyCost\" uses the workload estimate; with no workload it ranks by input + output price per 1M tokens.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "monthlyCost",
+                "inputPrice",
+                "outputPrice"
+              ],
+              "default": "monthlyCost"
+            }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of models to return. A run is charged once, however many models it returns.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked models",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pricesCheckedOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "live, cache or bundled"
+                    },
+                    "refreshedAt": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PriceRow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (not charged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cheapest": {
+      "get": {
+        "operationId": "getCheapest",
+        "summary": "The cheapest model for the filters and workload (charged)",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "description": "Only return models from this provider. Case-insensitive. Use a comma for several, e.g. \"Anthropic, Google\". Current providers: Anthropic, OpenAI, Google. Leave empty for all.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modelContains",
+            "in": "query",
+            "required": false,
+            "description": "Only return models whose name or id contains this text, case-insensitive, e.g. \"claude\", \"gpt-5\", \"flash\", \"mini\". Leave empty for all.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sizeClass",
+            "in": "query",
+            "required": false,
+            "description": "Only return models in this size class. \"any\" returns all.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "any",
+                "flagship",
+                "balanced",
+                "fast"
+              ],
+              "default": "any"
+            }
+          },
+          {
+            "name": "maxInputPricePer1M",
+            "in": "query",
+            "required": false,
+            "description": "Drop models whose input (prompt) price is above this many US dollars per 1 million tokens, e.g. 3. Leave empty for no limit.",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "maxOutputPricePer1M",
+            "in": "query",
+            "required": false,
+            "description": "Drop models whose output (completion) price is above this many US dollars per 1 million tokens, e.g. 15. Leave empty for no limit.",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "inputTokensPerRequest",
+            "in": "query",
+            "required": false,
+            "description": "Average prompt size of one request, in tokens (roughly 750 English words per 1,000 tokens). Used with the other two workload fields to estimate cost per request and per month.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 1000
+            }
+          },
+          {
+            "name": "outputTokensPerRequest",
+            "in": "query",
+            "required": false,
+            "description": "Average response size of one request, in tokens.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 500
+            }
+          },
+          {
+            "name": "requestsPerMonth",
+            "in": "query",
+            "required": false,
+            "description": "How many requests you expect to send per month. Set to 0 to skip the cost estimate and get prices only.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 10000
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "description": "Order of the results, always cheapest first. \"monthlyCost\" uses the workload estimate; with no workload it ranks by input + output price per 1M tokens.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "monthlyCost",
+                "inputPrice",
+                "outputPrice"
+              ],
+              "default": "monthlyCost"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cheapest model, or null when none match (not charged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pricesCheckedOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "live, cache or bundled"
+                    },
+                    "refreshedAt": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PriceRow"
+                        }
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (not charged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/model": {
+      "get": {
+        "operationId": "getModel",
+        "summary": "One model by id (charged)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Model id, e.g. anthropic/claude-sonnet-5-5",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pricesCheckedOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "live, cache or bundled"
+                    },
+                    "refreshedAt": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "$ref": "#/components/schemas/PriceRow"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (not charged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such model (not charged)"
+          }
+        }
+      }
+    },
+    "/changes": {
+      "get": {
+        "operationId": "getChanges",
+        "summary": "Announced and observed price changes (charged)",
+        "responses": {
+          "200": {
+            "description": "Price changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pricesCheckedOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "live, cache or bundled"
+                    },
+                    "refreshedAt": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "announced": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "observed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Status (free)",
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pricesCheckedOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "live, cache or bundled"
+                    },
+                    "refreshedAt": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "models": {
+                      "type": "integer"
+                    },
+                    "lastRefreshError": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
