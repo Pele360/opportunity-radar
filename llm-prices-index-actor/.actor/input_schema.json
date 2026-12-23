@@ -1,0 +1,107 @@
+{
+  "title": "LLM Prices Index input (normal runs)",
+  "description": "For a normal run of the Actor. Most callers use the server instead: GET /prices with these same fields as URL parameters, or the /mcp endpoint. Filter Claude, GPT and Gemini API models by provider, name, size class and price, and estimate the monthly cost of a workload. Every field is optional; an empty input returns every model, cheapest first, priced for 1,000 input + 500 output tokens per request at 10,000 requests a month.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "provider": {
+      "title": "Provider",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Only return models from this provider. Case-insensitive. Use a comma for several, e.g. \"Anthropic, Google\". Current providers: Anthropic, OpenAI, Google. Leave empty for all."
+    },
+    "modelContains": {
+      "title": "Model name contains",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Only return models whose name or id contains this text, case-insensitive, e.g. \"claude\", \"gpt-5\", \"flash\", \"mini\". Leave empty for all."
+    },
+    "sizeClass": {
+      "title": "Size class",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "any",
+        "flagship",
+        "balanced",
+        "fast"
+      ],
+      "enumTitles": [
+        "Any",
+        "Flagship (most capable)",
+        "Balanced",
+        "Fast (cheapest per token)"
+      ],
+      "default": "any",
+      "description": "Only return models in this size class. \"any\" returns all."
+    },
+    "maxInputPricePer1M": {
+      "title": "Max input price (USD per 1M tokens)",
+      "type": "number",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Drop models whose input (prompt) price is above this many US dollars per 1 million tokens, e.g. 3. Leave empty for no limit."
+    },
+    "maxOutputPricePer1M": {
+      "title": "Max output price (USD per 1M tokens)",
+      "type": "number",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Drop models whose output (completion) price is above this many US dollars per 1 million tokens, e.g. 15. Leave empty for no limit."
+    },
+    "inputTokensPerRequest": {
+      "title": "Workload: input tokens per request",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "default": 1000,
+      "prefill": 1000,
+      "description": "Average prompt size of one request, in tokens (roughly 750 English words per 1,000 tokens). Used with the other two workload fields to estimate cost per request and per month."
+    },
+    "outputTokensPerRequest": {
+      "title": "Workload: output tokens per request",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "default": 500,
+      "prefill": 500,
+      "description": "Average response size of one request, in tokens."
+    },
+    "requestsPerMonth": {
+      "title": "Workload: requests per month",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "default": 10000,
+      "prefill": 10000,
+      "description": "How many requests you expect to send per month. Set to 0 to skip the cost estimate and get prices only."
+    },
+    "sortBy": {
+      "title": "Sort by (cheapest first)",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "monthlyCost",
+        "inputPrice",
+        "outputPrice"
+      ],
+      "enumTitles": [
+        "Estimated monthly cost for the workload",
+        "Input price per 1M tokens",
+        "Output price per 1M tokens"
+      ],
+      "default": "monthlyCost",
+      "description": "Order of the results, always cheapest first. \"monthlyCost\" uses the workload estimate; with no workload it ranks by input + output price per 1M tokens."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 50,
+      "prefill": 50,
+      "description": "Maximum number of models to return. A run is charged once, however many models it returns."
+    }
+  }
+}
