@@ -96,7 +96,7 @@ function fmtTime(minutes, lang) {
   const mm = minutes % 60;
   const h12 = ((h24 + 11) % 12) + 1;
   if (lang === 'ar') {
-    const part = h24 < 12 ? 'صباحاً' : (h24 < 17 ? 'ظهراً' : 'مساءً');
+    const part = h24 < 12 ? 'صباحاً' : (h24 < 15 ? 'ظهراً' : (h24 < 17 ? 'عصراً' : 'مساءً'));
     return `${h12}${mm ? `:${pad(mm)}` : ''} ${part}`;
   }
   return `${h12}${mm ? `:${pad(mm)}` : ''} ${h24 < 12 ? 'AM' : 'PM'}`;

@@ -88,7 +88,7 @@ async function sendSms({ to, body }, env = process.env, fetchImpl = globalThis.f
 }
 
 // endDelay: ms to wait before ending the session so the last sentence is heard (≈380 ms per word).
-function createApp({ clinic = loadClinic(), book, llm = createLlm(), env = process.env, now, log = console,
+function createApp({ clinic = loadClinic(), book, llm = createLlm(), env = process.env, now, log = console, SessionClass = Session,
   endDelay = (words) => Math.min(9000, 600 + words * 380) } = {}) {
   tracing.initTracing(env);
   const theBook = book || new Book(clinic, now ? { now } : {});
@@ -168,7 +168,7 @@ function createApp({ clinic = loadClinic(), book, llm = createLlm(), env = proce
       try { msg = JSON.parse(raw.toString()); } catch { return; }
       queue = queue.then(async () => {
         if (msg.type === 'setup') {
-          session = new Session({ clinic, book: theBook, from: msg.from, callSid: msg.callSid, llm, smsEnabled });
+          session = new SessionClass({ clinic, book: theBook, from: msg.from, callSid: msg.callSid, llm, smsEnabled });
           call = { callSid: msg.callSid, from: msg.from, startedAt: new Date().toISOString(), transcript: session.transcript, outcome: 'in-progress', lang: session.lang };
           calls.unshift(call);
           calls.splice(50);

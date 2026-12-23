@@ -56,6 +56,7 @@ const T = {
     cancelAsk: (svc, day, t) => `I found your ${svc} ${day} at ${t}. Shall I cancel it?`,
     cancelled: 'Your appointment is cancelled. Anything else?',
     kept: 'Okay, I\'ve kept your appointment. Anything else?',
+    stuck: 'Sorry, I\'m not following. You can say a time, ask me a question, or say "staff" to talk to a person.',
     emergency: (c) => `This sounds like an emergency. Please hang up now and call ${spell(c.emergencyNumber)} for an ambulance, or go to the nearest emergency room.`,
     handoff: 'Sure, I\'m connecting you to our staff now. One moment please.',
     bye: 'Thank you for calling. Goodbye!',
@@ -84,6 +85,7 @@ const T = {
     cancelAsk: (svc, day, t) => `لقيت موعدك ${svc} ${day} الساعة ${t}. ألغيه؟`,
     cancelled: 'تم إلغاء الموعد. تبي شي ثاني؟',
     kept: 'تمام، موعدك باقي. تبي شي ثاني؟',
+    stuck: 'المعذرة، ما فهمت عليك. تقدر تقول لي وقت، أو تسألني، أو تقول "موظف" وأحوّلك.',
     emergency: (c) => `يبدو أنها حالة طارئة. أغلق الخط الآن واتصل على ${spell(c.emergencyNumber)} للإسعاف، أو توجه لأقرب طوارئ.`,
     handoff: 'أبشر، بحولك الحين على الموظف. لحظة من فضلك.',
     bye: 'شكراً لاتصالك. في أمان الله!',
@@ -106,6 +108,10 @@ function findService(clinic, s) {
   return ordered.find((svc) => svc.keywords.some((k) => new RegExp(`(^| |ال|و)${k}`).test(s))) || null;
 }
 
+// Speech-to-text often drops the question mark, so question words count too.
+const QUESTION_START = /^(what|whats|when|where|which|who|why|how|is|are|do|does|did|can|could|will|would|should|any|كم|بكم|وين|متى|هل|ايش|وش|كيف|ليش|ليه|فيه|عندكم|تقبلون|يوجد)( |$)/;
+function isQuestion(raw, s) { return /[?؟]/.test(raw) || QUESTION_START.test(s); }
+
 const NAME_FILLERS = /^(my name is|the name is|name is|it'?s|this is|i am|i'm|for|patient is|اسمي|اسم المريض|الاسم|انا|باسم|اسمه|اسمها)\s+/i;
 
 // Words that mean the caller answered something else (a slot choice, yes/no), not a name.
@@ -125,6 +131,7 @@ class Session {
     this.stage = 'idle';
     this.draft = {};
     this.offered = [];
+    this.stuckTurns = 0;
     this.transcript = [];
     this.ended = null;
   }
@@ -175,36 +182,101 @@ class Session {
     }
 
     if (this.stage !== 'idle') {
-      out.intent = `continue_${this.stage}`;
-      await this.continueFlow(s, raw, out);
-      return this.finish(out);
+      return this.finish(await this.flowTurn(s, raw, out));
     }
 
     if (has(s, KW.cancel) || hasPart(s, KW.cancel)) { out.intent = 'cancel'; this.startCancel(out); return this.finish(out); }
     if (hasPart(s, KW.book)) { out.intent = 'book'; this.startBooking(s, out); return this.finish(out); }
 
-    const svc = findService(this.clinic, s);
-    if (has(s, KW.price)) { out.intent = 'faq_price'; say(svc ? L.price(svc, this.clinic) : L.prices(this.clinic)); return this.finish(out); }
-    if (hasPart(s, KW.hours)) { out.intent = 'faq_hours'; say(L.hours(this.clinic)); return this.finish(out); }
-    if (hasPart(s, KW.location)) { out.intent = 'faq_location'; say(L.location(this.clinic)); return this.finish(out); }
-    if (hasPart(s, KW.insurance)) { out.intent = 'faq_insurance'; say(L.insurance(this.clinic)); return this.finish(out); }
-    if (hasPart(s, KW.services)) { out.intent = 'faq_services'; say(L.services(this.clinic)); return this.finish(out); }
-    if (has(s, KW.bye) || hasPart(s, ['bye', 'مع السلامه'])) { out.intent = 'goodbye'; say(L.bye); out.end = { reason: 'completed' }; return this.finish(out); }
-    if (svc || parseDay(s, this.now(), this.clinic.timezoneOffsetMinutes)) { out.intent = 'book'; this.startBooking(s, out); return this.finish(out); }
+    if (this.answerFromProfile(s, out)) return this.finish(out);
+    if (this.isGoodbye(s)) { this.goodbye(out); return this.finish(out); }
+    if (findService(this.clinic, s) || parseDay(s, this.now(), this.clinic.timezoneOffsetMinutes)) { out.intent = 'book'; this.startBooking(s, out); return this.finish(out); }
 
-    // Open question: let the LLM answer strictly from the clinic profile, else offer the menu.
+    if (raw && await this.answerFromModel(raw, out)) return this.finish(out);
     out.intent = 'open_question';
-    if (this.llm && raw) {
-      try {
-        const answer = await this.llm.answer(raw, this.lang, this.clinic);
-        if (answer && answer.handoff) { out.intent = 'llm_handoff'; say(L.handoff); out.end = { reason: 'llm_unsure', summary: this.summary() }; return this.finish(out); }
-        if (answer && answer.text) { say(answer.text); return this.finish(out); }
-      } catch (err) {
-        out.actions.push({ type: 'log', level: 'warn', message: `llm failed: ${err.message}` });
-      }
-    }
     say(L.help);
     return this.finish(out);
+  }
+
+  isGoodbye(s) { return has(s, KW.bye) || hasPart(s, ['bye', 'مع السلامه']); }
+
+  goodbye(out) {
+    out.intent = 'goodbye';
+    out.replies.push(this.t().bye);
+    out.end = { reason: 'completed' };
+  }
+
+  // Prices, hours, location, insurance and services come from the clinic profile, never from a model.
+  answerFromProfile(s, out) {
+    const L = this.t();
+    const c = this.clinic;
+    const svc = findService(c, s);
+    const answer = (intent, text) => { out.intent = intent; out.replies.push(text); return true; };
+    if (has(s, KW.price)) return answer('faq_price', svc ? L.price(svc, c) : L.prices(c));
+    if (hasPart(s, KW.hours)) return answer('faq_hours', L.hours(c));
+    if (hasPart(s, KW.location)) return answer('faq_location', L.location(c));
+    if (hasPart(s, KW.insurance)) return answer('faq_insurance', L.insurance(c));
+    if (hasPart(s, KW.services)) return answer('faq_services', L.services(c));
+    return false;
+  }
+
+  // Open question: the model answers strictly from the clinic profile, or hands the call to staff.
+  async answerFromModel(raw, out) {
+    if (!this.llm) return false;
+    out.intent = 'open_question';
+    try {
+      const answer = await this.llm.answer(raw, this.lang, this.clinic);
+      if (answer && answer.handoff) { out.intent = 'llm_handoff'; out.replies.push(this.t().handoff); out.end = { reason: 'llm_unsure', summary: this.summary() }; return true; }
+      if (answer && answer.text) { out.replies.push(answer.text); return true; }
+    } catch (err) {
+      out.actions.push({ type: 'log', level: 'warn', message: `llm failed: ${err.message}` });
+    }
+    return false;
+  }
+
+  // A turn in the middle of a booking or cancellation. The caller may leave or ask something else.
+  async flowTurn(s, raw, out) {
+    const before = this.stage;
+    if (this.isGoodbye(s)) { this.stage = 'idle'; this.draft = {}; this.goodbye(out); return out; }
+    const picksSomething = before === 'book_time' && (this.pickOffered(s) ?? parseTime(s)) !== null;
+    if (isQuestion(raw, s) && !picksSomething && before !== 'book_service' && !parseDay(s, this.now(), this.clinic.timezoneOffsetMinutes)) {
+      if (this.answerFromProfile(s, out) || await this.answerFromModel(raw, out)) {
+        this.stuckTurns = 0;
+        if (!out.end) out.replies.push(this.reprompt()); // then go back to where we were
+        return out;
+      }
+    }
+    const known = Object.keys(this.draft).length;
+    out.intent = `continue_${before}`;
+    await this.continueFlow(s, raw, out);
+    const moved = this.stage !== before || Object.keys(this.draft).length > known;
+    this.stuckTurns = moved ? 0 : this.stuckTurns + 1;
+    out.stuckTurns = this.stuckTurns;
+    if (this.stuckTurns === 2) out.replies = [this.t().stuck];
+    if (this.stuckTurns >= 3) {
+      executeTool('transfer_to_staff', { reason: 'no_progress' }, () => ({ ok: true }), 'End the AI session; Twilio dials the front desk');
+      out.replies = [this.t().handoff];
+      out.end = { reason: 'caller_request', cause: 'no_progress', summary: this.summary() };
+    }
+    return out;
+  }
+
+  // The question the caller still has to answer, without calling any tool again.
+  reprompt() {
+    const L = this.t();
+    const d = this.draft;
+    switch (this.stage) {
+      case 'book_service': return L.askService(this.clinic);
+      case 'book_day': return L.askDay;
+      case 'book_time': return L.offer(this.dayLabel(d.date), this.offered.map((m) => fmtTime(m, this.lang)));
+      case 'book_name': return L.askName;
+      case 'book_confirm': return L.confirm(this.svcLabel(d.serviceId), this.dayLabel(d.date), fmtTime(d.minutes, this.lang), d.name);
+      case 'cancel_confirm': {
+        const a = this.book.items.find((x) => x.id === this.cancelId);
+        return L.cancelAsk(this.svcLabel(a.serviceId), this.dayLabel(a.date), fmtTime(a.minutes, this.lang));
+      }
+      default: return '';
+    }
   }
 
   finish(out) {
@@ -249,9 +321,15 @@ class Session {
         const msg = this.book.openingHours(d.date) ? L.full(this.dayLabel(d.date)) : L.closedOn(this.dayLabel(d.date));
         if (!nextDay) { delete d.date; say(msg); return this.next(out); }
         d.date = nextDay;
-        delete d.wanted;
         say(msg);
-        return this.next(out);
+        if (d.wanted === undefined) return this.next(out);
+        // Keep the time the caller asked for, but let them agree to the new day first.
+        this.offered = executeTool('suggest_nearest_slots', { date: nextDay, wanted: d.wanted }, () => this.book.nearestSlots(nextDay, d.wanted, 3),
+          'Find the free times closest to the one the caller asked for');
+        delete d.wanted;
+        this.stage = 'book_time';
+        say(L.offer(this.dayLabel(nextDay), this.offered.map((m) => fmtTime(m, this.lang))));
+        return;
       }
       if (d.wanted !== undefined) {
         if (free.includes(d.wanted)) { d.minutes = d.wanted; return this.next(out); }
@@ -306,13 +384,14 @@ class Session {
         if (day && day !== d.date) { d.date = day; this.offered = []; }
         const picked = this.pickOffered(s);
         const time = picked ?? parseTime(s);
-        if (time === null) { return this.next(out); }
+        if (time === null && this.offered.length) { out.replies.push(this.reprompt()); return; }
+        if (time === null) return this.next(out);
         d.wanted = time;
         return this.next(out);
       }
       case 'book_name': {
         const name = extractName(raw);
-        if (!name) { out.replies.push(L.askName); return; }
+        if (!name || isQuestion(raw, s)) { out.replies.push(L.askName); return; }
         d.name = name;
         return this.next(out);
       }

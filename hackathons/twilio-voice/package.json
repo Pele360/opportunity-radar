@@ -11,7 +11,9 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test test/*.test.js",
-    "simulate": "node scripts/simulate.js"
+    "simulate": "node scripts/simulate.js",
+    "demo:before": "SENTRY_RELEASE=voice-desk@before node scripts/simulate.js --before --clock=2026-12-24T07:00:00Z",
+    "demo:after": "SENTRY_RELEASE=voice-desk@after node scripts/simulate.js --clock=2026-12-24T07:00:00Z"
   },
   "dependencies": {
     "@sentry/node": "^11.28.0",

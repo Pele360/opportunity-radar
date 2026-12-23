@@ -1,0 +1,56 @@
+# Manual only. Plays the scripted calls twice (old agent, fixed agent) with an open-weight model running on the
+# runner itself, sends the traces to Sentry, and builds the demo video. Needs one repository secret: SENTRY_DSN.
+name: Voice agent Sentry demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: hackathons/twilio-voice
+    env:
+      LLM_BASE_URL: http://127.0.0.1:11434/v1
+      LLM_MODEL: gemma3:4b
+      LLM_TIMEOUT_MS: "60000"
+      SENTRY_RECORD_MESSAGES: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the Sentry secret
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: test -n "$SENTRY_DSN" || { echo "::error::Add the SENTRY_DSN repository secret first"; exit 1; }
+      - run: npm ci
+      - run: npm test
+      - name: Start the open-weight model and load it once, so the first call is not a cold start
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          for i in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version && break; sleep 1; done
+          ollama pull "$LLM_MODEL"
+          ollama run "$LLM_MODEL" "Say ok"
+      - name: Old agent, then fixed agent, same scripted calls
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          npm run demo:before -- --save=before.json
+          npm run demo:after -- --save=after.json
+      - name: Demo video
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core ffmpeg
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node demo/make-video.js before.json after.json demo.webm
+          ffmpeg -y -loglevel error -i demo.webm -c:v libx264 -pix_fmt yuv420p -crf 24 demo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-agent-demo
+          path: |
+            hackathons/twilio-voice/before.json
+            hackathons/twilio-voice/after.json
+            hackathons/twilio-voice/demo.mp4
