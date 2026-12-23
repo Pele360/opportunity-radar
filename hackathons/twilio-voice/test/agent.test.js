@@ -24,11 +24,11 @@ test('Arabic caller books, and a taken slot gets the nearest alternatives', asyn
   let out = await s.handle('السلام عليكم ابي احجز موعد كشف اطفال يوم الخميس الساعة خمس العصر');
   assert.equal(out.lang, 'ar');
   assert.match(out.replies[0], /الساعة 5 مساءً محجوزة/);
-  assert.match(out.replies[0], /4:30 ظهراً أو 5:30 مساءً/);
+  assert.match(out.replies[0], /4:30 عصراً أو 5:30 مساءً/);
   out = await s.handle('الأول');
   assert.match(out.replies[0], /اسم المريض/);
   out = await s.handle('اسمي محمد العتيبي');
-  assert.match(out.replies[0], /كشف أطفال، يوم الخميس الساعة 4:30 ظهراً، باسم محمد العتيبي/);
+  assert.match(out.replies[0], /كشف أطفال، يوم الخميس الساعة 4:30 عصراً، باسم محمد العتيبي/);
   out = await s.handle('ايه أكد');
   assert.match(out.replies[0], /تم الحجز/);
   assert.equal(s.book.items[1].time, '16:30');
