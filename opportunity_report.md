@@ -3,86 +3,86 @@
 Score = momentum + ecosystem angle + commercial gap. 60+ is worth a close look.
 
 ## walidboulanouar/freefall - Score: 90/100
-- Stars: 41930 | 4658.9 stars/day | Found via: New repos, last 30 days
+- Stars: 42228 | 4692.0 stars/day | Found via: New repos, last 30 days
 - What it is: The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.
-- Why it scored: explosive growth (4659 stars/day); rich ecosystem angle (agent, mcp, claude, llm); very new (early-mover window)
+- Why it scored: explosive growth (4692 stars/day); rich ecosystem angle (agent, mcp, claude, llm); very new (early-mover window)
 - Money angles: Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad); Offer $150-$500 'install + customize for your team' setup service; Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs
 - Link: https://github.com/walidboulanouar/freefall
 
 ## BaaRai/ARTEX - Score: 90/100
-- Stars: 51014 | 671.2 stars/day | Found via: AI repos, last 90 days
+- Stars: 51229 | 674.1 stars/day | Found via: AI repos, last 90 days
 - What it is: ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.
-- Why it scored: explosive growth (671 stars/day); rich ecosystem angle (agent, mcp, automation, llm); no official site yet (gap for guides/tools)
+- Why it scored: explosive growth (674 stars/day); rich ecosystem angle (agent, mcp, automation, llm); no official site yet (gap for guides/tools)
 - Money angles: Sell a $29 'Run it safely on your own lab' setup guide + hardened config (Gumroad); Offer $300-$1,500 fixed-price 'AI pentest report for your own app' service (authorized targets only); Sell a $15-$39 asset/effect pack made with it
 - Link: https://github.com/BaaRai/ARTEX
 
 ## ccch1mneyyy/dsh-Go - Score: 90/100
-- Stars: 73220 | 1241.0 stars/day | Found via: Agent/MCP ecosystem
+- Stars: 74191 | 1236.5 stars/day | Found via: Agent/MCP ecosystem
 - What it is: dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电脑。
-- Why it scored: explosive growth (1241 stars/day); rich ecosystem angle (agent, claude, llm, plugin); very new (early-mover window)
+- Why it scored: explosive growth (1237 stars/day); rich ecosystem angle (agent, claude, llm, plugin); very new (early-mover window)
 - Money angles: Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad); Offer $150-$500 'install + customize for your team' setup service; Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs
 - Link: https://github.com/ccch1mneyyy/dsh-Go
 
 ## microsoft/FreeHand - Score: 90/100
-- Stars: 14442 | 401.2 stars/day | Found via: Agent/MCP ecosystem
+- Stars: 14480 | 391.4 stars/day | Found via: Agent/MCP ecosystem
 - What it is: The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word p
-- Why it scored: explosive growth (401 stars/day); rich ecosystem angle (agent, workflow, llm); very new (early-mover window)
+- Why it scored: explosive growth (391 stars/day); rich ecosystem angle (agent, workflow, llm); very new (early-mover window)
 - Money angles: Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs; Offer $200-$1,000 done-for-you setup on a client's machine or server
 - Link: https://github.com/microsoft/FreeHand
 
 ## patch-gg/pixelfx - Score: 90/100
-- Stars: 13912 | 257.6 stars/day | Found via: Agent/MCP ecosystem
+- Stars: 13947 | 253.6 stars/day | Found via: Agent/MCP ecosystem
 - What it is: 244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.
-- Why it scored: explosive growth (258 stars/day); rich ecosystem angle (agent, skill, claude, plugin); very new (early-mover window)
+- Why it scored: explosive growth (254 stars/day); rich ecosystem angle (agent, skill, claude, plugin); very new (early-mover window)
 - Money angles: Sell a $15-$39 asset/effect pack made with it; Offer custom asset commissions on Fiverr using the tool; Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)
 - Link: https://github.com/patch-gg/pixelfx
 
 ## wangzan101/Mika - Score: 90/100
-- Stars: 12076 | 219.6 stars/day | Found via: Agent/MCP ecosystem
+- Stars: 12088 | 219.8 stars/day | Found via: Agent/MCP ecosystem
 - What it is: An on-device AI agent for Android that operates apps and the web to get things done for you.
 - Why it scored: explosive growth (220 stars/day); rich ecosystem angle (agent, automation, llm); very new (early-mover window)
 - Money angles: Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs; Offer $200-$1,000 done-for-you setup on a client's machine or server; Sell $9-$19 premium template/widget packs for a specific niche (traders, streamers, devs)
 - Link: https://github.com/wangzan101/Mika
 
 ## wrong-nebula/sculta - Score: 85/100
-- Stars: 37027 | 1763.2 stars/day | Found via: New repos, last 30 days
+- Stars: 37205 | 1771.7 stars/day | Found via: New repos, last 30 days
 - What it is: A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server
-- Why it scored: explosive growth (1763 stars/day); ecosystem angle (agent, mcp); very new (early-mover window); no official site yet (gap for guides/tools)
+- Why it scored: explosive growth (1772 stars/day); ecosystem angle (agent, mcp); very new (early-mover window); no official site yet (gap for guides/tools)
 - Money angles: Sell a $15-$39 asset/effect pack made with it; Offer custom asset commissions on Fiverr using the tool; Offer a $500-$2,000 fixed-price 'speed up your hot path' audit using the tool (Upwork / X DMs)
 - Link: https://github.com/wrong-nebula/sculta
 
 ## the-shop/mitnc - Score: 85/100
-- Stars: 23654 | 5913.5 stars/day | Found via: New repos, last 30 days
+- Stars: 23837 | 5959.2 stars/day | Found via: New repos, last 30 days
 - What it is: MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthropic, PBC
-- Why it scored: explosive growth (5914 stars/day); ecosystem angle (claude); very new (early-mover window); no official site yet (gap for guides/tools)
+- Why it scored: explosive growth (5959 stars/day); ecosystem angle (claude); very new (early-mover window); no official site yet (gap for guides/tools)
 - Money angles: Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad); Offer $150-$500 'install + customize for your team' setup service; No official site: launch an SEO guide/docs site and capture search traffic
 - Link: https://github.com/the-shop/mitnc
 
 ## alesha-pro/llm.asm - Score: 85/100
-- Stars: 9452 | 337.6 stars/day | Found via: New repos, last 30 days
+- Stars: 9461 | 326.2 stars/day | Found via: New repos, last 30 days
 - What it is: Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s
-- Why it scored: explosive growth (338 stars/day); ecosystem angle (llm); very new (early-mover window); no official site yet (gap for guides/tools)
+- Why it scored: explosive growth (326 stars/day); ecosystem angle (llm); very new (early-mover window); no official site yet (gap for guides/tools)
 - Money angles: Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs; Offer $200-$1,000 done-for-you setup on a client's machine or server; No official site: launch an SEO guide/docs site and capture search traffic
 - Link: https://github.com/alesha-pro/llm.asm
 
 ## erkamyaman/sleepytoken - Score: 85/100
-- Stars: 2623 | 174.9 stars/day | Found via: AI repos, last 90 days
+- Stars: 2644 | 165.2 stars/day | Found via: AI repos, last 90 days
 - What it is: Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.
-- Why it scored: very fast growth (175 stars/day); rich ecosystem angle (agent, claude, automation, llm); very new (early-mover window); no official site yet (gap for guides/tools)
+- Why it scored: very fast growth (165 stars/day); rich ecosystem angle (agent, claude, automation, llm); very new (early-mover window); no official site yet (gap for guides/tools)
 - Money angles: Offer a $500-$2,000 fixed-price 'speed up your hot path' audit using the tool (Upwork / X DMs); Publish a before/after benchmark case study and sell the prompts/workflow as a $19 pack; Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)
 - Link: https://github.com/erkamyaman/sleepytoken
 
 ## heydamir/unslop - Score: 85/100
-- Stars: 33344 | 606.3 stars/day | Found via: Agent/MCP ecosystem
+- Stars: 33415 | 607.5 stars/day | Found via: Agent/MCP ecosystem
 - What it is: A Claude skill that turns vibecoded, AI-looking UI into a designed interface
-- Why it scored: explosive growth (606 stars/day); ecosystem angle (skill, claude); very new (early-mover window); no official site yet (gap for guides/tools)
+- Why it scored: explosive growth (608 stars/day); ecosystem angle (skill, claude); very new (early-mover window); no official site yet (gap for guides/tools)
 - Money angles: Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad); Offer $150-$500 'install + customize for your team' setup service; No official site: launch an SEO guide/docs site and capture search traffic
 - Link: https://github.com/heydamir/unslop
 
 ## deepseek-ai/dsh-superagent-prototype - Score: 85/100
-- Stars: 25717 | 485.2 stars/day | Found via: Agent/MCP ecosystem
+- Stars: 25728 | 476.4 stars/day | Found via: Agent/MCP ecosystem
 - What it is: Towards a More Autonomous Agent System
-- Why it scored: explosive growth (485 stars/day); ecosystem angle (agent); very new (early-mover window); no official site yet (gap for guides/tools)
+- Why it scored: explosive growth (476 stars/day); ecosystem angle (agent); very new (early-mover window); no official site yet (gap for guides/tools)
 - Money angles: Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs; Offer $200-$1,000 done-for-you setup on a client's machine or server; No official site: launch an SEO guide/docs site and capture search traffic
 - Link: https://github.com/deepseek-ai/dsh-superagent-prototype
 
