@@ -90,7 +90,8 @@ async def run_server() -> None:
     index = PriceIndex(start, source=source, history=history if isinstance(history, list) else [])
 
     port = int(os.environ.get("ACTOR_WEB_SERVER_PORT") or os.environ.get("APIFY_CONTAINER_PORT") or 4321)
-    charger = make_charger(os.environ.get("APIFY_TOKEN"), os.environ.get("ACTOR_RUN_ID"))
+    charger = await asyncio.to_thread(make_charger, os.environ.get("APIFY_TOKEN"), os.environ.get("ACTOR_RUN_ID"),
+                                      event_name=EVENT_NAME)
     server = make_server(index, charger, port=port)
     serve_in_thread(server)
     Actor.log.info(f"Index serving on port {port} (prices checked {start.get('checked')}, source {source}).")
