@@ -172,6 +172,59 @@ const PCASES = [
   ["physio", "أبي أكلم موظف", "handover", ["human"], "ar"],
   ["physio", "هل عندكم مسبح علاجي؟", "handover", ["unknown"], "ar"],
   ["physio", "شكرا لك", "smalltalk", ["thanks"], "ar"],
+  ["store", "How long does delivery take?", "faq", ["shipping"], "en"],
+  ["store", "Do you deliver to Dubai?", "faq", ["shipping"], "en"],
+  ["store", "Do you ship to Kuwait?", "faq", ["shipping"], "en"],
+  ["store", "How much is shipping to Jeddah?", "faq", ["shipping"], "en"],
+  ["store", "Where is my order?", "faq", ["tracking"], "en"],
+  ["store", "When will my order arrive?", "faq", ["tracking"], "en"],
+  ["store", "Can I track my parcel?", "faq", ["tracking"], "en"],
+  ["store", "Where is my order? I paid for express shipping", "faq", ["tracking"], "en"],
+  ["store", "وين طلبي؟ صار له اسبوع في الشحن", "faq", ["tracking"], "ar"],
+  ["store", "What is your return policy?", "faq", ["returns"], "en"],
+  ["store", "Can I return a perfume?", "faq", ["returns"], "en"],
+  ["store", "I want to exchange the size", "faq", ["returns"], "en"],
+  ["store", "How much is the oud oil?", "faq", ["prices"], "en"],
+  ["store", "Do you have cash on delivery?", "faq", ["payment"], "en"],
+  ["store", "Can I pay by Apple Pay?", "faq", ["payment"], "en"],
+  ["store", "Do you have a discount code?", "faq", ["offers"], "en"],
+  ["store", "Can you gift wrap it?", "faq", ["gifts"], "en"],
+  ["store", "Can I get a sample first?", "faq", ["testers"], "en"],
+  ["store", "Where are you located?", "faq", ["location"], "en"],
+  ["store", "When do you close?", "faq", ["hours"], "en"],
+  ["store", "Is this oud safe for sensitive skin?", "handover", ["medical"], "en"],
+  ["store", "I'm pregnant, is this perfume ok?", "handover", ["medical"], "en"],
+  ["store", "I got a rash from the oil", "handover", ["medical"], "en"],
+  ["store", "The bottle arrived broken", "handover", ["complaint"], "en"],
+  ["store", "I got the wrong item", "handover", ["complaint"], "en"],
+  ["store", "My order never arrived", "handover", ["complaint"], "en"],
+  ["store", "The perfume is leaking", "handover", ["complaint"], "en"],
+  ["store", "I want a refund", "handover", ["complaint"], "en"],
+  ["store", "Can I talk to a real person?", "handover", ["human"], "en"],
+  ["store", "Do you sell hair mist?", "handover", ["unknown"], "en"],
+  ["store", "Do you have branches in Egypt?", "faq", ["location"], "en"],
+  ["store", "Do you sell watches?", "handover", ["unknown"], "en"],
+  ["store", "كم يوم يوصل الطلب؟", "faq", ["shipping"], "ar"],
+  ["store", "كم الشحن لجدة؟", "faq", ["shipping"], "ar"],
+  ["store", "توصلون الخليج؟", "faq", ["shipping"], "ar"],
+  ["store", "وين طلبي؟", "faq", ["tracking"], "ar"],
+  ["store", "ابي اتتبع شحنتي", "faq", ["tracking"], "ar"],
+  ["store", "أبي أبدل العطر", "faq", ["returns"], "ar"],
+  ["store", "ما هي سياسة الاسترجاع؟", "handover", ["complaint"], "ar"],
+  ["store", "عندكم كود خصم؟", "faq", ["offers"], "ar"],
+  ["store", "بكم دهن العود؟", "faq", ["prices"], "ar"],
+  ["store", "تقبلون الدفع عند الاستلام؟", "faq", ["payment"], "ar"],
+  ["store", "تغلفون هدايا؟", "faq", ["gifts"], "ar"],
+  ["store", "ابي عينة قبل اشتري", "faq", ["testers"], "ar"],
+  ["store", "ما هي ساعات العمل؟", "faq", ["hours"], "ar"],
+  ["store", "وصلني الطلب مكسور", "handover", ["complaint"], "ar"],
+  ["store", "ما وصلني طلبي", "handover", ["complaint"], "ar"],
+  ["store", "وصلني عطر غلط", "handover", ["complaint"], "ar"],
+  ["store", "عندي حساسية من العطور", "handover", ["medical"], "ar"],
+  ["store", "هل البخور آمن للحامل؟", "handover", ["medical"], "ar"],
+  ["store", "أبي أكلم موظف", "handover", ["human"], "ar"],
+  ["store", "هل تبيعون ساعات؟", "handover", ["unknown"], "ar"],
+  ["store", "السلام عليكم", "smalltalk", ["greeting"], "ar"],
 ];
 for (const [prof, q, kind, ids, lang] of PCASES) {
   const r = bot.answer(q, prof);
@@ -179,13 +232,18 @@ for (const [prof, q, kind, ids, lang] of PCASES) {
   check("[" + prof + "] " + JSON.stringify(q), r.kind === kind && r.ids.join(",") === ids.join(",") && r.lang === lang,
     "want " + kind + " " + ids.join(",") + " " + lang + ", got " + got);
   for (const rep of r.replies) {
-    const arabic = /[\u0621-\u064A]/.test(rep.text.replace(/Apple Pay|SAR|mada|Visa|Mastercard|HydraFacial/g, ""));
+    const arabic = /[\u0621-\u064A]/.test(rep.text.replace(/Apple Pay|SAR|mada|Visa|Mastercard|HydraFacial|WELCOME10|GCC/g, ""));
     check("[" + prof + "] reply language " + JSON.stringify(q), lang === "ar" ? arabic : !arabic, rep.text.slice(0, 40));
   }
 }
 // The default (no profile, or an unknown one) is still the dental clinic.
 check("default profile is dental", bot.answer("How much is a cleaning?").ids.join() === "prices" && bot.answer("How much is a cleaning?", "nope").replies[0].text.includes("cleaning"));
 check("profiles answer differently", bot.answer("How much is it?", "skin").replies[0].text !== bot.answer("How much is it?", "physio").replies[0].text);
+check("store answers differently", bot.answer("How much is it?", "store").replies[0].text !== bot.answer("How much is it?").replies[0].text);
+// The store never answers a damaged, wrong or missing order from the FAQ, whatever else the message says.
+for (const q of ["My order arrived damaged, how do I return it?", "Wrong item delivered, can I exchange it?", "وصل الطلب ناقص وابي ابدل", "الطلب ما وصل وين طلبي"]) {
+  check("[store] order problem goes to a person: " + q, bot.answer(q, "store").ids.join() === "complaint", bot.answer(q, "store").ids.join());
+}
 
 // Every entry has a complete answer in both languages and a topic label.
 for (const e of Object.values(bot.PROFILES).flatMap((P) => [...P.FAQ, ...P.GUARDS])) {

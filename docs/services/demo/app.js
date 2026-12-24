@@ -1,5 +1,5 @@
 // Chat UI for the demo support assistant (logic in bot.js). Runs on the visitor's device; sends nothing.
-// Three made-up businesses share one engine; ?b=skin or ?b=physio opens that one (default: dental).
+// Four made-up businesses share one engine; ?b=skin, ?b=physio or ?b=store opens that one (default: dental).
 (function () {
   "use strict";
   var bot = window.SupportDemo, log = document.getElementById("log"), form = document.getElementById("send"),

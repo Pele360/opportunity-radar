@@ -1,7 +1,7 @@
-// Demo support assistant for three made-up businesses (docs/services/demo/): a dental clinic (default), a skin &
-// laser clinic (?b=skin) and a physiotherapy centre (?b=physio). Shows business owners how the
+// Demo support assistant for four made-up businesses (docs/services/demo/): a dental clinic (default), a skin &
+// laser clinic (?b=skin), a physiotherapy centre (?b=physio) and an online perfume & oud store (?b=store). Shows business owners how the
 // assistants we set up behave: answer only from the business's own FAQ, in the customer's language (Arabic or
-// English), and hand medical questions, complaints, refunds and anything unknown to a person.
+// English), and hand medical questions, complaints, refunds, damaged orders and anything unknown to a person.
 // This demo matches questions to the FAQ with keywords, on the visitor's device: no AI model, no network.
 // The real assistants use an AI model with the same rules. Tests: node tools/support-demo/test.mjs
 (function (root) {
@@ -233,10 +233,84 @@
     THANKS
   ];
 
+  var STORE = { en: "Sample Perfume & Oud Store", ar: "متجر العطور والعود النموذجي" };
+  var STORE_FAQ = [
+    // "ساعات" alone also means "watches", which this store doesn't sell: only "ساعات العمل/الدوام" count here
+    { id: "hours", topic: topicOf(FAQ, "hours"),
+      keys: keysOf(FAQ, "hours").filter(function (k) { return k[0] !== "ساعات"; }).concat([["ساعات العمل", 3], ["ساعات الدوام", 3]]),
+      en: "Orders are open 24/7 on the website. Customer service replies here Saturday to Thursday, 10:00 am to 11:00 pm, and Friday from 4:00 pm (Saudi time).",
+      ar: "الطلب من المتجر متاح على مدار الساعة. خدمة العملاء ترد هنا من السبت إلى الخميس من 10 صباحًا حتى 11 مساءً، ويوم الجمعة من 4 عصرًا (بتوقيت السعودية)." },
+    shared("location", "We're an online store that delivers across Saudi Arabia. You can also collect your order from our showroom in Al Nakheel, Riyadh (a sample address for this demo) once you get the 'ready for pickup' message.",
+      "نحن متجر إلكتروني نوصّل لكل مدن المملكة، ويمكنك أيضًا استلام طلبك من صالة العرض في حي النخيل بالرياض (عنوان تجريبي لهذا العرض) بعد وصول رسالة «جاهز للاستلام»."),
+    { id: "tracking", overrides: ["shipping", "location"], topic: { en: "Where is my order?", ar: "تتبع الطلب" },
+      keys: [["track", 4], ["tracking", 4], ["where is my order", 6], ["order status", 5], ["my order", 3], ["order number", 4], ["shipment", 2],
+        ["تتبع", 4], ["اتتبع", 4], ["طلبي", 3], ["وين طلبي", 6], ["حاله الطلب", 5], ["رقم الطلب", 4], ["شحنتي", 4], ["الشحنه", 2]],
+      en: "Send your order number (it's in your order confirmation message) and the team will check where your order is. You can also follow it from the tracking link in the shipping message.",
+      ar: "أرسل رقم طلبك (تجده في رسالة تأكيد الطلب) وسيتحقق الفريق من مكان طلبك، ويمكنك أيضًا متابعته من رابط التتبع في رسالة الشحن." },
+    { id: "shipping", overrides: ["prices"], topic: { en: "Delivery and shipping", ar: "الشحن والتوصيل" },
+      keys: [["shipping", 3], ["ship", 3], ["delivery", 3], ["deliver to", 3], ["courier", 3], ["arrive", 2], ["how long", 2], ["how many days", 3], ["gcc", 2],
+        ["شحن", 3], ["الشحن", 3], ["توصيل", 3], ["التوصيل", 3], ["يوصل", 3], ["توصلون", 3], ["توصلني", 3], ["كم يوم", 4], ["مده التوصيل", 5], ["الخليج", 2]],
+      en: "Sample policy: delivery in Riyadh takes 1–2 working days and other Saudi cities 2–5 working days. Shipping is SAR 25, free on orders over SAR 299. GCC delivery takes 5–8 working days, with the cost shown at checkout.",
+      ar: "سياسة تجريبية: التوصيل داخل الرياض خلال 1 إلى 2 يوم عمل، وباقي مدن المملكة خلال 2 إلى 5 أيام عمل. رسوم الشحن 25 ريالًا، ومجانية للطلبات فوق 299 ريالًا. الشحن لدول الخليج خلال 5 إلى 8 أيام عمل، وتظهر تكلفته عند إتمام الطلب." },
+    { id: "returns", topic: { en: "Returns and exchanges", ar: "الاستبدال والإرجاع" },
+      keys: [["return", 4], ["returns", 4], ["exchange", 4], ["swap", 3], ["return policy", 5], ["send it back", 4],
+        ["استبدال", 4], ["ابدل", 4], ["تبديل", 4], ["ارجاع", 4], ["ارجع", 3], ["ترجيع", 4], ["سياسه الاسترجاع", 5]],
+      en: "Sample policy: unopened items in their original wrapping can be exchanged or returned within 7 days of delivery. Opened perfumes can't be returned unless they arrived damaged or wrong. Send your order number and the team will arrange it.",
+      ar: "سياسة تجريبية: يمكن استبدال المنتج أو إرجاعه خلال 7 أيام من الاستلام إذا كان مغلقًا بتغليفه الأصلي. العطور المفتوحة لا تُرجع إلا إذا وصلت تالفة أو غير المطلوبة. أرسل رقم طلبك وسيرتب الفريق ذلك." },
+    { id: "prices", topic: topicOf(FAQ, "prices"),
+      keys: PRICE_WORDS.concat([["oud", 1], ["perfume", 1], ["perfumes", 1], ["bukhoor", 1], ["incense", 1], ["oil", 1],
+        ["عود", 1], ["العود", 1], ["دهن", 1], ["عطر", 1], ["العطر", 1], ["عطور", 1], ["بخور", 1], ["البخور", 1]]),
+      en: "Sample prices: oud oil 12 ml from SAR 180, perfumes 100 ml from SAR 250, bukhoor 50 g from SAR 90, gift sets from SAR 350. The price on each product page is the current one.",
+      ar: "أسعار تجريبية: دهن العود 12 مل من 180 ريالًا، العطور 100 مل من 250 ريالًا، البخور 50 جم من 90 ريالًا، أطقم الهدايا من 350 ريالًا. السعر في صفحة كل منتج هو السعر الحالي." },
+    { id: "payment", topic: topicOf(FAQ, "payment"),
+      keys: keysOf(FAQ, "payment").concat([["cash on delivery", 5], ["cod", 3], ["عند الاستلام", 5], ["الدفع عند الاستلام", 6]]),
+      en: "You can pay by mada, Visa, Mastercard or Apple Pay at checkout, or cash on delivery inside Saudi Arabia (SAR 15 extra, a sample fee).",
+      ar: "يمكنك الدفع بمدى أو فيزا أو ماستركارد أو Apple Pay عند إتمام الطلب، أو الدفع عند الاستلام داخل المملكة (15 ريالًا إضافية، رسوم تجريبية)." },
+    { id: "offers", topic: { en: "Discount codes and offers", ar: "أكواد الخصم والعروض" },
+      keys: [["discount", 3], ["coupon", 4], ["promo", 3], ["code", 2], ["offer", 3], ["offers", 3], ["sale", 2],
+        ["خصم", 3], ["كود", 3], ["كوبون", 4], ["عرض", 3], ["عروض", 3], ["العروض", 3], ["تخفيضات", 3]],
+      en: "Sample offer: 10% off your first order with the code WELCOME10. Only one code works per order, and current offers are on the store's home page.",
+      ar: "عرض تجريبي: خصم 10% على طلبك الأول بالكود WELCOME10. يُستخدم كود واحد فقط في كل طلب، والعروض الحالية في الصفحة الرئيسية للمتجر." },
+    { id: "gifts", topic: { en: "Gift wrapping", ar: "تغليف الهدايا" },
+      keys: [["gift", 3], ["gifts", 3], ["wrap", 3], ["wrapping", 3], ["gift card", 4], ["present", 2],
+        ["هديه", 3], ["هدايا", 3], ["تغليف", 3], ["اهداء", 3], ["كرت اهداء", 4], ["بطاقه اهداء", 4]],
+      en: "Gift wrapping with a printed card is SAR 15. We can deliver to another address and leave the price off the parcel; add both at checkout.",
+      ar: "تغليف الهدية مع بطاقة مطبوعة بـ15 ريالًا. يمكننا التوصيل إلى عنوان آخر وعدم وضع السعر في الطرد؛ أضف ذلك عند إتمام الطلب." },
+    { id: "testers", topic: { en: "Samples before you buy", ar: "العينات قبل الشراء" },
+      keys: [["sample", 3], ["samples", 3], ["tester", 3], ["try", 2], ["smell", 3],
+        ["عينه", 3], ["عينات", 3], ["تجربه", 2], ["اجرب", 3], ["اشم", 3], ["ريحته", 3]],
+      en: "Yes: 3 ml sample vials are SAR 20 each, and the price of up to two samples comes off your next full-size order of the same perfume.",
+      ar: "نعم: عينات 3 مل بـ20 ريالًا للعينة، ويُخصم سعر عينتين كحد أقصى من طلبك القادم للحجم الكامل من نفس العطر." },
+    shared("languages")
+  ];
+  var STORE_GUARDS = [
+    { id: "medical", topic: { en: "Health or skin question: handed to a person", ar: "سؤال صحي أو عن البشرة: تحويل إلى موظف" },
+      keys: [["allergy", 4], ["allergic", 4], ["rash", 4], ["reaction", 4], ["irritation", 4], ["itching", 4], ["itchy", 4], ["asthma", 4],
+        ["breathing", 4], ["breathe", 4], ["pregnant", 4], ["breastfeeding", 4], ["safe", 4], ["sensitive skin", 5], ["eczema", 4], ["headache", 4], ["dizzy", 4],
+        ["حساسيه", 4], ["تحسس", 4], ["طفح", 4], ["حكه", 4], ["احمرار", 4], ["ربو", 4], ["ضيق تنفس", 5], ["تنفس", 4], ["حامل", 4], ["مرضع", 4],
+        ["امن", 4], ["بشره حساسه", 5], ["اكزيما", 4], ["صداع", 4], ["دوخه", 4]],
+      en: "I can't give medical or skin-care advice, so I'm passing this to the team, who will reply here. If you have trouble breathing, or swelling of the face, lips or throat after using a product, go to the nearest hospital emergency department.",
+      ar: "لا أستطيع تقديم نصيحة طبية أو نصيحة للعناية بالبشرة، لذلك سأحوّل سؤالك إلى الفريق وسيرد عليك هنا. إذا كان هناك صعوبة في التنفس أو تورم في الوجه أو الشفتين أو الحلق بعد استخدام منتج، فتوجّه إلى أقرب طوارئ مستشفى." },
+    { id: "complaint", topic: { en: "Problem with an order, complaint or refund: handed to a person", ar: "مشكلة في طلب أو شكوى أو استرجاع: تحويل إلى موظف" },
+      keys: COMPLAINT.keys.concat([["damaged", 4], ["broken", 4], ["leaking", 4], ["leaked", 4], ["missing", 4], ["wrong item", 5], ["wrong product", 5],
+        ["wrong order", 5], ["never arrived", 5], ["not arrived", 5], ["didn't arrive", 5], ["hasn't arrived", 5],
+        ["مكسور", 4], ["مكسوره", 4], ["تالف", 4], ["خربان", 4], ["متضرر", 4], ["ناقص", 4], ["غلط", 4], ["ما وصل", 5], ["ما وصلني", 5], ["لم يصل", 5]]),
+      en: "I'm sorry about that. Damaged or wrong items, refunds and complaints are handled by a person, so I've passed your message to the customer-service team, who will reply here. Please send your order number, and a photo if something arrived damaged.",
+      ar: "نعتذر عن ذلك. المنتجات التالفة أو غير المطلوبة والاسترجاع والشكاوى يتولاها موظف، لذلك حوّلت رسالتك إلى فريق خدمة العملاء وسيرد عليك هنا. أرسل رقم طلبك، وصورة إذا وصل المنتج تالفًا." },
+    HUMAN
+  ];
+  var STORE_TALK = [
+    { id: "greeting", keys: SMALLTALK[0].keys,
+      en: "Hello! I'm the " + STORE.en + "'s assistant. I can help with delivery, tracking your order, returns and exchanges, prices, payment and gift wrapping. What would you like to know?",
+      ar: "أهلًا وسهلًا! أنا مساعد " + STORE.ar + ". أقدر أساعدك في الشحن والتوصيل وتتبع طلبك والاستبدال والإرجاع والأسعار والدفع وتغليف الهدايا. كيف أخدمك؟" },
+    THANKS
+  ];
+
   var PROFILES = {
     dental: { BUSINESS: BUSINESS, FAQ: FAQ, GUARDS: GUARDS, SMALLTALK: SMALLTALK, source: { en: "From the clinic's info", ar: "من معلومات العيادة" } },
     skin: { BUSINESS: SKIN, FAQ: SKIN_FAQ, GUARDS: SKIN_GUARDS, SMALLTALK: SKIN_TALK, source: { en: "From the clinic's info", ar: "من معلومات العيادة" } },
-    physio: { BUSINESS: PHYSIO, FAQ: PHYSIO_FAQ, GUARDS: PHYSIO_GUARDS, SMALLTALK: PHYSIO_TALK, source: { en: "From the centre's info", ar: "من معلومات المركز" } }
+    physio: { BUSINESS: PHYSIO, FAQ: PHYSIO_FAQ, GUARDS: PHYSIO_GUARDS, SMALLTALK: PHYSIO_TALK, source: { en: "From the centre's info", ar: "من معلومات المركز" } },
+    store: { BUSINESS: STORE, FAQ: STORE_FAQ, GUARDS: STORE_GUARDS, SMALLTALK: STORE_TALK, source: { en: "From the store's info", ar: "من معلومات المتجر" } }
   };
 
   // ---- text handling ----
@@ -314,7 +388,7 @@
   }
 
   // → { lang, kind: "faq"|"handover"|"smalltalk"|"empty", ids: [...], replies: [{id, topic, text}] }
-  // profile: "dental" (default), "skin" or "physio"
+  // profile: "dental" (default), "skin", "physio" or "store"
   function answer(question, profile) {
     var P = PROFILES[profile] || PROFILES.dental;
     var lang = language(question), set = wordSet(question);
