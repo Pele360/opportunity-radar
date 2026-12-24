@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.billing import make_charger  # noqa: E402
+from src.billing import make_charger, should_charge  # noqa: E402
 from src.index import (  # noqa: E402
     PriceIndex, announced_changes, diff_models, is_newer_or_same, merge_history, parse_query,
 )
@@ -318,6 +318,62 @@ def test_billing():
     opener, seen = fake_opener(["net", "net"])
     make_charger("tok", "run1", opener=opener)(None, EVENT_NAME)  # served anyway
     assert "requestId" not in json.loads(seen[0].data)
+
+
+PPE_RUN = {"standby": {"deployment": "MULTI_TENANT_PAYING_USERS"},
+           "pricingInfo": {"pricingModel": "PAY_PER_EVENT",
+                           "pricingPerEvent": {"actorChargeEvents": {EVENT_NAME: {"eventPriceUsd": 0.003}}}}}
+
+
+def test_should_charge():
+    assert should_charge(PPE_RUN, EVENT_NAME)[0] is True
+    assert should_charge({**PPE_RUN, "standby": None}, EVENT_NAME)[0] is True  # normal run
+    assert should_charge({**PPE_RUN, "standby": {"deployment": "MULTI_TENANT_FREE_USERS"}}, EVENT_NAME)[0] is True
+    assert should_charge({**PPE_RUN, "standby": {"deployment": "MULTI_TENANT_OWNER_PAID"}}, EVENT_NAME)[0] is False
+    assert should_charge({"pricingInfo": None}, EVENT_NAME)[0] is False  # not priced yet (seen live: charge -> 405)
+    assert should_charge({"pricingInfo": {"pricingModel": "FREE"}}, EVENT_NAME)[0] is False
+    assert should_charge(PPE_RUN, "other-event")[0] is False
+
+
+def run_opener(run, charge_codes=(201,)):
+    seen = []
+
+    def opener(req, timeout):
+        seen.append(req)
+        if req.get_method() == "GET":
+            if run is None:
+                raise urllib.error.URLError("down")
+            return FakeResponse(json.dumps({"data": run}).encode())
+        code = charge_codes[0]
+        if code >= 400:
+            raise urllib.error.HTTPError(req.full_url, code, "x", {}, io.BytesIO(b"{}"))
+        return FakeResponse(b"{}")
+    return opener, seen
+
+
+def test_charger_reads_pricing_first():
+    # not priced per event: no charge call, data served
+    opener, seen = run_opener({"pricingInfo": None}, charge_codes=(405,))
+    charge = make_charger("tok", "run1", opener=opener, event_name=EVENT_NAME)
+    charge("req", EVENT_NAME)
+    assert [r.get_method() for r in seen] == ["GET"]
+    assert seen[0].full_url == "https://api.apify.com/v2/actor-runs/run1"
+
+    # priced: charges, and a refusal still withholds the data
+    opener, seen = run_opener(PPE_RUN)
+    make_charger("tok", "run1", opener=opener, event_name=EVENT_NAME)("req", EVENT_NAME)
+    assert [r.get_method() for r in seen] == ["GET", "POST"]
+    opener, seen = run_opener(PPE_RUN, charge_codes=(402,))
+    try:
+        make_charger("tok", "run1", opener=opener, event_name=EVENT_NAME)("req", EVENT_NAME)
+        raise AssertionError("a refused charge must raise")
+    except ChargeError:
+        pass
+
+    # pricing unreadable: charge as usual
+    opener, seen = run_opener(None)
+    make_charger("tok", "run1", opener=opener, event_name=EVENT_NAME)("req", EVENT_NAME)
+    assert [r.get_method() for r in seen] == ["GET", "POST"]
 
 
 if __name__ == "__main__":
