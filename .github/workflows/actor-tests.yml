@@ -1,5 +1,7 @@
 # Runs every Apify Actor's own tests (and checks its .actor/*.json files parse) when an
-# Actor folder changes on main or in a pull request. Read-only: never commits or publishes.
+# Actor folder changes on main or in a pull request. Never commits or publishes. After every test passes
+# on main, the build-on-apify job rebuilds on Apify only the public Actors whose folder changed
+# (tools/apify/build-changed.sh), using the APIFY_TOKEN repo secret; without that secret it does nothing.
 # Before this, only llm-prices-actor was tested in CI; the Arabic text, Hijri date and
 # document-to-Markdown Actors (PRs #25, #26) had tests that nothing ran.
 # The document Actor is tested inside its own Dockerfile image (tesseract version matters).
@@ -24,6 +26,7 @@ on:
       - "tools/tafqit/**"
       - "docs/remove-tashkeel/**"
       - "tools/arabic-text/**"
+      - "tools/apify/**"
       - ".github/workflows/actor-tests.yml"
   pull_request:
     branches: [main]
@@ -44,6 +47,7 @@ on:
       - "tools/tafqit/**"
       - "docs/remove-tashkeel/**"
       - "tools/arabic-text/**"
+      - "tools/apify/**"
       - ".github/workflows/actor-tests.yml"
   workflow_dispatch:
 permissions:
@@ -128,3 +132,29 @@ jobs:
         run: |
           python3 tools/arabic-text/make_vectors.py --check
           node tools/arabic-text/test.mjs
+  # Offline test of the rebuild script against a fake Apify API (no account needed).
+  build-script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 tools/apify/test_build_changed.py
+  # Rebuild on Apify the public Actors whose folder changed, once every Actor's tests pass on main.
+  build-on-apify:
+    needs: [test, build-script]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: apify-builds
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 50
+      - name: Rebuild changed Actors on Apify
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          ALL: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: bash tools/apify/build-changed.sh
