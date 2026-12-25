@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-24",
-  "generated_utc": "2026-12-24T23:33:38.291666+00:00",
+  "date": "2026-12-25",
+  "generated_utc": "2026-12-25T06:20:12.259479+00:00",
   "tonight": "wrong-nebula/sculta",
   "items": [
     {
       "name": "walidboulanouar/freefall",
       "score": 90,
-      "stars": 42679,
-      "velocity": 4742.1,
+      "stars": 42966,
+      "velocity": 4296.6,
       "description": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
       "reasons": [
-        "explosive growth (4742 stars/day)",
+        "explosive growth (4297 stars/day)",
         "rich ecosystem angle (agent, mcp, claude, llm)",
         "very new (early-mover window)"
       ],
@@ -23,13 +23,32 @@
       "found_via": "New repos, last 30 days"
     },
     {
+      "name": "saadkamal/opensky",
+      "score": 90,
+      "stars": 8237,
+      "velocity": 823.7,
+      "description": "The best open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text with ChatGPT or Gemini Live, or run offline with Ollama and Whisper.",
+      "reasons": [
+        "explosive growth (824 stars/day)",
+        "rich ecosystem angle (agent, automation, assistant)",
+        "very new (early-mover window)"
+      ],
+      "ideas": [
+        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs",
+        "Offer $200-$1,000 done-for-you setup on a client's machine or server",
+        "Sell $9-$19 premium template/widget packs for a specific niche (traders, streamers, devs)"
+      ],
+      "url": "https://github.com/saadkamal/opensky",
+      "found_via": "New repos, last 30 days"
+    },
+    {
       "name": "BaaRai/ARTEX",
       "score": 90,
-      "stars": 51642,
-      "velocity": 670.7,
+      "stars": 51863,
+      "velocity": 673.5,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (671 stars/day)",
+        "explosive growth (674 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "no official site yet (gap for guides/tools)"
       ],
@@ -44,11 +63,11 @@
     {
       "name": "ccch1mneyyy/dsh-Go",
       "score": 90,
-      "stars": 75280,
-      "velocity": 1254.7,
+      "stars": 75861,
+      "velocity": 1264.3,
       "description": "dsh-go \u2014 DeepSeek Harness Claude Code Codex Antigravity\u7b49Agent\u88c5\u8fdb\u53e3\u888b\uff1a\u624b\u673a\u672c\u673a\u8fd0\u884c\uff0c\u4e5f\u80fd\u9065\u63a7\u4f60\u7684\u7535\u8111\u3002",
       "reasons": [
-        "explosive growth (1255 stars/day)",
+        "explosive growth (1264 stars/day)",
         "rich ecosystem angle (agent, claude, llm, plugin)",
         "very new (early-mover window)"
       ],
@@ -63,11 +82,11 @@
     {
       "name": "microsoft/FreeHand",
       "score": 90,
-      "stars": 14539,
-      "velocity": 392.9,
+      "stars": 14573,
+      "velocity": 393.9,
       "description": "The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word prompt, a context the model manages itsel",
       "reasons": [
-        "explosive growth (393 stars/day)",
+        "explosive growth (394 stars/day)",
         "rich ecosystem angle (agent, workflow, llm)",
         "very new (early-mover window)"
       ],
@@ -81,8 +100,8 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 14003,
-      "velocity": 254.6,
+      "stars": 14037,
+      "velocity": 255.2,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
         "explosive growth (255 stars/day)",
@@ -100,11 +119,11 @@
     {
       "name": "wangzan101/Mika",
       "score": 90,
-      "stars": 12113,
-      "velocity": 216.3,
+      "stars": 12129,
+      "velocity": 216.6,
       "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
       "reasons": [
-        "explosive growth (216 stars/day)",
+        "explosive growth (217 stars/day)",
         "rich ecosystem angle (agent, automation, llm)",
         "very new (early-mover window)"
       ],
@@ -119,11 +138,11 @@
     {
       "name": "wrong-nebula/sculta",
       "score": 85,
-      "stars": 37520,
-      "velocity": 1705.5,
+      "stars": 37750,
+      "velocity": 1715.9,
       "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
       "reasons": [
-        "explosive growth (1705 stars/day)",
+        "explosive growth (1716 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -139,11 +158,11 @@
     {
       "name": "the-shop/mitnc",
       "score": 85,
-      "stars": 24083,
-      "velocity": 4816.6,
+      "stars": 24295,
+      "velocity": 4859.0,
       "description": "MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthropic, PBC",
       "reasons": [
-        "explosive growth (4817 stars/day)",
+        "explosive growth (4859 stars/day)",
         "ecosystem angle (claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -157,33 +176,13 @@
       "found_via": "New repos, last 30 days"
     },
     {
-      "name": "alesha-pro/llm.asm",
-      "score": 85,
-      "stars": 9492,
-      "velocity": 327.3,
-      "description": "Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-re",
-      "reasons": [
-        "explosive growth (327 stars/day)",
-        "ecosystem angle (llm)",
-        "very new (early-mover window)",
-        "no official site yet (gap for guides/tools)"
-      ],
-      "ideas": [
-        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs",
-        "Offer $200-$1,000 done-for-you setup on a client's machine or server",
-        "No official site: launch an SEO guide/docs site and capture search traffic"
-      ],
-      "url": "https://github.com/alesha-pro/llm.asm",
-      "found_via": "New repos, last 30 days"
-    },
-    {
       "name": "erkamyaman/sleepytoken",
       "score": 85,
-      "stars": 2677,
-      "velocity": 167.3,
+      "stars": 2700,
+      "velocity": 168.8,
       "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
       "reasons": [
-        "very fast growth (167 stars/day)",
+        "very fast growth (169 stars/day)",
         "rich ecosystem angle (agent, claude, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -199,11 +198,11 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 33579,
-      "velocity": 599.6,
+      "stars": 33630,
+      "velocity": 600.5,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
-        "explosive growth (600 stars/day)",
+        "explosive growth (601 stars/day)",
         "ecosystem angle (skill, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -219,8 +218,8 @@
     {
       "name": "deepseek-ai/dsh-superagent-prototype",
       "score": 85,
-      "stars": 25742,
-      "velocity": 476.7,
+      "stars": 25753,
+      "velocity": 476.9,
       "description": "Towards a More Autonomous Agent System",
       "reasons": [
         "explosive growth (477 stars/day)",
