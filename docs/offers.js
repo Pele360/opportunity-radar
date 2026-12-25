@@ -16,6 +16,11 @@ const OFFERS = {
   "partner-make": "", // Make affiliate: 35% for 12 months, Wise; card on /ai-agent-cost/
   "partner-chatbase": "", // Chatbase affiliate: 20% for 12 months, Stripe; card on /ai-chatbot-cost/
   "partner-elevenlabs": "", // ElevenLabs affiliate (PartnerStack): 22% for 12 months; cards on /ai-content-cost/ and /ai-translation-cost/
+  // Used by /figma-sites-closing/, which shows a "partner link" label by itself once a link is set:
+  "partner-webflow": "", // Webflow affiliate: 50% of a new customer's first subscription, up to 12 months; PayPal or Stripe; about 10 business days' review
+  "partner-framer": "", // Framer affiliate: 50% for 12 months, new users only; Stripe, paid once the balance passes USD 200; reviewed
+  "partner-carrd": "", // Carrd referral program: 30% of one payment; opt-in inside a Carrd account
+  "partner-squarespace": "", // Squarespace affiliate (Impact): amount shown after applying; reviewed
 };
 // /services/#downloads lists every download above; tafqit-excel and llm-planner also show there once their URL is set.
 document.addEventListener("DOMContentLoaded", () => {
