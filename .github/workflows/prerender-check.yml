@@ -42,6 +42,8 @@ on:
       - "docs/services/arabic-policy-assistant/**"
       - "tools/pro/**"
       - "tools/zatca-qr/**"
+      - "docs/ramadan-activity-pack/**"
+      - "tools/ramadan-pack/**"
       - "tools/prerender/**"
       - "tools/api/**"
       - "docs/api/**"
@@ -67,6 +69,12 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Check pre-rendered pages
         run: node tools/prerender/prerender.mjs --check
+      # Ramadan activity pack: pages match their texts, every puzzle is solvable, printing and licence flow work.
+      - name: Ramadan activity pack
+        run: |
+          node tools/ramadan-pack/build.mjs --check
+          node tools/ramadan-pack/test.mjs 12
+          node tools/ramadan-pack/browser-test.mjs
   # Public price API (docs/api/llm-prices.json) + MCP server snapshot must match docs/prices.js,
   # and the MCP server must pass its end-to-end test. No browser needed.
   api:
