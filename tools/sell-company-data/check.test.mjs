@@ -29,8 +29,15 @@ test("every sensitive answer, EU/UK people and shared ownership need sorting out
   for (const g of ["yes", "unsure"]) assert.equal(C.assess({ ...base, region: g }).status, "legal");
   assert.equal(C.assess({ ...base, right: "others" }).status, "legal");
 });
-test("small teams and closing companies get their own warnings", () => {
-  assert.match(C.assess({ ...base, people: "1-4" }).notes.join(" "), /minimum size/);
+test("companies under 25 people are told they are probably too small, with every other warning kept", () => {
+  const r = C.assess({ ...base, people: "1-24", sensitive: ["records"] });
+  assert.equal(r.status, "small");
+  assert.match(r.notes.join(" "), /minimum is 25 employees/);
+  assert.match(r.notes.join(" "), /payment and ID records/);
+  assert.equal(C.assess({ ...base, people: "1-24", right: "no" }).status, "blocked");
+  assert.equal(C.assess({ ...base, people: "25-49" }).status, "ask");
+});
+test("closing companies are told to keep their accounts", () => {
   assert.match(C.assess({ ...base, status: "closing" }).notes.join(" "), /Don't cancel/);
 });
 test("the email summary lists the answers and nothing else", () => {

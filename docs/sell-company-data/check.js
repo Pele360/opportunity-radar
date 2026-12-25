@@ -4,7 +4,7 @@
   "use strict";
   var LABELS = {
     status: { operating: "Operating", closing: "Closing down", closed: "Already closed" },
-    people: { "1-4": "1 to 4 people", "5-19": "5 to 19 people", "20-49": "20 to 49 people", "50+": "50 or more people" },
+    people: { "1-24": "1 to 24 people", "25-49": "25 to 49 people", "50+": "50 or more people" },
     right: { yes: "I can sign for the company", others: "Others must approve too", no: "I can't sign for it" },
     region: { no: "No EU or UK staff or customers", yes: "Some EU or UK staff or customers", unsure: "Not sure about EU or UK people" }
   };
@@ -17,18 +17,18 @@
     var kinds = ((a && a.kinds) || []).filter(function (k) { return KINDS[k]; });
     var sens = ((a && a.sensitive) || []).filter(function (k) { return SENSITIVE[k]; });
     if (missing.length || !kinds.length) return { status: "empty", notes: [] };
-    var notes = [], blocked = false, legal = false;
+    var notes = [], blocked = false, legal = false, small = false;
     if (a.right === "no") { blocked = true; notes.push("Start with the person who can sign: an owner, director or, in a formal liquidation, the liquidator."); }
     if (a.right === "others") { legal = true; notes.push("Get the other owners' or directors' approval in writing before you share anything."); }
     if (sens.indexOf("clients") >= 0) { legal = true; notes.push("Client contracts and NDAs may forbid this. Leave that material out unless the client agrees in writing."); }
     if (sens.indexOf("records") >= 0) { legal = true; notes.push("Leave health, payment and ID records out completely. Don't rely on someone else to remove them."); }
     if (sens.indexOf("legal") >= 0) { legal = true; notes.push("Leave out emails with your lawyers. Sharing them can end their legal protection."); }
     if (a.region !== "no") { legal = true; notes.push("EU and UK privacy law can cover staff and customer messages even after names are replaced. Ask a privacy lawyer first."); }
-    if (a.people === "1-4" || a.people === "5-19") notes.push("Your company may be below some buyers' minimum size. Code can still interest them, so ask before you prepare anything.");
+    if (a.people === "1-24") { small = true; notes.push("One broker's published minimum is 25 employees, so it would turn you down. Smaller sales have been reported, mostly for code. Ask before you prepare anything."); }
     if (a.status === "closed") notes.push("Check that you still have admin access to the accounts, and that the company can still sign a contract.");
     if (a.status === "closing") notes.push("Don't cancel your email, chat and code accounts yet. Many providers delete the data after cancellation.");
     if (!notes.length) notes.push("Have a lawyer read the contract before you sign, whoever the buyer is.");
-    return { status: blocked ? "blocked" : legal ? "legal" : "ask", notes: notes };
+    return { status: blocked ? "blocked" : small ? "small" : legal ? "legal" : "ask", notes: notes };
   }
 
   function summary(a) {
@@ -46,6 +46,7 @@
     empty: "Answer the questions to see where you stand.",
     ask: "Worth asking a buyer.",
     legal: "Possible, but sort these out first.",
+    small: "Probably too small for most buyers.",
     blocked: "You can't agree to this yourself."
   };
   var MAIL = "premiumproducts.me@gmail.com";
