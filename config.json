@@ -118,6 +118,12 @@
       "url": "arabic-reshaper/",
       "icon": "ﻉ",
       "blurb": "Arabic showing as separate or backwards letters in a design, video or game app? Paste it, copy back joined right-to-left text. Also Persian, Urdu, Hebrew. AR + EN."
+    },
+    {
+      "name": "Sell Company Data to AI Labs: Free Check",
+      "url": "sell-company-data/",
+      "icon": "DB",
+      "blurb": "Old emails, chats, documents or code from a company you own? See if AI labs could license them, and what to leave out."
     }
   ]
 }

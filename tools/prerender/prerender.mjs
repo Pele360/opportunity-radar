@@ -37,6 +37,7 @@ const PAGES = {
   "feasibility-calculator": ["verdict", "rows", "cash"],
   "zatca-qr": ["readOut", "genOut"],
   "zatca-wave-25": ["result"],
+  "sell-company-data": ["result"],
   "amount-in-words": ["out", "batchOut"],
   "remove-tashkeel": ["out"],
   "fix-arabic-text": ["out", "pdfOut"],

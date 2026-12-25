@@ -22,6 +22,8 @@ on:
       - "docs/zatca-qr/**"
       - "docs/zatca-wave-25/**"
       - "tools/zatca-wave-25/**"
+      - "docs/sell-company-data/**"
+      - "tools/sell-company-data/**"
       - "docs/amount-in-words/**"
       - "docs/remove-tashkeel/**"
       - "tools/arabic-text/**"
@@ -143,6 +145,9 @@ jobs:
       # ZATCA Wave 25 page: revenue strictly above SAR 187,500 in any of 2022-2025, Riyadh-day countdown to 1 Feb 2027.
       - name: ZATCA Wave 25 checker
         run: node --test tools/zatca-wave-25/wave25.test.mjs
+      # Company data page: who may sign, sensitive records and EU/UK people always lead to a warning, never a plain "yes".
+      - name: Company data check
+        run: node --test tools/sell-company-data/check.test.mjs
       # Feasibility calculator: every result must equal what LibreOffice calculated in the Excel model (vectors.json).
       - name: Feasibility calculator (vs the Excel model)
         run: node tools/feasibility/test.mjs

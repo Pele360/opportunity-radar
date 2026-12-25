@@ -8,6 +8,7 @@ const OFFERS = {
   "wave25-setup": "", // ZATCA Wave 25 e-invoicing setup, done with you (listing ready in ai-revenue-holding sales/zatca-wave25-setup/; card on /zatca-wave-25/)
   "feasibility-model": "https://htoomee.gumroad.com/l/saudi-feasibility-model", // Saudi Feasibility Model (Excel), listed by owner 23 Dec (USD 19 suggested); cards on /feasibility-calculator/ and /services/#downloads
   "hijri-excel": "", // Hijri for Excel (Umm al-Qura + expiry tracker), listing ready in ai-revenue-holding sales/hijri-excel/; card on /services/#downloads
+  "company-data": "", // Referral link of the data buyer/broker the owner joins (6:8 Labs, Mercor Data...); card on /sell-company-data/
   "skill-pack": "https://htoomee.gumroad.com/l/leumxa", // Solo Business Skill Pack (also the site-wide premium_url in config.json); card on /services/#downloads
 };
 // /services/#downloads lists every download above; tafqit-excel and llm-planner also show there once their URL is set.
