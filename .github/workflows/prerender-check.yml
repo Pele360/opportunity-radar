@@ -32,6 +32,8 @@ on:
       - "docs/arabic-reshaper/**"
       - "tools/arabic-reshaper/**"
       - "docs/calc-common.js"
+      - "docs/offers.js"
+      - "tools/partners/**"
       - "docs/assets/pro-core.js"
       - "docs/assets/pro.js"
       - "docs/assets/csv.js"
@@ -71,6 +73,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Check pre-rendered pages
         run: node tools/prerender/prerender.mjs --check
+      # Partner (affiliate) cards: hidden while the link is empty; once set, shown with rel="sponsored"
+      # and the "pays Pele360 a commission" notice; every data-offer key on any page exists in docs/offers.js.
+      - name: Partner link cards
+        run: node tools/partners/test.mjs
       # Ramadan activity pack: pages match their texts, every puzzle is solvable, printing and licence flow work.
       - name: Ramadan activity pack
         run: |
