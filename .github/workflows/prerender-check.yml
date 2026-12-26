@@ -77,6 +77,9 @@ jobs:
       # and the "pays Pele360 a commission" notice; every data-offer key on any page exists in docs/offers.js.
       - name: Partner link cards
         run: node tools/partners/test.mjs
+      # AI chatbot cost: the per-resolution comparison card follows its inputs and the main AI-per-month figure.
+      - name: Chatbot per-resolution card
+        run: node tools/chatbot-cost/test.mjs
       # Ramadan activity pack: pages match their texts, every puzzle is solvable, printing and licence flow work.
       - name: Ramadan activity pack
         run: |

@@ -36,6 +36,17 @@
   <div><div class="muted">Human per month</div><div class="out" id="humanMonth">$6,000</div></div>
   <div><div class="muted">AI share of human cost</div><div class="out" id="share">1.5%</div></div>
 </div>
+<div class="card" id="perResolution">
+  <b>Compared with a hosted AI agent that charges per resolution</b>
+  <p>Hosted AI support agents often charge per resolved conversation instead of per token. Intercom's Fin, for example, lists <b>$0.99 per outcome</b>, charged at most once per conversation and not charged when the customer asks for a person (intercom.com/pricing, seen 26 Dec 2026). That price also covers the inbox, integrations and hosting, which the raw AI cost above does not.</p>
+  <div class="grid"><div><label for="resPrice">Price per resolved conversation ($)</label><input id="resPrice" type="number" min="0" step="0.01" value="0.99"></div><div><label for="resShare">Conversations it resolves (%)</label><input id="resShare" type="number" min="0" max="100" step="1" value="50"></div></div>
+  <div class="grid">
+    <div><div class="muted">Per-resolution agent per month</div><div class="out" id="resMonth">$1,485</div></div>
+    <div><div class="muted">AI usage for every conversation, per month</div><div class="out" id="resApi">$87.00</div></div>
+    <div><div class="muted">Difference per month</div><div class="out" id="resDiff">$1,398</div></div>
+  </div>
+  <p class="muted">The resolve rate is your own guess: vendors publish their own averages. Running the AI on your own account costs less per conversation, but someone has to build, host and look after it.</p>
+</div>
 <div class="card">
   <b>Every model, cheapest first</b>
   <div class="tablewrap"><table><thead><tr><th>Provider</th><th>Model</th><th>Per conversation</th><th>Per month</th></tr></thead>

@@ -12,6 +12,10 @@ function render() {
   $("perMonth").textContent = money(per * convs);
   $("humanMonth").textContent = money(human * convs);
   $("share").textContent = human > 0 ? pct(per / human * 100) : "–";
+  const resShare = Math.min(num("resShare"), 100) / 100, resMonth = convs * resShare * num("resPrice"), apiMonth = per * convs;
+  $("resMonth").textContent = money(resMonth);
+  $("resApi").textContent = money(apiMonth);
+  $("resDiff").textContent = (resMonth < apiMonth ? "−" : "") + money(Math.abs(resMonth - apiMonth));
   compareTable(use, convs);
 }
 document.addEventListener("DOMContentLoaded", () => { setupCommon(2, render); render(); });
