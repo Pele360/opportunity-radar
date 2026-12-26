@@ -9,14 +9,14 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (677 stars/day)",
+   "explosive growth (680 stars/day)",
    "rich ecosystem angle (agent, mcp, automation, llm)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 90,
-  "stars": 52825,
+  "stars": 53043,
   "url": "https://github.com/BaaRai/ARTEX",
-  "velocity": 677.2
+  "velocity": 680.0
  },
  "DeadInternetStudios/100x-engineer-skill": {
   "description": "100x is a skill by a former Cursor engineer that turns prompts into formally verified, production-ready code",
@@ -126,13 +126,13 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (1273 stars/day)",
+   "explosive growth (1284 stars/day)",
    "rich ecosystem angle (agent, claude, llm, plugin)"
   ],
   "score": 80,
-  "stars": 77627,
+  "stars": 78321,
   "url": "https://github.com/ccch1mneyyy/dsh-Go",
-  "velocity": 1272.6
+  "velocity": 1284.0
  },
  "deepseek-ai/dsh-superagent-prototype": {
   "description": "Towards a More Autonomous Agent System",
@@ -150,9 +150,9 @@
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 25769,
+  "stars": 25776,
   "url": "https://github.com/deepseek-ai/dsh-superagent-prototype",
-  "velocity": 468.5
+  "velocity": 468.7
  },
  "erkamyaman/rust-anything": {
   "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Works with TypeScript, JavaScript, Python, Go, Ruby, Java, C, PHP, C#, Kotlin, PowerShell and Swift.",
@@ -189,9 +189,9 @@
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 2765,
+  "stars": 2777,
   "url": "https://github.com/erkamyaman/sleepytoken",
-  "velocity": 162.6
+  "velocity": 163.4
  },
  "heydamir/unslop": {
   "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
@@ -203,15 +203,15 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (593 stars/day)",
+   "explosive growth (595 stars/day)",
    "ecosystem angle (skill, claude)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 33821,
+  "stars": 33888,
   "url": "https://github.com/heydamir/unslop",
-  "velocity": 593.4
+  "velocity": 594.5
  },
  "janestreet/agent_skills": {
   "description": "Agent skills",
@@ -229,9 +229,9 @@
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 21693,
+  "stars": 21706,
   "url": "https://github.com/janestreet/agent_skills",
-  "velocity": 417.2
+  "velocity": 417.4
  },
  "mdiri-ai/SoduWork": {
   "description": "The AI-native engine for teams and their agents. Multi-harness, multi-agent, self-hosted.",
@@ -261,14 +261,14 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (385 stars/day)",
+   "explosive growth (387 stars/day)",
    "rich ecosystem angle (agent, workflow, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 14648,
+  "stars": 14705,
   "url": "https://github.com/microsoft/FreeHand",
-  "velocity": 385.5
+  "velocity": 387.0
  },
  "nexu-io/opengame": {
   "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
@@ -300,14 +300,14 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (252 stars/day)",
+   "explosive growth (253 stars/day)",
    "rich ecosystem angle (agent, skill, claude, plugin)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 14111,
+  "stars": 14145,
   "url": "https://github.com/patch-gg/pixelfx",
-  "velocity": 252.0
+  "velocity": 252.6
  },
  "saadkamal/opensky": {
   "description": "The best open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text with ChatGPT or Gemini Live, or run offline with Ollama and Whisper.",
@@ -319,14 +319,14 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (774 stars/day)",
+   "explosive growth (781 stars/day)",
    "rich ecosystem angle (agent, automation, assistant)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 8511,
+  "stars": 8593,
   "url": "https://github.com/saadkamal/opensky",
-  "velocity": 773.7
+  "velocity": 781.2
  },
  "the-shop/mitnc": {
   "description": "MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthropic, PBC",
@@ -338,15 +338,15 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (4117 stars/day)",
+   "explosive growth (4139 stars/day)",
    "ecosystem angle (claude)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 24702,
+  "stars": 24835,
   "url": "https://github.com/the-shop/mitnc",
-  "velocity": 4117.0
+  "velocity": 4139.2
  },
  "walidboulanouar/freefall": {
   "description": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
@@ -358,14 +358,14 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (3967 stars/day)",
+   "explosive growth (3984 stars/day)",
    "rich ecosystem angle (agent, mcp, claude, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 43639,
+  "stars": 43829,
   "url": "https://github.com/walidboulanouar/freefall",
-  "velocity": 3967.2
+  "velocity": 3984.5
  },
  "wangzan101/Mika": {
   "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
@@ -396,14 +396,14 @@
   ],
   "last_seen": "2026-12-26",
   "reasons": [
-   "explosive growth (1671 stars/day)",
+   "explosive growth (1683 stars/day)",
    "ecosystem angle (agent, mcp)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 38442,
+  "stars": 38719,
   "url": "https://github.com/wrong-nebula/sculta",
-  "velocity": 1671.4
+  "velocity": 1683.4
  }
 }
