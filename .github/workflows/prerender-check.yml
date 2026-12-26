@@ -34,6 +34,7 @@ on:
       - "docs/calc-common.js"
       - "docs/offers.js"
       - "tools/partners/**"
+      - "tools/chatbot-cost/**"
       - "docs/assets/pro-core.js"
       - "docs/assets/pro.js"
       - "docs/assets/csv.js"
