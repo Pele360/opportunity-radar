@@ -35,6 +35,11 @@ on:
       - "docs/offers.js"
       - "tools/partners/**"
       - "tools/chatbot-cost/**"
+      - "tools/mobile-fit/**"
+      - "docs/assets/site.css"
+      - "docs/services/index.html"
+      - "site_chrome.py"
+      - "config.json"
       - "docs/assets/pro-core.js"
       - "docs/assets/pro.js"
       - "docs/assets/csv.js"
@@ -70,7 +75,7 @@ jobs:
           node-version: "22"
       - name: Install Playwright + Chromium
         run: |
-          npm i --no-save playwright@1.63.0
+          npm i --no-save playwright@1.63.0 @fontsource/ibm-plex-sans@6.0.0 @fontsource/ibm-plex-mono@6.0.0 @fontsource/ibm-plex-sans-arabic@6.0.0
           npx playwright install --with-deps chromium
       - name: Check pre-rendered pages
         run: node tools/prerender/prerender.mjs --check
@@ -81,6 +86,11 @@ jobs:
       # AI chatbot cost: the per-resolution comparison card follows its inputs and the main AI-per-month figure.
       - name: Chatbot per-resolution card
         run: node tools/chatbot-cost/test.mjs
+      # Phone width with the real IBM Plex fonts (from npm, since the runner can't reach Google Fonts):
+      # homepage, /services/, every tool page and the Ramadan pack pages have no sideways scroll at 390px
+      # and the opened Free tools menu stays on screen.
+      - name: Phone width with real fonts
+        run: node tools/mobile-fit/test.mjs
       # Ramadan activity pack: pages match their texts, every puzzle is solvable, printing and licence flow work.
       - name: Ramadan activity pack
         run: |
