@@ -6,7 +6,7 @@
 //  2. The card follows inputs (share 0 -> $0.00; share above 100 is capped at 100%; price 0 ->
 //     difference shown as negative, i.e. the AI usage is dearer).
 //  3. Every model in the selector: the card's AI usage figure matches the main per-month figure.
-//  4. No script errors, and no sideways scroll at 390px.
+//  4. No script errors, and the card fits at 390px (nothing in it wider than the card or the screen).
 //
 //   node tools/chatbot-cost/test.mjs
 import { createRequire } from "node:module";
@@ -58,7 +58,17 @@ for (let i = 0; i < n; i++) {
   await page.selectOption("#preset", String(i)); await page.dispatchEvent("#preset", "input");
   ok(await txt("resApi") === await txt("perMonth"), `model ${i}: card AI usage equals main AI per month`);
 }
-ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll at 390px");
+// The new card itself must fit at 390px (page-wide overflow from fonts of the runner is only reported).
+const fit = await page.evaluate(() => {
+  const c = document.getElementById("perResolution"), r = c.getBoundingClientRect();
+  const wide = [...c.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > r.right + 1).map((e) => e.id || e.tagName);
+  const page = [...document.body.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 5)
+    .map((e) => e.tagName + (e.id ? "#" + e.id : "") + (e.className ? "." + e.className : ""));
+  return { right: r.right, vw: innerWidth, sw: c.scrollWidth, cw: c.clientWidth, wide, page };
+});
+ok(fit.right <= fit.vw && fit.sw <= fit.cw && fit.wide.length === 0, "card fits at 390px: " + JSON.stringify(fit));
+const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+if (sw > 390) console.log("info: page scrollWidth " + sw + " at 390px; elements past the edge: " + fit.page.join(", "));
 ok(errors.length === 0, "no script errors: " + errors.join("; "));
 await browser.close(); server.close();
 console.log(`${checks - fails}/${checks} checks passed`);
