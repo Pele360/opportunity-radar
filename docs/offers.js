@@ -16,6 +16,7 @@ const OFFERS = {
   "partner-make": "", // Make affiliate: 35% for 12 months, Wise; card on /ai-agent-cost/
   "partner-chatbase": "", // Chatbase affiliate: 20% for 12 months, Stripe; card on /ai-chatbot-cost/
   "partner-elevenlabs": "", // ElevenLabs affiliate (PartnerStack): 22% for 12 months; cards on /ai-content-cost/ and /ai-translation-cost/
+  "partner-tidio": "", // Tidio affiliate (PartnerStack): up to 25% recurring per its offer, USD 50 minimum, 30-day last click; card on /ai-chatbot-cost/
 };
 // /services/#downloads lists every download above; tafqit-excel and llm-planner also show there once their URL is set.
 document.addEventListener("DOMContentLoaded", () => {

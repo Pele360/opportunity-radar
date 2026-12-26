@@ -19,7 +19,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs");
 const PAGES = {
   "ai-agent-cost": ["partner-n8n", "partner-make"],
-  "ai-chatbot-cost": ["partner-chatbase"],
+  "ai-chatbot-cost": ["partner-chatbase", "partner-tidio"],
   "ai-content-cost": ["partner-elevenlabs"],
   "ai-translation-cost": ["partner-elevenlabs"],
 };
