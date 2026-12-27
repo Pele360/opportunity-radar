@@ -1,0 +1,13 @@
+{
+  "name": "telegram-pocket-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev", "test": "node test/test.mjs" },
+  "devDependencies": { "wrangler": "4.177.0", "miniflare": "4.20260730.0" },
+  "cloudflare": { "bindings": {
+    "BOT_TOKEN": { "description": "The token @BotFather gave you when you created the bot. Paste it only here." },
+    "DB": { "description": "Stores users, payments and reminders. Created for you." },
+    "AI": { "description": "Speech-to-text and writing. The free daily allowance is enough to start." }
+  } }
+}

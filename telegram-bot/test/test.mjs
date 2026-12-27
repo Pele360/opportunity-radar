@@ -1,0 +1,82 @@
+// Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
+import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText } from "../src/index.js"; import { T, POSTS, COMMANDS, ABOUT } from "../src/text.js";
+let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
+let calls = [], fail = {}, mid = 100;
+const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
+  if (q.url.startsWith("/file/")) return r.end(Buffer.from("OggS fake"));
+  const m = q.url.split("/").pop(), body = b ? JSON.parse(b) : {}; calls.push([m, body]);
+  if (fail[m]) { r.statusCode = fail[m]; return r.end(JSON.stringify({ ok: false, error_code: fail[m], description: "test" })); }
+  if (body.text && body.text.length > 4096) { return r.end(JSON.stringify({ ok: false, error_code: 400, description: "too long" })); }
+  const res = { getMe: { username: "test_bot" }, getFile: { file_path: "voice/x.ogg", file_size: 9 }, createInvoiceLink: "https://t.me/$inv", sendMessage: { message_id: ++mid } }[m] ?? true; r.end(JSON.stringify({ ok: true, result: res })); }); }).listen(0);
+const mf = new Miniflare({ modules: true, script: "export default{fetch(){return new Response('')}}", d1Databases: ["DB"] });
+const DB = await mf.getD1Database("DB"); let ai = async (m) => m.includes("whisper") ? { text: "hello world" } : { response: "RESULT" };
+const env = { BOT_TOKEN: "1:abc", TG_API: `http://localhost:${srv.address().port}`, DB, AI: { run: (...a) => ai(...a), toMarkdown: async () => [{ format: "markdown", data: "This is a contract with enough letters to be read." }] } };
+const sec = createHash("sha256").update("webhook:1:abc").digest("hex"); let uid = 1;
+const ctx = { waitUntil() {} };
+const send = async (up, s = sec) => { calls = []; const r = await bot.fetch(new Request("https://b.example/tg", { method: "POST", headers: { "x-telegram-bot-api-secret-token": s }, body: JSON.stringify({ update_id: uid++, ...up }) }), env, ctx); return r.status; };
+const from = (id, l = "en") => ({ id, is_bot: false, language_code: l, first_name: "x" }), chat = (id) => ({ id, type: "private" });
+const msg = (id, x, l) => send({ message: { message_id: 1, from: from(id, l), chat: chat(id), ...x } }), cb = (id, data, m = {}) => send({ callback_query: { id: "q", from: from(id), data, message: { message_id: 2, chat: chat(id), ...m } } });
+const said = (to) => calls.filter(([m, b]) => m === "sendMessage" && (!to || b.chat_id === to)).map(([, b]) => b.text).join("\n---\n"), user = (id) => DB.prepare("SELECT * FROM users WHERE id=?").bind(id).first();
+const quiet = console.error; const hush = async (f) => { console.error = () => {}; try { return await f(); } finally { console.error = quiet; } };
+
+// setup
+let r = await bot.fetch(new Request("https://b.example/"), env, ctx); ok((await r.text()).includes("t.me/test_bot"), "setup page"); const hook = calls.find((c) => c[0] === "setWebhook")[1];
+ok(hook.url === "https://b.example/tg" && hook.secret_token === sec && /^[\w-]{1,256}$/.test(sec), "webhook"); calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(!calls.length, "second visit changes nothing");
+ok((await send({ message: {} }, "wrong")) === 403, "wrong secret refused");
+// owner = first starter, only once
+await msg(1, { text: "/start" }); ok(said().includes("You are the owner"), "owner"); await msg(2, { text: "/start" }); ok(!said().includes("owner"), "second is not owner"); await msg(2, { text: "/stats" }); ok(!said().includes("📊"), "stats hidden"); await msg(1, { text: "/stats" }); ok(said().includes("total 2"), "stats");
+// Arabic user
+await msg(3, { text: "/start" }, "ar"); ok(said().includes("أهلًا"), "arabic"); ok((await user(3)).tz === 180, "arabic tz");
+// text → buttons → job, free limit
+await msg(2, { text: "hello text" }); ok(calls.at(-1)[1].reply_markup.inline_keyboard.flat().length === 5 && calls.at(-1)[1].reply_parameters, "buttons");
+let seen; ai = async (m, i) => { seen = i; return { response: "RESULT" }; };
+await cb(2, "j:sum", { text: "What should I do", reply_to_message: { text: "ORIGINAL" } }); ok(seen.messages[1].content === "ORIGINAL" && said().includes("RESULT"), "works on the original");
+await cb(2, "j:fix", { text: "TRANSCRIPT" }); ok(seen.messages[1].content === "TRANSCRIPT", "works on result text"); await cb(2, "j:en", { text: "x" }); ok((await user(2)).used === 3, "3 used"); await cb(2, "j:en", { text: "x" }); ok(said().includes("used your 3 free") && !said().includes("RESULT"), "limit");
+// same update twice
+const dup = { update_id: 9000, message: { message_id: 1, from: from(4), chat: chat(4), text: "/start" } }; await send(dup); await send(dup); ok(!calls.length, "duplicate ignored");
+// failure gives the use back, model fallback, thinking stripped, new answer format
+await hush(async () => { ai = async () => { throw new Error("boom"); }; await cb(4, "j:sum", { text: "x" }); }); ok((await user(4)).used === 0 && said().includes("gave your use back"), "refund use");
+let tried = 0; ai = async () => { if (++tried < 2) throw new Error("x"); return { choices: [{ message: { content: "<think>no</think>FINE" } }] }; }; await cb(4, "j:sum", { text: "x" }); ok(said().includes("FINE") && !said().includes("think"), "fallback model");
+await hush(async () => { ai = async () => { throw new Error("4006: you have used up your daily free allocation of 10,000 neurons"); }; await cb(4, "j:sum", { text: "x" }); }); ok(said().includes("reached its limit") && (await user(4)).used === 1, "full message");
+// two at once never pass the limit
+ai = async () => ({ response: "RESULT" }); await msg(5, { text: "/start" }); await Promise.all([1, 2, 3, 4, 5, 6].map((i) => bot.fetch(new Request("https://b.example/tg", { method: "POST", headers: { "x-telegram-bot-api-secret-token": sec }, body: JSON.stringify({ update_id: 9100 + i, callback_query: { id: "q", from: from(5), data: "j:sum", message: { message_id: 2, chat: chat(5), text: "x" } } }) }), env, ctx))); ok((await user(5)).used === 3, "parallel limit");
+// payments
+const pre = async (payload, amt, cur = "XTR") => { await send({ pre_checkout_query: { id: "p", from: from(5), currency: cur, total_amount: amt, invoice_payload: payload } }); return calls.at(-1)[1].ok; };
+ok(await pre("pro", 250) && await pre("pack:40", 100) && !(await pre("pro", 1)) && !(await pre("pack:9999", 100)) && !(await pre("pro", 250, "USD")), "price check");
+const pay = (id, charge, payload, amt, x = {}) => msg(id, { successful_payment: { currency: "XTR", total_amount: amt, invoice_payload: payload, telegram_payment_charge_id: charge, ...x } });
+await pay(5, "c1", "pack:40", 100); ok((await user(5)).credits === 40 && said(1).includes("/refund 5 c1"), "pack paid, owner told"); await pay(5, "c1", "pack:40", 100); ok((await user(5)).credits === 40, "repeat notice ignored");
+await cb(5, "j:sum", { text: "x" }); ok((await user(5)).credits === 39, "credit used after free");
+const exp = Math.floor(Date.now() / 1000) + 2592000; await pay(5, "c2", "pro", 250, { is_recurring: true, is_first_recurring: true, subscription_expiration_date: exp }); ok((await user(5)).pro_until === exp && said(5).includes("Pro is on"), "pro"); await cb(5, "j:sum", { text: "x" }); ok((await user(5)).credits === 39, "pro spares credits");
+await msg(5, { text: "/account" }); ok(said().includes("Left today: 36"), "account " + said());
+await msg(2, { text: "/refund 5 c2" }); ok(!calls.some((c) => c[0] === "refundStarPayment"), "only owner refunds"); await msg(1, { text: "/refund 5 c2" }); ok((await user(5)).pro_until === 0 && said(5).includes("refunded"), "refund"); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c2" } }); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c1" } }); ok((await user(5)).credits === 0, "refund removes uses, never below 0");
+await cb(5, "pro"); ok(calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "subscription link"); await cb(5, "pack"); ok(calls.at(-1)[1].prices[0].amount === 100, "pack invoice");
+{ const db = env.DB; env.DB = { prepare: (q) => db.prepare(q), batch: async () => { throw new Error("db"); } }; const s = await hush(() => pay(5, "c9", "pack:40", 100)); env.DB = db; ok(s === 500, "failed payment write asks Telegram to retry"); const s2 = await pay(5, "c9", "pack:40", 100); ok(s2 === 200 && (await user(5)).credits === 40, "retry works"); }
+// voice
+ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: "word ".repeat(120) }) : { response: "POINTS" }; await msg(6, { voice: { file_id: "f", duration: 60, file_size: 9 } }); ok(seen.audio === Buffer.from("OggS fake").toString("base64") && said().includes("POINTS") && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup, "voice"); ok((await user(6)).used === 1, "voice 1 use");
+await msg(6, { voice: { file_id: "f", duration: 400 } }); ok(said().includes("up to 3 minutes"), "long is paid"); await msg(6, { voice: { file_id: "f", duration: 1000 } }); ok(said().includes("longer than 15"), "too long"); await DB.prepare("UPDATE users SET credits=10 WHERE id=6").run(); await msg(6, { voice: { file_id: "f", duration: 400 } }); ok((await user(6)).credits === 7, "3 uses for 400 s");
+ai = async () => ({ text: " " }); await msg(6, { voice: { file_id: "f", duration: 5 } }); ok(said().includes("couldn't find any words") && (await user(6)).used === 1, "silence is free");
+// documents, quiz
+ai = async () => ({ response: "POINTS" }); await msg(7, { document: { file_id: "d", file_name: "a.pdf", file_size: 9 } }); ok(said().includes("POINTS"), "pdf"); await msg(7, { document: { file_id: "d", file_name: "a.exe" } }); ok(said().includes("can't read this one"), "exe"); await msg(7, { document: { file_id: "d", file_name: "a.pdf", file_size: 2e7 } }); ok(said().includes("too big"), "big");
+ai = async () => ({ response: 'Sure: [{"q":"Q1","options":["a","b"],"answer":1},{"q":"bad","options":["a"],"answer":0}]' }); await cb(7, "j:quiz", { text: "long ".repeat(40) }); const poll = calls.filter((c) => c[0] === "sendPoll"); ok(poll.length === 1 && poll[0][1].correct_option_id === 1, "quiz"); await cb(7, "j:quiz", { text: "tiny" }); ok(said().includes("bit more text"), "short quiz");
+ok(!parseQuiz('[{"q":"x","options":["a","a"],"answer":0},{"q":"x","options":["a","b"],"answer":5}]').length && !parseQuiz("none").length, "bad quiz refused");
+// day budget: free stops first, payers go on, then everyone
+await DB.prepare("UPDATE stats SET n=6500 WHERE k='units'").run(); ai = async () => ({ response: "RESULT" }); await msg(8, { text: "/start" }); await cb(8, "j:sum", { text: "x" }); ok(said().includes("free service is full"), "free full"); await DB.prepare("UPDATE users SET credits=2 WHERE id=8").run(); await cb(8, "j:sum", { text: "x" }); ok(said().includes("RESULT") && (await user(8)).credits === 1 && (await user(8)).used === 0, "paid goes on");
+await DB.prepare("UPDATE stats SET n=9600 WHERE k='units'").run(); await cb(8, "j:sum", { text: "x" }); ok(said(8).includes("limit for today") && (await user(8)).credits === 1 && said(1).includes("AI limit"), "all full, owner told"); await cb(8, "j:sum", { text: "x" }); ok(!said(1), "told once"); await DB.prepare("UPDATE stats SET n=0 WHERE k='units'").run();
+// invitations
+await msg(20, { text: "/start r2" }); ok((await user(20)).credits === 5 && (await user(2)).credits === 5 && said(2).includes("friend joined"), "invite"); await msg(20, { text: "/start r2" }); ok((await user(2)).credits === 5, "invite counts once"); await msg(21, { text: "/start r21" }); ok((await user(21)).credits === 0, "not yourself"); await msg(22, { text: "/start r99999" }); ok((await user(22)).credits === 0, "unknown inviter");
+await cb(20, "j:sum", { text: "x" }); await msg(20, { text: "/forget" }); ok((await user(20)) !== null && said().includes("/forget yes"), "forget asks"); await msg(20, { text: "/forget yes" }); ok((await user(20)) === null, "forgotten"); await msg(20, { text: "/start r2" }); ok((await user(20)).credits === 0 && (await user(20)).used === 1, "forget can't be used to get more");
+// support
+await msg(2, { text: "/paysupport it is broken" }); ok(said(1).includes("#2") && said(2).includes("Sent"), "support in"); await msg(1, { text: "fixed", reply_to_message: { text: "💬 Support #2\nit is broken" } }); ok(said(2).includes("fixed"), "support out"); await msg(3, { text: "x", reply_to_message: { text: "💬 Support #2\nz" } }); ok(!said(2), "only owner answers");
+// reminders
+const t0 = Date.UTC(2026, 11, 27, 12, 0) / 1000; ok(parseReminder("20m Call", 0, t0).due === t0 + 1200 && parseReminder("20m Call", 0, t0).text === "Call", "20m"); ok(parseReminder("18:30 Med", 180, t0).due === t0 + 3.5 * 3600, "18:30 at +3"); ok(parseReminder("14:00 Med", 180, t0).due === t0 + 23 * 3600, "past → tomorrow"); ok(parseReminder("daily 08:00 Plan", 0, t0).daily === 1 && parseReminder("٢٠ د اتصل بالبنك", 0, t0)?.due === t0 + 1200, "daily, arabic"); ok(!parseReminder("25:00 x", 0, t0) && !parseReminder("hello", 0, t0) && !parseReminder("0m x", 0, t0), "bad ones"); ok(parseReminder("٢٠ د اتصل بالبنك", 0, t0).text === "اتصل بالبنك", "arabic text " + parseReminder("٢٠ د اتصل بالبنك", 0, t0).text);
+ok(parseTz("+3") === 180 && parseTz("-5:30") === -330 && parseTz("+15") === null && tzText(-330) === "-5:30" && tzText(180) === "+3", "tz");
+for (let i = 0; i < 4; i++) await msg(2, { text: `/remind 1${i}m R${i}` }); ok(said().includes("3 reminders"), "3 max"); await DB.prepare("UPDATE reminders SET due=1 WHERE text='R0'").run(); await DB.prepare("UPDATE reminders SET due=?, daily=1 WHERE text='R1'").bind(Math.floor(Date.now() / 1000) - 86400 * 3).run();
+const cron = async (h, m) => { calls = []; await bot.scheduled({ scheduledTime: Date.UTC(2026, 11, 27, h, m) }, env); }; await cron(1, 0); ok(said(2).includes("Reminder: R0") && said(2).split("R1").length === 2, "sent once each"); await cron(1, 1); ok(!said(2), "not again"); ok((await DB.prepare("SELECT due FROM reminders WHERE text='R1'").first()).due > Date.now() / 1000, "daily moves on");
+await msg(3, { text: "/reminders" }); const rid = (await DB.prepare("SELECT id FROM reminders WHERE text='R2'").first()).id; await cb(3, "d:" + rid); ok(await DB.prepare("SELECT 1 FROM reminders WHERE id=?").bind(rid).first(), "can't delete others'"); await cb(2, "d:" + rid); ok(!(await DB.prepare("SELECT 1 FROM reminders WHERE id=?").bind(rid).first()), "delete own");
+// channel
+const mem = (id, status) => send({ my_chat_member: { chat: { id: -100, type: "channel", title: "C" }, from: from(id), new_chat_member: { status, can_post_messages: true } } }); await mem(2, "administrator"); await cron(16, 5); ok(!calls.some((c) => c[1].chat_id === -100), "only the owner's channel"); await mem(1, "administrator"); await DB.prepare("DELETE FROM kv WHERE k='posted'").run(); await cron(16, 6); ok(said(-100).includes("t.me/test_bot"), "tip posted"); await cron(16, 7); ok(!said(-100), "one a day");
+// groups ignored, long text split, texts complete
+await send({ message: { message_id: 1, from: from(2), chat: { id: -5, type: "supergroup" }, text: "hi" } }); ok(!calls.length, "groups ignored"); ok(split("word ".repeat(3000)).every((x) => x.length <= 3900) && split("😀".repeat(3000)).every((x) => !/[\ud800-\udbff]$/.test(x)), "split");
+ok(JSON.stringify(Object.keys(T.en)) === JSON.stringify(Object.keys(T.ar)) && JSON.stringify(Object.keys(T.en.b)) === JSON.stringify(Object.keys(T.ar.b)), "same texts in both languages"); for (const l of ["en", "ar"]) { ok(ABOUT[l][0].length <= 120 && ABOUT[l][1].length <= 512 && COMMANDS[l].every(([c, d]) => /^[a-z]{1,32}$/.test(c) && d.length <= 256), "Telegram text limits " + l); ok(T[l].proTitle.length <= 32 && T[l].packTitle({ packUses: 40 }).length <= 32, "invoice title"); for (const c of COMMANDS[l]) { await msg(30, { text: "/" + c[0] }); ok(calls.some((x) => x[0] === "sendMessage"), "/" + c[0]); } } ok(POSTS.length === 10, "posts");
+await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
