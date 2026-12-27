@@ -104,7 +104,7 @@ for (const [slug] of Object.entries(PAGES)) {
   const page = await browser.newPage();
   await page.goto(base + "ai-chatbot-cost/", { waitUntil: "load" });
   const own = await page.$eval('[data-offer="support-bot"] a[data-offer-link]', (a) => ({ rel: a.rel, href: a.href }));
-  ok(!own.rel.includes("sponsored") && own.href.includes("gumroad.com"), `own offer changed: ${JSON.stringify(own)}`);
+  ok(!own.rel.includes("sponsored") && own.href.includes("/order/?item=support-bot"), `own offer changed: ${JSON.stringify(own)}`);
   await page.close();
 }
 

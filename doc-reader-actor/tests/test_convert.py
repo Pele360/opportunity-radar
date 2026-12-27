@@ -6,8 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import pytest  # noqa: E402
 
-from convert import (UnsupportedFile, convert, detect_type, language_mix, layout_to_markdown,  # noqa: E402
-                     md_table, normalize_text, text_looks_broken)
+from convert import (UnsupportedFile, convert, detect_type, fix_ltr_runs, language_mix,  # noqa: E402
+                     layout_to_markdown, md_table, normalize_text, text_looks_broken)
 
 
 def test_presentation_forms_become_normal_arabic():
@@ -109,6 +109,44 @@ def test_arabic_pdf_ligatures_and_table_fixed():
     assert "| البند | 2024 | 2025 | التغير |" in md
     assert "| Cloud | 80.1 | 42% |" in md
     assert res.ocr_page_count == 0
+    # punctuation around embedded numbers and English stays in reading order
+    assert "الفقرة 1: حققت" in md and "الفقرة 12: حققت" in md
+    assert "بلغ ٨٫٥٪ خلال العام، مع توسع" in md
+    assert "والدوحة. The board approved a dividend of SAR 1.20 per share." in md
+
+
+@pytest.mark.parametrize("run, expected", [
+    (" :1", "1: "),                        # colon after a number
+    (" ،", "، "),                          # punctuation on its own
+    (".The board met .", ". The board met."),
+    (" ،%12.3", "12.3%، "),
+    (" %5-", "-5% "),
+    (" )SAR", "SAR) "), (" (SAR", "SAR) "),  # bracket stored as typed / as drawn
+    (")SAR(", "(SAR)"), ("(SAR)", "(SAR)"),
+    ("2 )", ") 2"),                        # closes the Arabic before the run
+    ("Acme Inc.", "Acme Inc."),
+    ("1,250,000", "1,250,000"), ("14-03-2025", "14-03-2025"),
+])
+def test_ltr_run_punctuation_in_arabic_line(run, expected):
+    assert fix_ltr_runs(f"\u202bنص \u202a{run}\u202cنص\u202c") == f"\u202bنص {expected}نص\u202c"
+
+
+def test_ltr_runs_untouched_in_english_lines_and_table_rows():
+    english = "Clause \u202a:1\u202c text"
+    table = "\u202bالنمو     \u202a :1\u202c     المدينة\u202c"
+    assert fix_ltr_runs(english) == english
+    assert fix_ltr_runs(table) == table
+
+
+def test_ligature_fixed_when_a_number_follows_without_a_space():
+    from convert import ligature_fixes
+
+    class Page:
+        def get_text(self, _):
+            chars = [{"c": c, "bbox": (0, 0, 0 if i == 1 else 5, 9)} for i, c in enumerate("خالل30")]
+            return {"blocks": [{"lines": [{"spans": [{"chars": chars}]}]}]}
+
+    assert ligature_fixes(Page()) == {"خالل": "خلال"}
 
 
 def _has_tesseract():

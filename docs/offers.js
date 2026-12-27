@@ -1,15 +1,24 @@
-// Paid "done for you" offers shown on the free tool pages. Leave a URL empty to keep its card hidden.
-// After the Gumroad product is live, paste its link here; every page with a matching card shows it.
+// Offers shown on the free tool pages. Leave a URL empty to keep its card hidden.
+// Since 27 Dec 2026 our own products go to our own order page (docs/order/), not to a marketplace.
+// Everything the order page sells is in ORDER_ITEMS; "card" is an optional extra checkout and may be empty.
+const ORDER_ITEMS = {
+  "whatsapp-bot": { name: "WhatsApp AI Assistant", price: "Starter $449 or Pro $799, 50% deposit", what: "Answers customers on your WhatsApp Business number from your own FAQs and prices, in Arabic and English. Live in 5 working days after your intake form and Meta access.", card: "https://htoomee.gumroad.com/l/whatsapp-ai-assistant" },
+  "support-bot": { name: "Website Support Bot", price: "$299, or $599 with documents", what: "A chat assistant for your website that answers from your own FAQs and policies. Set up in 2 working days after your intake form.", card: "https://htoomee.gumroad.com/l/ai-support-bot" },
+  "question-gap": { name: "Question Gap Report", price: "$49", what: "We check your website against 20 questions customers ask, show the evidence, and write the missing answers. One website, up to 30 public pages. Put your website address in the form.", card: "" },
+  "custom": { name: "Custom AI automation", price: "Quoted per project", what: "Document processing, data collection, reports, Excel and Google Sheets automation. Tell us the task and we reply with a price.", card: "" },
+  "feasibility-model": { name: "Saudi Feasibility Model (Excel)", price: "$19", what: "A 5-year feasibility study workbook in Arabic and English, sent by email.", card: "https://htoomee.gumroad.com/l/saudi-feasibility-model" },
+  "skill-pack": { name: "Solo Business Skill Pack", price: "$19", what: "4 ready-to-use AI agent skills: copywriting, SEO blogging, support replies and social posts. Sent by email.", card: "https://htoomee.gumroad.com/l/leumxa" },
+};
 const OFFERS = {
-  "support-bot": "https://htoomee.gumroad.com/l/ai-support-bot", // AI Support Bot, set up in 48 hours ($299 / $599)
-  "whatsapp-bot": "https://htoomee.gumroad.com/l/whatsapp-ai-assistant", // WhatsApp AI Assistant, set up in 5 working days (from $449, 50% deposit)
-  "llm-planner": "", // LLM API Budget Planner (Excel), Gumroad listing ready in ai-revenue-holding sales/llm-budget-planner/; cards on /llm-cost-calculator/, /token-counter/, /api/
-  "tafqit-excel": "", // Tafqit for Excel (no macros), Gumroad listing ready in ai-revenue-holding sales/tafqit-excel/; card on /amount-in-words/
+  "support-bot": "https://pele360.github.io/opportunity-radar/order/?item=support-bot", // AI Support Bot, set up in 48 hours ($299 / $599)
+  "whatsapp-bot": "https://pele360.github.io/opportunity-radar/order/?item=whatsapp-bot", // WhatsApp AI Assistant, set up in 5 working days (from $449, 50% deposit)
+  "llm-planner": "", // LLM API Budget Planner (Excel), files in ai-revenue-holding sales/llm-budget-planner/; cards on /llm-cost-calculator/, /token-counter/, /api/
+  "tafqit-excel": "", // Tafqit for Excel (no macros), files in ai-revenue-holding sales/tafqit-excel/; card on /amount-in-words/
   "wave25-setup": "", // ZATCA Wave 25 e-invoicing setup, done with you (listing ready in ai-revenue-holding sales/zatca-wave25-setup/; card on /zatca-wave-25/)
-  "feasibility-model": "https://htoomee.gumroad.com/l/saudi-feasibility-model", // Saudi Feasibility Model (Excel), listed by owner 23 Dec (USD 19 suggested); cards on /feasibility-calculator/ and /services/#downloads
-  "hijri-excel": "", // Hijri for Excel (Umm al-Qura + expiry tracker), listing ready in ai-revenue-holding sales/hijri-excel/; card on /services/#downloads
+  "feasibility-model": "https://pele360.github.io/opportunity-radar/order/?item=feasibility-model", // Saudi Feasibility Model (Excel), listed by owner 23 Dec (USD 19 suggested); cards on /feasibility-calculator/ and /services/#downloads
+  "hijri-excel": "", // Hijri for Excel (Umm al-Qura + expiry tracker), files in ai-revenue-holding sales/hijri-excel/; card on /services/#downloads
   "company-data": "", // Referral link of the data buyer/broker the owner joins (6:8 Labs, Mercor Data...); card on /sell-company-data/
-  "skill-pack": "https://htoomee.gumroad.com/l/leumxa", // Solo Business Skill Pack (also the site-wide premium_url in config.json); card on /services/#downloads
+  "skill-pack": "https://pele360.github.io/opportunity-radar/order/?item=skill-pack", // Solo Business Skill Pack (also the site-wide premium_url in config.json); card on /services/#downloads
   // Partner (affiliate) links. Paste the owner's personal link after he is approved; the card stays hidden while empty.
   // Steps and terms: ai-revenue-holding opportunities/work/partner-links/OWNER_STEPS.md
   "partner-n8n": "", // n8n Cloud affiliate (PartnerStack): 30% for 12 months, PayPal; card on /ai-agent-cost/

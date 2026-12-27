@@ -146,7 +146,7 @@ if __name__ == "__main__":
         else:
             print("same    ", t["url"])
     # Hand-written service pages: swap their header/footer for the current ones (content untouched).
-    for rel, prefix in (("services/index.html", "../"), ("services/demo/index.html", "../../"),
+    for rel, prefix in (("services/index.html", "../"), ("order/index.html", "../"), ("services/demo/index.html", "../../"),
                         ("services/arabic-policy-assistant/index.html", "../../")):
         p = os.path.join(HERE, "docs", rel)
         src = open(p, encoding="utf-8").read()
