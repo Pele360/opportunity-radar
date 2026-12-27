@@ -349,7 +349,8 @@ def ligature_fixes(page) -> dict[str, str]:
             chars = [c for s in l.get("spans", []) for c in s.get("chars", [])]
             word: list[dict] = []
             for c in chars + [{"c": " ", "bbox": (0, 0, 0, 0)}]:
-                if c["c"].isspace():
+                # PDFs often omit the space between a word and a number or English text
+                if c["c"].isspace() or c["c"].isdigit() or LATIN_RE.match(c["c"]):
                     if word:
                         _fix_word(word, fixes)
                     word = []
@@ -407,6 +408,51 @@ def poppler_page_markdown(path: str, page_no: int) -> tuple[str, list[str]]:
     return layout_to_markdown(out.stdout.decode("utf-8", "replace"))
 
 
+# Poppler wraps left-to-right runs inside a right-to-left line in LRE ... PDF marks and
+# writes each run as it looks on the page, so punctuation at its edges is misplaced:
+# "الفقرة 1: حققت" comes out as "الفقرة <LRE> :1<PDF>حققت".
+LTR_RUN_RE = re.compile("\u202a([^\u202a-\u202e]*)\u202c")
+RUN_EDGES_RE = re.compile(r"^([\s.,:;!?،؛؟()\[\]{}]*)(.*?)([\s.,:;!?،؛؟()\[\]{}]*)$", re.S)
+OPENING = str.maketrans(")]}", "([{")
+CLOSING = str.maketrans("([{", ")]}")
+VISUAL_PERCENT_RE = re.compile(r"^([%٪])([0-9٠-٩][0-9٠-٩.,٬٫]*)(-?)$")
+
+
+def _face_core(edge: str, toward, away) -> str:
+    """Brackets touching the core enclose it; those past a space belong to the other side.
+
+    PDFs differ on whether a mirrored bracket is stored as drawn or as typed, so the
+    direction is set from its position. `edge` is ordered from the core outwards.
+    """
+    n = next((i for i, c in enumerate(edge) if c.isspace()), len(edge))
+    return edge[:n].translate(toward) + edge[n:].translate(away)
+
+
+def _logical_run(m: re.Match) -> str:
+    run = m.group(1)
+    lead, core, tail = RUN_EDGES_RE.match(run).groups()
+    if not core:
+        return run[::-1]
+    # %8.5 and %5- are how 8.5% and -5% are drawn inside Arabic text
+    core = VISUAL_PERCENT_RE.sub(r"\3\2\1", core)
+    if tail.strip() and not tail[0].isspace() and tail[0] not in "()[]{}":
+        # Punctuation directly after the run ("Acme Inc.") was laid out left to right
+        # already. When it belongs to the Arabic before the run, a space comes first.
+        before, after = run[:len(run) - len(run.lstrip())], run[len(run.rstrip()):]
+        return after + lead.strip() + core + tail.strip() + before
+    return (_face_core(tail, OPENING, CLOSING)[::-1] + core
+            + _face_core(lead[::-1], CLOSING, OPENING))
+
+
+def fix_ltr_runs(line: str) -> str:
+    """Put punctuation around numbers and English words in an Arabic line in reading order."""
+    body = line.strip()
+    # Lines with wide gaps may be table rows, whose column spacing must not move.
+    if not body.startswith("\u202b") or COL_GAP_RE.search(BIDI_CONTROLS_RE.sub("", body).strip()):
+        return line
+    return LTR_RUN_RE.sub(_logical_run, body)
+
+
 def layout_to_markdown(text: str) -> tuple[str, list[str]]:
     """Turn column-aligned text into paragraphs plus Markdown tables.
 
@@ -414,7 +460,8 @@ def layout_to_markdown(text: str) -> tuple[str, list[str]]:
     allowing single blank lines between rows, becomes a table.
     """
     text = text.replace("\f", "")
-    lines = [l.rstrip() for l in text.split("\n")]
+    lines = [fix_ltr_runs(l.rstrip()) for l in text.split("\n")]
+
     def blank(l: str) -> bool:
         return not BIDI_CONTROLS_RE.sub("", l).strip()
 
