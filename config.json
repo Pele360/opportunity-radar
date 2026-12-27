@@ -12,6 +12,12 @@
   "sponsor_email": "",
   "tools": [
     {
+      "name": "Customer Question Check for Your Website",
+      "url": "question-gap/",
+      "icon": "20",
+      "blurb": "Does your site answer the 20 questions customers ask before they buy? Free check, with an FAQ outline to copy."
+    },
+    {
       "name": "LLM API Cost Calculator",
       "url": "llm-cost-calculator/",
       "icon": "$",

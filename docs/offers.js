@@ -4,6 +4,7 @@
 const ORDER_ITEMS = {
   "whatsapp-bot": { name: "WhatsApp AI Assistant", price: "Starter $449 or Pro $799, 50% deposit", what: "Answers customers on your WhatsApp Business number from your own FAQs and prices, in Arabic and English. Live in 5 working days after your intake form and Meta access.", card: "https://htoomee.gumroad.com/l/whatsapp-ai-assistant" },
   "support-bot": { name: "Website Support Bot", price: "$299, or $599 with documents", what: "A chat assistant for your website that answers from your own FAQs and policies. Set up in 2 working days after your intake form.", card: "https://htoomee.gumroad.com/l/ai-support-bot" },
+  "question-gap": { name: "Question Gap Report", price: "$49", what: "We check your website against 20 questions customers ask, show the evidence, and write the missing answers. One website, up to 30 public pages. Put your website address in the form.", card: "" },
   "custom": { name: "Custom AI automation", price: "Quoted per project", what: "Document processing, data collection, reports, Excel and Google Sheets automation. Tell us the task and we reply with a price.", card: "" },
   "feasibility-model": { name: "Saudi Feasibility Model (Excel)", price: "$19", what: "A 5-year feasibility study workbook in Arabic and English, sent by email.", card: "https://htoomee.gumroad.com/l/saudi-feasibility-model" },
   "tafqit-excel": { name: "Tafqit for Excel", price: "$7", what: "Turns amounts into Arabic and English words in 9 currencies. Plain formulas, no macros. Sent by email.", card: "" },
