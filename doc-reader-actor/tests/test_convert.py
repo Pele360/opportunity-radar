@@ -158,8 +158,31 @@ def _has_tesseract():
 def test_scanned_arabic_pdf_is_read_with_ocr():
     res = convert((FIXTURES / "scanned_ar.pdf").read_bytes(), "scanned_ar.pdf")
     assert res.ocr_page_count == 1
-    for word in ["تقرير", "المبيعات", "الرياض", "1,250,000", "Revenue"]:
-        assert word in res.markdown, "missing " + word + "; full OCR output:\n" + res.markdown
+    for text in ["تقرير المبيعات", "بنسبة ١٢٪ مقارنة", "Revenue grew 12% quarter on quarter.",
+                 "| المدينة | المبيعات (ريال) | النمو |", "| الرياض | 1,250,000 | 15% |",
+                 "| جدة | 980,000 | 9% |", "| الدمام | 610,000 | 11% |"]:
+        assert text in res.markdown, "missing " + text + "; full OCR output:\n" + res.markdown
+    assert res.table_count == 1
+
+
+@pytest.mark.skipif(not _has_tesseract(), reason="tesseract not installed")
+def test_arabic_digits_in_a_scan_are_read():
+    res = convert((FIXTURES / "scanned_ar_digits.png").read_bytes(), "scan.png")
+    for number in ["٤٥٫٣", "١٢٪", "٣٤٠", "٥٧٨", "٩١٠٬٠٠٠", "٦", "٢٠٢٧"]:
+        assert number in res.markdown.split() or number + "." in res.markdown.split(), \
+            "missing " + number + "; full OCR output:\n" + res.markdown
+
+
+@pytest.mark.skipif(not _has_tesseract(), reason="tesseract not installed")
+def test_unevenly_lit_page_is_read():
+    import numpy as np
+    from PIL import Image
+    page = np.asarray(Image.open(FIXTURES / "scanned_ar_digits.png").convert("L")).astype(float)
+    shade = np.linspace(0.35, 1, page.shape[1])
+    buf = io.BytesIO()
+    Image.fromarray((page * shade).astype("uint8")).save(buf, "PNG")
+    md = convert(buf.getvalue(), "photo.png").markdown
+    assert "ارتفع عدد العملاء" in md and "٩١٠٬٠٠٠" in md, md
 
 
 @pytest.mark.skipif(not _has_tesseract(), reason="tesseract not installed")
@@ -185,3 +208,52 @@ def test_missed_large_lines_are_merged_in_place():
     assert "noisy junk" not in out
     assert out.count("first body line here") == 1
     assert _add_missed_lines(main, [("first body line", 99.0)]) == main
+
+
+def _w(text, x0, x1, y=0, conf=95.0, line=(1, 1, 1)):
+    from ocr_layout import Word
+    return Word(text, conf, (x0, y, x1, y + 20), line)
+
+
+def test_scanned_table_is_rebuilt_right_to_left():
+    from ocr_layout import assemble
+    rows = [("النمو", "المدينة"), ("15%", "الرياض"), ("9%", "جدة")]
+    words = [w for i, (a, b) in enumerate(rows)
+             for w in (_w(b, 400, 480, i * 40, line=(i, 1, 1)), _w(a, 0, 60, i * 40, line=(i, 1, 1)))]
+    text, tables = assemble(words, md_table)
+    assert len(tables) == 1
+    assert "| المدينة | النمو |" in text and "| الرياض | 15% |" in text
+
+
+def test_two_columns_of_prose_are_not_a_table():
+    from ocr_layout import find_tables
+    words = [_w(t, x, x + 90, i * 40) for i in range(4) for t, x in (("some words", 0), ("other words", 400))]
+    assert find_tables(words) == []
+
+
+def test_number_reading_replaces_the_word_tesseract_saw():
+    from arabic_numbers import Number
+    from ocr_layout import apply_numbers
+    words = [_w("العملاء", 200, 300), _w("OVA،", 100, 150), _w("عميلا", 0, 80)]
+    out = apply_numbers(words, [Number("٥٧٨", (102, 0, 148, 20), 0.99)])
+    assert [w.text for w in out] == ["العملاء", "٥٧٨،", "عميلا"]
+    # nothing was read there at all: it goes after its right-hand neighbour
+    out = apply_numbers([words[0], words[2]], [Number("٥٧٨", (102, 0, 148, 20), 0.99)])
+    assert [w.text for w in out] == ["العملاء", "٥٧٨", "عميلا"]
+
+
+def test_uncertain_numbers_are_reported():
+    from ocr_layout import unsure_numbers
+    sure, unsure = _w("٥٧٨", 100, 150), _w("٣٤٠", 0, 50)
+    sure.number_conf = 0.99
+    assert unsure_numbers([_w("العملاء", 200, 300), sure, unsure]) == ["٣٤٠"]
+
+
+def test_full_stop_and_decimal_mark_are_told_apart_from_zero():
+    from arabic_numbers import _check_marks
+    digit = [(20, 0, 30, 30), (40, 0, 50, 30)]
+    assert _check_marks("٠٢٤", [5, 25, 45], [(2, 20, 8, 28)] + digit)[0] == "٢٤"   # on the baseline
+    assert _check_marks("٠٢٤", [5, 25, 45], [(2, 11, 8, 19)] + digit)[0] == "٠٢٤"  # at mid height
+    assert _check_marks("٨٧", [25, 45], digit + [(33, 20, 38, 33)])[0] == "٨٫٧"
+    pieces = [(20, 0, 30, 14), (22, 17, 30, 30), (40, 0, 50, 30)]
+    assert _check_marks("٤٤", [25, 45], pieces)[0] == "٤٤"  # a broken digit, not a decimal
