@@ -5,6 +5,7 @@ export const T = {
     pick: "What should I do with this?", working: "Working on it…",
     b: { sum: "📝 Summarize", fix: "✍️ Fix mistakes", formal: "👔 Make it formal", quiz: "🧠 Quiz me", en: "🌍 To English", ar: "🌍 To Arabic", pro: "⭐ Get more", share: "🎁 Invite friends", buyPro: (s) => `Pro: ${s} Stars every 30 days`, buyPack: (n, s) => `${n} extra uses: ${s} Stars` },
     limit: (c) => `You've used your ${c.free} free uses for today. They reset at 00:00 UTC.\n\nGet more now, or invite a friend and you both get 5 uses.`,
+    buyLine: (c, pro) => `${pro ? `Pro: ${c.proStars} Stars for 30 days, ${c.pro} uses a day. ` : ""}Extra: ${c.packUses} uses for ${c.packStars} Stars, no renewal.\nBy buying you agree to the terms: /terms`,
     limitPro: "You've reached today's Pro limit. It resets at 00:00 UTC. Extra uses work right away.",
     busy: "The free service is full for today. It opens again at 00:00 UTC. Pro and extra uses still work.",
     full: "The bot has reached its limit for today. Nothing was taken from your uses. Please try again after 00:00 UTC.",
@@ -31,6 +32,7 @@ export const T = {
     pick: "ماذا أفعل بهذا النص؟", working: "جارٍ العمل…",
     b: { sum: "📝 لخّص", fix: "✍️ صحّح الأخطاء", formal: "👔 صياغة رسمية", quiz: "🧠 اختبرني", en: "🌍 إلى الإنجليزية", ar: "🌍 إلى العربية", pro: "⭐ استخدامات أكثر", share: "🎁 ادعُ أصدقاءك", buyPro: (s) => `برو: ${s} نجمة كل 30 يومًا`, buyPack: (n, s) => `${n} استخدامًا إضافيًا: ${s} نجمة` },
     limit: (c) => `انتهت استخداماتك المجانية اليوم (${c.free}). تتجدد الساعة 00:00 بتوقيت UTC.\n\nاحصل على المزيد الآن، أو ادعُ صديقًا ولكل منكما 5 استخدامات.`,
+    buyLine: (c, pro) => `${pro ? `برو: ${c.proStars} نجمة لمدة 30 يومًا، ${c.pro} استخدامًا في اليوم. ` : ""}إضافي: ${c.packUses} استخدامًا مقابل ${c.packStars} نجمة، بلا تجديد.\nبالشراء توافق على الشروط: /terms`,
     limitPro: "وصلت إلى حد برو لهذا اليوم. يتجدد الساعة 00:00 بتوقيت UTC. الاستخدامات الإضافية تعمل فورًا.",
     busy: "اكتملت الخدمة المجانية اليوم، وتعود الساعة 00:00 بتوقيت UTC. برو والاستخدامات الإضافية ما زالت تعمل.",
     full: "وصل البوت إلى حده اليوم، ولم يُخصم شيء من استخداماتك. حاول بعد الساعة 00:00 بتوقيت UTC.",
@@ -58,8 +60,10 @@ export const COMMANDS = {
   ar: [["start", "ماذا أستطيع أن أفعل"], ["pro", "استخدامات أكثر"], ["account", "باقتك واستخداماتك"], ["invite", "ادعُ صديقًا واحصل على 5 استخدامات"], ["remind", "إضافة تذكير"], ["reminders", "تذكيراتك"], ["lang", "العربية / English"], ["paysupport", "مساعدة في الدفع"], ["terms", "الشروط"], ["privacy", "الخصوصية"]],
 };
 export const ABOUT = {
-  en: ["Voice notes to text, summaries, translation, writing help, quizzes and reminders.", "Send a voice note, a document or text. Get a transcript, a summary, a translation, cleaner writing or a quiz. Arabic and English."],
-  ar: ["تحويل الصوت إلى نص، وتلخيص، وترجمة، وتحسين الكتابة، واختبارات، وتذكيرات.", "أرسل رسالة صوتية أو ملفًا أو نصًا، واحصل على نص مكتوب أو ملخص أو ترجمة أو صياغة أفضل أو اختبار. بالعربية والإنجليزية."],
+  // Short line = what people see in search and when someone shares the bot. Lead with the most-searched tool and Arabic,
+  // which the rival voice bots don't name (opportunities/work/telegram-pocket-tools/PRICING_RESEARCH.md in the studio repo).
+  en: ["Voice notes to text and summaries, in Arabic and English. Plus translation, writing help, quizzes and reminders.", "Send a voice note, a document or text, in Arabic or English. Get a transcript, a summary, a translation, cleaner writing or a quiz. Set reminders in one line. A few free uses every day; pay with Telegram Stars for more."],
+  ar: ["تحويل الرسائل الصوتية إلى نص وملخص بالعربية والإنجليزية، مع ترجمة وتحسين الكتابة واختبارات وتذكيرات.", "أرسل رسالة صوتية أو ملفًا أو نصًا بالعربية أو الإنجليزية، واحصل على نص مكتوب أو ملخص أو ترجمة أو صياغة أفضل أو اختبار. وأضف تذكيرًا في سطر واحد. استخدامات مجانية كل يوم، وللمزيد ادفع بنجوم تيليجرام."],
 };
 // Channel posts: one a day, in this order, once. The link is added under each.
 export const POSTS = [

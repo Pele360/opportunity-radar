@@ -136,12 +136,12 @@ async function transcribe(env, bytes, seconds) {
 
 // Runs one paid or free job: checks room, takes the uses, gives them back if anything fails.
 async function run(env, u, chat, n, need, work, freeOk = true) {
-  const t = T[u.lang], c = cfg(env), more = kb([[{ text: t.b.pro, callback_data: "pro" }], [{ text: t.b.share, callback_data: "share" }]]);
-  const pro = u.pro_until > now();
+  const t = T[u.lang], c = cfg(env), pro = u.pro_until > now();
   const freeRoom = await room(env, true, need);
   if (!(await room(env, false, need))) { await ownerNote(env, "full", "The bot reached today's AI limit. If this happens often, move Cloudflare Workers to the paid plan and raise AI_UNITS_PER_DAY."); return say(env, chat, t.full); }
   const ticket = await take(env, u, n, !pro && (!freeOk || !freeRoom));
-  if (!ticket) return say(env, chat, pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.limit(c), more);
+  // The prices and buy buttons come with the "limit reached" message itself: one tap to pay, terms named first.
+  if (!ticket) return say(env, chat, `${pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.limit(c)}\n\n${t.buyLine(c, !pro)}`, await buyKb(env, u, !pro));
   let note; try { note = await tg(env, "sendMessage", { chat_id: chat, text: t.working }); } catch {}
   try { await work(); await count(env, "uses", n); }
   catch (e) {
@@ -203,10 +203,18 @@ async function onJob(env, u, chat, job, text) {
 }
 
 // ---------- payments ----------
+const proLink = (env, t, c) => tg(env, "createInvoiceLink", { title: t.proTitle, description: t.proDesc(c), payload: "pro", currency: "XTR", prices: [{ label: t.proTitle, amount: c.proStars }], subscription_period: MONTH });
 async function offer(env, u, chat) {
   const t = T[u.lang], c = cfg(env);
-  const link = await tg(env, "createInvoiceLink", { title: t.proTitle, description: t.proDesc(c), payload: "pro", currency: "XTR", prices: [{ label: t.proTitle, amount: c.proStars }], subscription_period: MONTH });
-  await say(env, chat, t.offer(c), kb([[{ text: t.b.buyPro(c.proStars), url: link }], [{ text: t.b.buyPack(c.packUses, c.packStars), callback_data: "pack" }]]));
+  await say(env, chat, t.offer(c), kb([[{ text: t.b.buyPro(c.proStars), url: await proLink(env, t, c) }], [{ text: t.b.buyPack(c.packUses, c.packStars), callback_data: "pack" }]]));
+}
+// Buttons under a "limit reached" message. Pro users only see extra uses. If Telegram can't make the
+// Pro link right now, the old "Get more" button still leads to the full offer.
+async function buyKb(env, u, withPro) {
+  const t = T[u.lang], c = cfg(env), pack = [{ text: t.b.buyPack(c.packUses, c.packStars), callback_data: "pack" }], share = [{ text: t.b.share, callback_data: "share" }];
+  if (!withPro) return kb([pack, share]);
+  try { return kb([[{ text: t.b.buyPro(c.proStars), url: await proLink(env, t, c) }], pack, share]); }
+  catch (e) { console.error("invoice link", e?.message); return kb([[{ text: t.b.pro, callback_data: "pro" }], share]); }
 }
 async function onPaid(env, m) {
   const p = m.successful_payment, id = m.from.id, u = await ensureUser(env, m.from), t = T[u.lang], c = cfg(env);
@@ -310,7 +318,8 @@ async function onMessage(env, m) {
   if (cmd) {
     const arg = (cmd[2] || "").trim();
     switch (cmd[1].toLowerCase()) {
-      case "start": case "help": await say(env, chat, t.hello(c), kb([[{ text: t.b.pro, callback_data: "pro" }, { text: t.b.share, callback_data: "share" }]]));
+      case "start": case "help": if (/^(pro|buy)$/i.test(arg)) return offer(env, u, chat); // t.me/<bot>?start=pro opens the prices (for ads and partners)
+        await say(env, chat, t.hello(c), kb([[{ text: t.b.pro, callback_data: "pro" }, { text: t.b.share, callback_data: "share" }]]));
         if (owner && !(await getKv(env, "welcomed"))) { await setKv(env, "welcomed", "1"); await say(env, chat, "You are the owner. You'll get a note for every payment and a short daily report. Commands: /stats, /refund.\n\nTo spread the bot by itself: create a public channel and add this bot as an admin. It will post one ready tip a day for 10 days."); } return;
       case "pro": case "buy": return offer(env, u, chat);
       case "account": { const pro = u.pro_until > now(), used = u.day === today() ? u.used : 0; return say(env, chat, t.account({ pro: pro ? today(u.pro_until) : "", left: Math.max(0, (pro ? c.pro : c.free) - used), credits: u.credits })); }

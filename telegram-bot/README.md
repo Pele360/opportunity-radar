@@ -5,7 +5,7 @@ One bot, six tools: voice note to text and summary, document summary, translatio
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Pele360/opportunity-radar/tree/main/telegram-bot)
 
 ## Set it up
-1. In Telegram, open [@BotFather](https://t.me/BotFather), send `/newbot`, choose a name and a username ending in `bot`. Copy the token.
+1. In Telegram, open [@BotFather](https://t.me/BotFather), send `/newbot`, choose a name and a username ending in `bot`. Copy the token. Telegram search looks at the name and username, so start with what people search for most, for example the name `Voice to Text & Summary | صوت إلى نص` and a username like `VoiceToTextArabicBot` (any free one).
 2. Press the button above, sign in to Cloudflare (a free account is enough) and paste the token into `BOT_TOKEN`. Never paste it anywhere else.
 3. When it finishes, open the address it shows (`….workers.dev`). The page says "Your bot is live". Open the bot and press Start **at once**: the first person to press Start becomes the owner.
 
@@ -17,6 +17,8 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 - Every person has an invite link: both sides get 5 uses, up to 20 friends.
 - The owner makes a public channel and adds the bot as admin: it posts one tip a day for 10 days.
 - Telegram's affiliate program (bot profile → Edit → Affiliate program): others promote the bot for a share you choose.
+- For ads and partners, `https://t.me/<your bot>?start=pro` opens the prices straight away.
+- When someone runs out of free uses, the same message shows the prices, the terms and the buy buttons, so paying takes one tap.
 
 ## Getting paid (checked 27 Dec 2026)
 - **What a Star is worth to you:** Telegram's own terms give about USD 0.013 a Star ([content creator terms](https://telegram.org/tos/content-creator-rewards)). Pro at 250 Stars is about USD 3.25 to you; 100 Stars is about USD 1.30. The bot's daily report shows the total in USD.

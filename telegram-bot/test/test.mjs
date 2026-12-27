@@ -33,6 +33,14 @@ await msg(2, { text: "hello text" }); ok(calls.at(-1)[1].reply_markup.inline_key
 let seen; ai = async (m, i) => { seen = i; return { response: "RESULT" }; };
 await cb(2, "j:sum", { text: "What should I do", reply_to_message: { text: "ORIGINAL" } }); ok(seen.messages[1].content === "ORIGINAL" && said().includes("RESULT"), "works on the original");
 await cb(2, "j:fix", { text: "TRANSCRIPT" }); ok(seen.messages[1].content === "TRANSCRIPT", "works on result text"); await cb(2, "j:en", { text: "x" }); ok((await user(2)).used === 3, "3 used"); await cb(2, "j:en", { text: "x" }); ok(said().includes("used your 3 free") && !said().includes("RESULT"), "limit");
+// the limit message carries the prices, the terms and the buy buttons (one tap to pay)
+{ const lim = calls.filter((c) => c[0] === "sendMessage").at(-1)[1], rows = lim.reply_markup.inline_keyboard.flat();
+  ok(rows[0].url === "https://t.me/$inv" && rows.some((b) => b.callback_data === "pack") && rows.some((b) => b.callback_data === "share") && lim.text.includes("250 Stars") && lim.text.includes("/terms"), "limit has buy buttons + terms");
+  ok(calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "limit pro link is the subscription"); }
+fail.createInvoiceLink = 500; await hush(() => cb(2, "j:en", { text: "x" })); delete fail.createInvoiceLink; ok(calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup.inline_keyboard.flat()[0].callback_data === "pro" && said().includes("used your 3 free"), "no Pro link → old Get more button");
+// t.me/<bot>?start=pro opens the prices
+await msg(2, { text: "/start pro" }); ok(said().includes("agree to the terms: /terms") && calls.some((c) => c[0] === "createInvoiceLink") && !said().includes("Send me a voice note"), "start=pro opens the offer");
+ok(ABOUT.en[0].includes("Arabic") && ABOUT.ar[0].includes("بالعربية"), "short description names Arabic");
 // same update twice
 const dup = { update_id: 9000, message: { message_id: 1, from: from(4), chat: chat(4), text: "/start" } }; await send(dup); await send(dup); ok(!calls.length, "duplicate ignored");
 // failure gives the use back, model fallback, thinking stripped, new answer format
@@ -49,6 +57,7 @@ await pay(5, "c1", "pack:40", 100); ok((await user(5)).credits === 40 && said(1)
 await cb(5, "j:sum", { text: "x" }); ok((await user(5)).credits === 39, "credit used after free");
 const exp = Math.floor(Date.now() / 1000) + 2592000; await pay(5, "c2", "pro", 250, { is_recurring: true, is_first_recurring: true, subscription_expiration_date: exp }); ok((await user(5)).pro_until === exp && said(5).includes("Pro is on"), "pro"); await cb(5, "j:sum", { text: "x" }); ok((await user(5)).credits === 39, "pro spares credits");
 await msg(5, { text: "/account" }); ok(said().includes("Left today: 36"), "account " + said());
+await DB.prepare("UPDATE users SET used=40, credits=0 WHERE id=5").run(); await cb(5, "j:sum", { text: "x" }); { const m = calls.filter((c) => c[0] === "sendMessage").at(-1)[1], b = m.reply_markup.inline_keyboard.flat(); ok(said().includes("Pro limit") && !b.some((x) => x.url) && b[0].callback_data === "pack" && !m.text.includes("250 Stars") && m.text.includes("/terms") && (await user(5)).used === 40, "Pro limit offers extra uses only"); } await DB.prepare("UPDATE users SET used=4, credits=39 WHERE id=5").run();
 await msg(2, { text: "/refund 5 c2" }); ok(!calls.some((c) => c[0] === "refundStarPayment"), "only owner refunds"); await msg(1, { text: "/refund 5 c2" }); ok((await user(5)).pro_until === 0 && said(5).includes("refunded"), "refund"); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c2" } }); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c1" } }); ok((await user(5)).credits === 0, "refund removes uses, never below 0");
 await cb(5, "pro"); ok(calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "subscription link"); await cb(5, "pack"); ok(calls.at(-1)[1].prices[0].amount === 100, "pack invoice");
 { const db = env.DB; env.DB = { prepare: (q) => db.prepare(q), batch: async () => { throw new Error("db"); } }; const s = await hush(() => pay(5, "c9", "pack:40", 100)); env.DB = db; ok(s === 500, "failed payment write asks Telegram to retry"); const s2 = await pay(5, "c9", "pack:40", 100); ok(s2 === 200 && (await user(5)).credits === 40, "retry works"); }
