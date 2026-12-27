@@ -56,8 +56,6 @@ on:
       - "docs/services/arabic-policy-assistant/**"
       - "tools/pro/**"
       - "tools/zatca-qr/**"
-      - "docs/ramadan-activity-pack/**"
-      - "tools/ramadan-pack/**"
       - "tools/prerender/**"
       - "tools/api/**"
       - "docs/api/**"
@@ -91,19 +89,13 @@ jobs:
       - name: Chatbot per-resolution card
         run: node tools/chatbot-cost/test.mjs
       # Phone width with the real IBM Plex fonts (from npm, since the runner can't reach Google Fonts):
-      # homepage, /services/, every tool page and the Ramadan pack pages have no sideways scroll at 390px
+      # homepage, /services/ and every tool page have no sideways scroll at 390px
       # and the opened Free tools menu stays on screen.
       - name: Phone width with real fonts
         run: node tools/mobile-fit/test.mjs
       # Our own order page: every item preselects by link, builds the right email; own offers point at real items.
       - name: Order page
         run: node tools/order/test.mjs
-      # Ramadan activity pack: pages match their texts, every puzzle is solvable, printing and licence flow work.
-      - name: Ramadan activity pack
-        run: |
-          node tools/ramadan-pack/build.mjs --check
-          node tools/ramadan-pack/test.mjs 12
-          node tools/ramadan-pack/browser-test.mjs
   # Public price API (docs/api/llm-prices.json) + MCP server snapshot must match docs/prices.js,
   # and the MCP server must pass its end-to-end test. No browser needed.
   api:

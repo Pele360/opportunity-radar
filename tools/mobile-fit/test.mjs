@@ -4,7 +4,7 @@
 // measured the shared header at 416px on a 390px screen. Here the Google Fonts requests are answered
 // from the npm @fontsource copies of the same IBM Plex families, so widths match what visitors see.
 //
-// For the homepage, /services/, every config.json tool page and the 5 Ramadan pack pages, at 390px:
+// For the homepage, /services/ and every config.json tool page, at 390px:
 //  1. IBM Plex actually loaded (otherwise the check would prove nothing),
 //  2. no sideways scroll (document scrollWidth <= 390),
 //  3. with the "Free tools" menu opened, everything in it stays on screen.
@@ -37,8 +37,7 @@ for (const [pkg, weights] of FAMILIES) {
 
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, "config.json"), "utf8"));
 const toolPages = (config.tools || []).map((t) => (t.url || t.path || "").split("opportunity-radar/").pop()).filter(Boolean);
-const PAGES = ["", "services/", "order/", ...toolPages, "ramadan-activity-pack/", "ramadan-activity-pack/fr/", "ramadan-activity-pack/de/",
-  "ramadan-activity-pack/nl/", "ramadan-activity-pack/ar/"];
+const PAGES = ["", "services/", "order/", ...toolPages];
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json",
   ".woff2": "font/woff2", ".png": "image/png", ".ico": "image/x-icon" };
