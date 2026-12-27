@@ -21,7 +21,7 @@ const PAGES = {
   "ai-agent-cost": ["partner-n8n", "partner-make"],
   "ai-chatbot-cost": ["partner-chatbase", "partner-tidio", "partner-manychat", "partner-botpress"],
   "ai-content-cost": ["partner-elevenlabs"],
-  "ai-translation-cost": ["partner-elevenlabs"],
+  "ai-translation-cost": ["partner-elevenlabs", "partner-immersive"],
 };
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 let fails = 0, checks = 0;

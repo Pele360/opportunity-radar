@@ -19,6 +19,7 @@ const OFFERS = {
   "partner-tidio": "", // Tidio affiliate (PartnerStack): up to 25% recurring per its offer, USD 50 minimum, 30-day last click; card on /ai-chatbot-cost/
   "partner-manychat": "", // ManyChat affiliate (PartnerStack): 30% recurring for 12 months (40-50% at higher tiers), Stripe or PayPal; card on /ai-chatbot-cost/
   "partner-botpress": "", // Botpress affiliate (PartnerStack): 30% of subscriptions for 12 months, 120-day window, monthly; card on /ai-chatbot-cost/
+  "partner-immersive": "", // Immersive Translate affiliate (Rewardful): 20% of a new user's first Pro/Max purchase within 365 days, PayPal from USD 20; card on /ai-translation-cost/
 };
 // /services/#downloads lists every download above; tafqit-excel and llm-planner also show there once their URL is set.
 document.addEventListener("DOMContentLoaded", () => {
