@@ -33,6 +33,8 @@ on:
       - "tools/arabic-reshaper/**"
       - "docs/calc-common.js"
       - "docs/offers.js"
+      - "docs/order/**"
+      - "tools/order/**"
       - "tools/partners/**"
       - "tools/chatbot-cost/**"
       - "tools/mobile-fit/**"
@@ -171,6 +173,9 @@ jobs:
       # Feasibility calculator: every result must equal what LibreOffice calculated in the Excel model (vectors.json).
       - name: Feasibility calculator (vs the Excel model)
         run: node tools/feasibility/test.mjs
+      # Our own order page: every item preselects by link, builds the right email, fits a phone; own offers point at real items.
+      - name: Order page
+        run: node tools/order/test.mjs
       - name: Demo support assistant
         run: node tools/support-demo/test.mjs
       - name: Contact-free demo copies are up to date
