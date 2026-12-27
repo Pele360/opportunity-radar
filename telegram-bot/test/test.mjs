@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText } from "../src/index.js"; import { T, POSTS, COMMANDS, ABOUT } from "../src/text.js";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd } from "../src/index.js"; import { T, POSTS, COMMANDS, ABOUT } from "../src/text.js";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 let calls = [], fail = {}, mid = 100;
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
@@ -52,6 +52,12 @@ await msg(5, { text: "/account" }); ok(said().includes("Left today: 36"), "accou
 await msg(2, { text: "/refund 5 c2" }); ok(!calls.some((c) => c[0] === "refundStarPayment"), "only owner refunds"); await msg(1, { text: "/refund 5 c2" }); ok((await user(5)).pro_until === 0 && said(5).includes("refunded"), "refund"); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c2" } }); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c1" } }); ok((await user(5)).credits === 0, "refund removes uses, never below 0");
 await cb(5, "pro"); ok(calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "subscription link"); await cb(5, "pack"); ok(calls.at(-1)[1].prices[0].amount === 100, "pack invoice");
 { const db = env.DB; env.DB = { prepare: (q) => db.prepare(q), batch: async () => { throw new Error("db"); } }; const s = await hush(() => pay(5, "c9", "pack:40", 100)); env.DB = db; ok(s === 500, "failed payment write asks Telegram to retry"); const s2 = await pay(5, "c9", "pack:40", 100); ok(s2 === 200 && (await user(5)).credits === 40, "retry works"); }
+// owner numbers: money in USD and what can be withdrawn; terms before buying; who gives payment help
+ok(usd(250) === "3.25" && usd(1000) === "13.00", "usd");
+await msg(1, { text: "/stats" }); ok(said(1).includes("total 100 (about USD 1.30)") && said(1).includes("Older than 21 days: 0 of the 1,000"), "stats money " + said(1));
+await DB.prepare("UPDATE payments SET at=at-22*86400 WHERE charge='c9'").run(); await DB.prepare("UPDATE payments SET at=at-22*86400 WHERE charge='c1'").run(); await msg(1, { text: "/stats" }); ok(said(1).includes("Older than 21 days: 100 of"), "ripe Stars, refunded ones left out");
+await cb(5, "pro"); ok(said(5).includes("agree to the terms: /terms") && calls.find((c) => c[0] === "sendMessage")[1].reply_markup, "terms shown with the buy buttons"); ok(T.ar.offer({ pro: 40, packUses: 40 }).includes("/terms"), "terms ar");
+await msg(5, { text: "/paysupport" }); ok(said(5).includes("@BotSupport can't help"), "support notice"); ok(T.ar.support.includes("@BotSupport"), "support notice ar");
 // voice
 ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: "word ".repeat(120) }) : { response: "POINTS" }; await msg(6, { voice: { file_id: "f", duration: 60, file_size: 9 } }); ok(seen.audio === Buffer.from("OggS fake").toString("base64") && said().includes("POINTS") && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup, "voice"); ok((await user(6)).used === 1, "voice 1 use");
 await msg(6, { voice: { file_id: "f", duration: 400 } }); ok(said().includes("up to 3 minutes"), "long is paid"); await msg(6, { voice: { file_id: "f", duration: 1000 } }); ok(said().includes("longer than 15"), "too long"); await DB.prepare("UPDATE users SET credits=10 WHERE id=6").run(); await msg(6, { voice: { file_id: "f", duration: 400 } }); ok((await user(6)).credits === 7, "3 uses for 400 s");

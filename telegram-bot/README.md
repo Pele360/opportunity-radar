@@ -18,8 +18,18 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 - The owner makes a public channel and adds the bot as admin: it posts one tip a day for 10 days.
 - Telegram's affiliate program (bot profile → Edit → Affiliate program): others promote the bot for a share you choose.
 
-## Getting paid
-Stars can be withdrawn through Fragment as Toncoin after 21 days, from 1,000 Stars. Check that Fragment works in your country.
+## Getting paid (checked 27 Dec 2026)
+- **What a Star is worth to you:** Telegram's own terms give about USD 0.013 a Star ([content creator terms](https://telegram.org/tos/content-creator-rewards)). Pro at 250 Stars is about USD 3.25 to you; 100 Stars is about USD 1.30. The bot's daily report shows the total in USD.
+- **When:** each payment can be withdrawn 21 days after it arrives, and the first withdrawal needs 1,000 Stars (about USD 13, so about 4 Pro months). The report counts the Stars that are older than 21 days.
+- **How:** withdrawals go through Fragment, paid as Toncoin (a cryptocurrency) to a wallet. Fragment asks bot owners for an identity check (Sumsub) before a withdrawal ([report of 4 Nov 2026](https://forklog.com/en/fragment-removes-mandatory-verification-for-purchases/)).
+- **Saudi Arabia:** Saudi regulators say no crypto platform is licensed in the kingdom and warn against them ([CMA statement](https://cma.gov.sa/en/MediaCenter/PR/Pages/Virtual_Currencies.aspx)). Check how you would turn Toncoin into riyals before relying on it. This is not legal advice.
+- **No-crypto option:** Stars can pay for Telegram Ads for the bot at USD 0.02 a Star, more than the USD 0.013 cash value ([same terms](https://telegram.org/tos/content-creator-rewards); [Stars payments](https://core.telegram.org/bots/payments-stars)). Early Stars can buy ads that bring more users.
+
+## Telegram's checklist before taking money ([source](https://core.telegram.org/bots/payments-stars))
+- Turn on two-step verification on the Telegram account that owns the bot (Settings → Privacy and Security → Two-Step Verification).
+- Buyers agree to the terms before paying: the price message says so and links /terms (built in).
+- /paysupport answers payment questions and says that Telegram support can't help with purchases in the bot (built in). You answer by replying to the support note.
+- You handle refunds yourself: /refund, as shown in each payment note.
 
 ## What it stores
 Telegram ID, counts, payments, language, time zone and pending reminders. Never messages, recordings or files.

@@ -238,10 +238,13 @@ async function ownerNote(env, once, text) {
   if (once) { const k = "note:" + once, d = today(); if ((await getKv(env, k)) === d) return; await setKv(env, k, d); }
   await say(env, Number(o), text).catch((e) => console.error("owner note", e.message));
 }
+export const usd = (stars) => (stars * 0.013).toFixed(2);
 async function report(env, d) {
   const g = (k) => stat(env, k, d), [nu, us, st, rf, un] = await Promise.all(["new", "uses", "stars", "refunds", "units"].map(g));
   const all = (await env.DB.prepare("SELECT COUNT(*) n, SUM(pro_until>?) p FROM users").bind(now()).first()), tot = (await env.DB.prepare("SELECT COALESCE(SUM(stars),0) s FROM payments WHERE refunded=0").first()).s;
-  return { any: nu + us + st + rf, text: `📊 ${d}\nNew users: ${nu} (total ${all.n})\nUses: ${us}\nPro now: ${all.p || 0}\nStars: ${st}${rf ? ` (refunded ${rf})` : ""} · total ${tot}\nAI used: ${Math.round(un / cfg(env).units * 100)}% of the day` };
+  // Stars can be withdrawn 21 days after each payment, from 1,000 Stars; Telegram's own figure is about USD 0.013 a Star (telegram.org/tos/content-creator-rewards).
+  const ripe = (await env.DB.prepare("SELECT COALESCE(SUM(stars),0) s FROM payments WHERE refunded=0 AND at<=?").bind(now() - 21 * 86400).first()).s;
+  return { any: nu + us + st + rf, text: `📊 ${d}\nNew users: ${nu} (total ${all.n})\nUses: ${us}\nPro now: ${all.p || 0}\nStars: ${st}${rf ? ` (refunded ${rf})` : ""} · total ${tot} (about USD ${usd(tot)})\nOlder than 21 days: ${ripe} of the 1,000 needed to withdraw\nAI used: ${Math.round(un / cfg(env).units * 100)}% of the day` };
 }
 
 // ---------- reminders ----------
