@@ -7,19 +7,16 @@ const ORDER_ITEMS = {
   "question-gap": { name: "Question Gap Report", price: "$49", what: "We check your website against 20 questions customers ask, show the evidence, and write the missing answers. One website, up to 30 public pages. Put your website address in the form.", card: "" },
   "custom": { name: "Custom AI automation", price: "Quoted per project", what: "Document processing, data collection, reports, Excel and Google Sheets automation. Tell us the task and we reply with a price.", card: "" },
   "feasibility-model": { name: "Saudi Feasibility Model (Excel)", price: "$19", what: "A 5-year feasibility study workbook in Arabic and English, sent by email.", card: "https://htoomee.gumroad.com/l/saudi-feasibility-model" },
-  "tafqit-excel": { name: "Tafqit for Excel", price: "$7", what: "Turns amounts into Arabic and English words in 9 currencies. Plain formulas, no macros. Sent by email.", card: "" },
-  "hijri-excel": { name: "Hijri for Excel", price: "$7", what: "Umm al-Qura date conversion both ways, plus an expiry tracker. No macros. Sent by email.", card: "" },
-  "llm-planner": { name: "LLM API Budget Planner (Excel)", price: "$9", what: "Monthly cost of each AI feature on Claude, GPT and Gemini models, with a 12-month forecast. Sent by email.", card: "" },
   "skill-pack": { name: "Solo Business Skill Pack", price: "$19", what: "4 ready-to-use AI agent skills: copywriting, SEO blogging, support replies and social posts. Sent by email.", card: "https://htoomee.gumroad.com/l/leumxa" },
 };
 const OFFERS = {
   "support-bot": "https://pele360.github.io/opportunity-radar/order/?item=support-bot", // AI Support Bot, set up in 48 hours ($299 / $599)
   "whatsapp-bot": "https://pele360.github.io/opportunity-radar/order/?item=whatsapp-bot", // WhatsApp AI Assistant, set up in 5 working days (from $449, 50% deposit)
-  "llm-planner": "https://pele360.github.io/opportunity-radar/order/?item=llm-planner", // LLM API Budget Planner (Excel), files in ai-revenue-holding sales/llm-budget-planner/; cards on /llm-cost-calculator/, /token-counter/, /api/
-  "tafqit-excel": "https://pele360.github.io/opportunity-radar/order/?item=tafqit-excel", // Tafqit for Excel (no macros), files in ai-revenue-holding sales/tafqit-excel/; card on /amount-in-words/
+  "llm-planner": "", // LLM API Budget Planner (Excel), files in ai-revenue-holding sales/llm-budget-planner/; cards on /llm-cost-calculator/, /token-counter/, /api/
+  "tafqit-excel": "", // Tafqit for Excel (no macros), files in ai-revenue-holding sales/tafqit-excel/; card on /amount-in-words/
   "wave25-setup": "", // ZATCA Wave 25 e-invoicing setup, done with you (listing ready in ai-revenue-holding sales/zatca-wave25-setup/; card on /zatca-wave-25/)
   "feasibility-model": "https://pele360.github.io/opportunity-radar/order/?item=feasibility-model", // Saudi Feasibility Model (Excel), listed by owner 23 Dec (USD 19 suggested); cards on /feasibility-calculator/ and /services/#downloads
-  "hijri-excel": "https://pele360.github.io/opportunity-radar/order/?item=hijri-excel", // Hijri for Excel (Umm al-Qura + expiry tracker), files in ai-revenue-holding sales/hijri-excel/; card on /services/#downloads
+  "hijri-excel": "", // Hijri for Excel (Umm al-Qura + expiry tracker), files in ai-revenue-holding sales/hijri-excel/; card on /services/#downloads
   "company-data": "", // Referral link of the data buyer/broker the owner joins (6:8 Labs, Mercor Data...); card on /sell-company-data/
   "skill-pack": "https://pele360.github.io/opportunity-radar/order/?item=skill-pack", // Solo Business Skill Pack (also the site-wide premium_url in config.json); card on /services/#downloads
   // Partner (affiliate) links. Paste the owner's personal link after he is approved; the card stays hidden while empty.
