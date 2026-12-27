@@ -37,7 +37,7 @@ for (const [pkg, weights] of FAMILIES) {
 
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, "config.json"), "utf8"));
 const toolPages = (config.tools || []).map((t) => (t.url || t.path || "").split("opportunity-radar/").pop()).filter(Boolean);
-const PAGES = ["", "services/", ...toolPages, "ramadan-activity-pack/", "ramadan-activity-pack/fr/", "ramadan-activity-pack/de/",
+const PAGES = ["", "services/", "order/", ...toolPages, "ramadan-activity-pack/", "ramadan-activity-pack/fr/", "ramadan-activity-pack/de/",
   "ramadan-activity-pack/nl/", "ramadan-activity-pack/ar/"];
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json",

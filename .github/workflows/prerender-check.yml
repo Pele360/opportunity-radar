@@ -95,6 +95,9 @@ jobs:
       # and the opened Free tools menu stays on screen.
       - name: Phone width with real fonts
         run: node tools/mobile-fit/test.mjs
+      # Our own order page: every item preselects by link, builds the right email; own offers point at real items.
+      - name: Order page
+        run: node tools/order/test.mjs
       # Ramadan activity pack: pages match their texts, every puzzle is solvable, printing and licence flow work.
       - name: Ramadan activity pack
         run: |
@@ -175,11 +178,8 @@ jobs:
       # Feasibility calculator: every result must equal what LibreOffice calculated in the Excel model (vectors.json).
       - name: Feasibility calculator (vs the Excel model)
         run: node tools/feasibility/test.mjs
-      # Our own order page: every item preselects by link, builds the right email, fits a phone; own offers point at real items.
       - name: Customer question check (20 questions per type, scoring)
         run: node --test tools/question-gap/check.test.mjs
-      - name: Order page
-        run: node tools/order/test.mjs
       - name: Demo support assistant
         run: node tools/support-demo/test.mjs
       - name: Contact-free demo copies are up to date
