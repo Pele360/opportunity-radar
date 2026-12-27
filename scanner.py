@@ -122,6 +122,15 @@ def run():
     open("opportunity_report.md", "w").write(report)
     data = {"date": today, "tonight": (pick[2]["full_name"] if pick else None), "items": [{"name": repo["full_name"], "score": s, "stars": repo["stargazers_count"], "velocity": round(vel,1), "description": (repo.get("description") or "No description")[:200], "reasons": reasons, "ideas": opportunity_ideas(repo), "url": repo["html_url"], "found_via": label} for s, vel, repo, reasons, label in results[:12]]}
     json.dump(data, open("scan_data.json", "w"), indent=2)
+    # Every repo found (not only the top 12) goes into the history the Breakout Repos Index Actor serves.
+    try:
+        import breakout_history
+        history = breakout_history.load()
+        now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+        breakout_history.add_scan(history, now, breakout_history.items_from_scan(results))
+        breakout_history.save(history)
+    except Exception as e:
+        print("warn: breakout history not updated: " + str(e), file=sys.stderr)
     print(report)
 
 run()

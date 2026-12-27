@@ -1,0 +1,376 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Breakout Repos Index",
+    "version": "1.0.0",
+    "description": "Fast-rising GitHub repositories with scores and star history, served from an always-fresh cache. Send your Apify API token as a Bearer header. Charged endpoints bill one api-call event per successful call; errors and empty results are free."
+  },
+  "servers": [
+    {
+      "url": "https://pele360--breakout-repos-index.apify.actor"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "apifyToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Repo": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hasHomepage": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "score": {
+            "type": "integer"
+          },
+          "stars": {
+            "type": "integer"
+          },
+          "starsPerDay": {
+            "type": "number",
+            "nullable": true
+          },
+          "recentStarsPerDay": {
+            "type": "number",
+            "nullable": true
+          },
+          "whyItScored": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "firstSeen": {
+            "type": "string"
+          },
+          "lastSeen": {
+            "type": "string"
+          },
+          "scansSeen": {
+            "type": "integer"
+          },
+          "inLatestScan": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "apifyToken": []
+    }
+  ],
+  "paths": {
+    "/breakouts": {
+      "get": {
+        "operationId": "getBreakouts",
+        "summary": "Fast-rising repos, filtered and ranked (charged)",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "description": "Keep repos whose name, description or GitHub topics contain this text, case-insensitive, e.g. \"mcp\", \"agent\", \"rag\". Leave empty for all.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "description": "Keep repos whose main language is this, case-insensitive, e.g. \"Python\", \"TypeScript\", \"Rust\". Leave empty for all.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minScore",
+            "in": "query",
+            "required": false,
+            "description": "Lowest breakout score to keep, 0-100. The score adds momentum (stars per day), ecosystem angle (agents, MCP, skills and similar) and commercial gap (for example no official site yet). 60 or more is worth a close look.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 0
+            }
+          },
+          {
+            "name": "minStars",
+            "in": "query",
+            "required": false,
+            "description": "Lowest GitHub star count to keep.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "seenWithinDays",
+            "in": "query",
+            "required": false,
+            "description": "Only repos that appeared in a scan within this many days of the latest scan. Use a large number, e.g. 180, to search the whole history.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "default": 3
+            }
+          },
+          {
+            "name": "newWithinDays",
+            "in": "query",
+            "required": false,
+            "description": "Only repos first seen by the scanner within this many days of the latest scan, e.g. 2 for brand-new breakouts. Leave empty for no limit.",
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "description": "Order of the results, highest first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "score",
+                "recentStarsPerDay",
+                "stars",
+                "firstSeen"
+              ],
+              "default": "score"
+            }
+          },
+          {
+            "name": "maxResults",
+            "in": "query",
+            "required": false,
+            "description": "Most repos to return. A run is charged once, however many repos it returns.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked repos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "latestScan": {
+                      "type": "string"
+                    },
+                    "firstScan": {
+                      "type": "string"
+                    },
+                    "scans": {
+                      "type": "integer"
+                    },
+                    "reposTracked": {
+                      "type": "integer"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "refreshedAt": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Repo"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (not charged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Index still loading (not charged)"
+          }
+        }
+      }
+    },
+    "/repo": {
+      "get": {
+        "operationId": "getRepo",
+        "summary": "One repo with its star history (charged)",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "owner/name, e.g. heydamir/unslop",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The repo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "latestScan": {
+                      "type": "string"
+                    },
+                    "firstScan": {
+                      "type": "string"
+                    },
+                    "scans": {
+                      "type": "integer"
+                    },
+                    "reposTracked": {
+                      "type": "integer"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "refreshedAt": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "$ref": "#/components/schemas/Repo"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (not charged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not in the index (not charged)"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Status (free)",
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "latestScan": {
+                      "type": "string"
+                    },
+                    "firstScan": {
+                      "type": "string"
+                    },
+                    "scans": {
+                      "type": "integer"
+                    },
+                    "reposTracked": {
+                      "type": "integer"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "refreshedAt": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "lastRefreshError": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
