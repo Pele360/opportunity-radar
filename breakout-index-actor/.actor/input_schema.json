@@ -1,0 +1,71 @@
+{
+  "title": "Breakout Repos Index input (normal runs)",
+  "description": "For a normal run of the Actor. Most callers use the server instead: GET /breakouts with these same fields as URL parameters, or the /mcp endpoint. Every field is optional; an empty input returns the 25 highest-scoring repos seen in the last 3 days.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "topic": {
+      "title": "Topic",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Keep repos whose name, description or GitHub topics contain this text, case-insensitive, e.g. \"mcp\", \"agent\", \"rag\". Leave empty for all."
+    },
+    "language": {
+      "title": "Language",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Keep repos whose main language is this, case-insensitive, e.g. \"Python\", \"TypeScript\", \"Rust\". Leave empty for all."
+    },
+    "minScore": {
+      "title": "Minimum score",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 0,
+      "description": "Lowest breakout score to keep, 0-100. The score adds momentum (stars per day), ecosystem angle (agents, MCP, skills and similar) and commercial gap (for example no official site yet). 60 or more is worth a close look."
+    },
+    "minStars": {
+      "title": "Minimum stars",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "default": 0,
+      "description": "Lowest GitHub star count to keep."
+    },
+    "seenWithinDays": {
+      "title": "Seen within (days)",
+      "type": "number",
+      "editor": "number",
+      "minimum": 0,
+      "default": 3,
+      "description": "Only repos that appeared in a scan within this many days of the latest scan. Use a large number, e.g. 180, to search the whole history."
+    },
+    "newWithinDays": {
+      "title": "New within (days)",
+      "type": "number",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Only repos first seen by the scanner within this many days of the latest scan, e.g. 2 for brand-new breakouts. Leave empty for no limit."
+    },
+    "sortBy": {
+      "title": "Sort by",
+      "type": "string",
+      "editor": "select",
+      "enum": ["score", "recentStarsPerDay", "stars", "firstSeen"],
+      "enumTitles": ["Breakout score", "Stars per day over the last 7 days", "Total stars", "Newest first seen"],
+      "default": "score",
+      "description": "Order of the results, highest first."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 25,
+      "prefill": 25,
+      "description": "Most repos to return. A run is charged once, however many repos it returns."
+    }
+  }
+}
