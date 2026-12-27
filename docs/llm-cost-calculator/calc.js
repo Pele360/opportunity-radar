@@ -24,13 +24,35 @@ function render() {
   $("perMonth").textContent = money(req * perDay * 30);
   $("perYear").textContent = money(req * perDay * 365);
 
-  const rows = PRESETS.map((m) => ({ ...m, month: costPerRequest(m, inTok, outTok) * perDay * 30 }))
+  const monthOf = (m) => costPerRequest(m, inTok, outTok) * perDay * 30;
+  const rows = PRESETS.map((m) => ({ ...m, month: monthOf(m), nextMonth: m.next ? monthOf(m.next) : null }))
     .sort((a, b) => a.month - b.month);
   const cheapest = rows[0] ? rows[0].month : 0;
   $("compare").innerHTML = rows.map((r) =>
     "<tr><td>" + r.provider + "</td><td>" + r.model + "</td><td>$" + r.input + " / $" + r.output +
-    "</td><td><b>" + money(r.month) + "</b></td><td>" +
-    (cheapest > 0 ? (r.month / cheapest).toFixed(1) + "×" : "–") + "</td></tr>").join("");
+    "</td><td><b>" + money(r.month) + "</b>" +
+    (r.next ? "<br><small>" + money(r.nextMonth) + " from " + r.next.from + "</small>" : "") +
+    "</td><td>" + (cheapest > 0 ? (r.month / cheapest).toFixed(1) + "×" : "–") + "</td></tr>").join("");
+  renderNext(PRESETS[parseInt($("preset").value, 10)], inTok, outTok, perDay);
+}
+
+// A model with an announced list-price change (prices.js `next`): say what this workload will
+// cost after it, and which model of the same size class is cheapest at today's prices.
+function renderNext(m, inTok, outTok, perDay) {
+  const el = $("nextNote");
+  if (!m || !m.next || $("preset").value === "-1") { el.hidden = true; el.textContent = ""; return; }
+  const month = (p) => costPerRequest(p, inTok, outTok) * perDay * 30;
+  const now = month(m), after = month(m.next);
+  const pct = now > 0 ? Math.round((after / now - 1) * 100) : 0;
+  const alt = PRESETS.filter((o) => o !== m && o.size === m.size)
+    .map((o) => ({ o, month: month(o.next || o) }))
+    .sort((a, b) => a.month - b.month)[0];
+  el.textContent = "Price change announced: from " + m.next.from + " this model's list price is $" +
+    m.next.input + " / $" + m.next.output + " per 1M tokens, so this workload goes from " + money(now) +
+    " to " + money(after) + " a month (" + (pct >= 0 ? "+" : "") + pct + "%)." +
+    (alt ? " Cheapest model in the same size class (" + m.size + "), at its price from that date: " +
+      alt.o.provider + " " + alt.o.model + ", " + money(alt.month) + " a month. Test quality before switching." : "");
+  el.hidden = false;
 }
 
 function applyPreset() {
