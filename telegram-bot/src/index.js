@@ -45,7 +45,11 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY, at INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,k))",
+  // Which link brought a new user (t.me/<bot>?start=s_<tag>): one short tag, so the owner sees which directory or ad brings buyers.
+  "CREATE TABLE IF NOT EXISTS sources (user INTEGER PRIMARY KEY, src TEXT NOT NULL)",
 ];
+// t.me/<bot>?start=s_tapps → "tapps". Letters, digits and dashes, up to 20; anything else is ignored.
+export const srcTag = (arg) => /^s_([a-z0-9-]{1,20})$/i.exec((arg || "").trim())?.[1].toLowerCase() || null;
 const getKv = async (env, k) => (await env.DB.prepare("SELECT v FROM kv WHERE k=?").bind(k).first())?.v ?? null;
 const setKv = (env, k, v) => env.DB.prepare("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, String(v)).run();
 const count = (env, k, n = 1) => env.DB.prepare("INSERT INTO stats(day,k,n) VALUES(?,?,?) ON CONFLICT(day,k) DO UPDATE SET n=n+excluded.n").bind(today(), k, Math.ceil(n)).run();
@@ -286,7 +290,10 @@ async function report(env, d) {
   const all = (await env.DB.prepare("SELECT COUNT(*) n, SUM(pro_until>?) p FROM users").bind(now()).first()), tot = (await env.DB.prepare("SELECT COALESCE(SUM(stars),0) s FROM payments WHERE refunded=0").first()).s;
   // Stars can be withdrawn 21 days after each payment, from 1,000 Stars; Telegram's own figure is about USD 0.013 a Star (telegram.org/tos/content-creator-rewards).
   const ripe = (await env.DB.prepare("SELECT COALESCE(SUM(stars),0) s FROM payments WHERE refunded=0 AND at<=?").bind(now() - 21 * 86400).first()).s;
-  return { any: nu + us + st + rf, text: `📊 ${d}\nNew users: ${nu} (total ${all.n})\nUses: ${us}\nPro now: ${all.p || 0}\nStars: ${st}${rf ? ` (refunded ${rf})` : ""} · total ${tot} (about USD ${usd(tot)})\nOlder than 21 days: ${ripe} of the 1,000 needed to withdraw\nAI used: ${Math.round(un / cfg(env).units * 100)}% of the day` };
+  // All time, per tracked link: people who came, and the Stars they paid (refunds left out). Best payers first.
+  const { results: by } = await env.DB.prepare("SELECT s.src, COUNT(DISTINCT s.user) n, COALESCE((SELECT SUM(p.stars) FROM payments p WHERE p.refunded=0 AND p.user IN (SELECT user FROM sources WHERE src=s.src)),0) st FROM sources s GROUP BY s.src ORDER BY st DESC, n DESC, s.src LIMIT 8").all();
+  const links = by.length ? "\nLinks (all time): " + by.map((x) => `${x.src} ${x.n} user${x.n === 1 ? "" : "s"}, ${x.st} Stars`).join(" · ") : "";
+  return { any: nu + us + st + rf, text: `📊 ${d}\nNew users: ${nu} (total ${all.n})\nUses: ${us}\nPro now: ${all.p || 0}\nStars: ${st}${rf ? ` (refunded ${rf})` : ""} · total ${tot} (about USD ${usd(tot)})\nOlder than 21 days: ${ripe} of the 1,000 needed to withdraw\nAI used: ${Math.round(un / cfg(env).units * 100)}% of the day${links}` };
 }
 
 // ---------- reminders ----------
@@ -325,12 +332,13 @@ async function sendReminders(env) {
 }
 
 // ---------- messages ----------
-async function ensureUser(env, from, ref) {
+async function ensureUser(env, from, ref, src) {
   let u = await getUser(env, from.id); if (u) return u;
   const lang = (from.language_code || "").startsWith("ar") ? "ar" : "en";
   const r = await env.DB.prepare("INSERT INTO users(id,lang,tz,created) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(from.id, lang, lang === "ar" ? 180 : 0, now()).run();
   if (r.meta.changes) {
     await count(env, "new");
+    if (src) await env.DB.prepare("INSERT INTO sources(user,src) VALUES(?,?) ON CONFLICT(user) DO NOTHING").bind(from.id, src).run();
     const known = await env.DB.prepare("SELECT v FROM kv WHERE k=?").bind("gone:" + from.id).first();
     const [gd, gn] = (known?.v || "").split(":"); if (gd === today()) await env.DB.prepare("UPDATE users SET day=?, used=? WHERE id=?").bind(gd, Number(gn) || 0, from.id).run(); // /forget does not refill the day
     if (ref && ref !== from.id && !known) {
@@ -350,7 +358,7 @@ async function onMessage(env, m) {
   if (m.refunded_payment) return undo(env, m.refunded_payment.telegram_payment_charge_id);
   const chat = m.chat.id, text = m.text || "", cmd = /^\/([a-z]+)(?:@\w+)?(?:\s+([\s\S]*))?$/i.exec(text);
   const ref = cmd?.[1].toLowerCase() === "start" ? Number(/^r(\d{1,16})$/.exec(cmd[2] || "")?.[1]) || null : null;
-  const u = await ensureUser(env, m.from, ref), t = T[u.lang], c = cfg(env);
+  const u = await ensureUser(env, m.from, ref, cmd?.[1].toLowerCase() === "start" ? srcTag(cmd[2]) : null), t = T[u.lang], c = cfg(env);
   // The owner is the first person who writes to the bot in a private chat (never someone from a group).
   let o = await getKv(env, "owner"); if (!o) { await env.DB.prepare("INSERT INTO kv(k,v) VALUES('owner',?) ON CONFLICT(k) DO NOTHING").bind(String(u.id)).run(); o = await getKv(env, "owner"); }
   const owner = o === String(u.id);
@@ -374,7 +382,7 @@ async function onMessage(env, m) {
       case "paysupport": case "support": if (!arg) return say(env, chat, t.support); await ownerNote(env, null, `💬 Support #${u.id}\n${arg.slice(0, 1500)}\n\nReply to this message to answer.`); return say(env, chat, t.supportOk);
       case "forget": if ((u.pro_until > now() || u.credits > 0) && arg !== "yes") return say(env, chat, t.forgetPro);
         if (owner) return say(env, chat, "The owner account can't be deleted here.");
-        await env.DB.batch([env.DB.prepare("DELETE FROM reminders WHERE user=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("gone:" + u.id, u.day === today() ? `${u.day}:${u.used}` : "1")]); return say(env, chat, t.forgot);
+        await env.DB.batch([env.DB.prepare("DELETE FROM reminders WHERE user=?").bind(u.id), env.DB.prepare("DELETE FROM sources WHERE user=?").bind(u.id), env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id), env.DB.prepare("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("gone:" + u.id, u.day === today() ? `${u.day}:${u.used}` : "1")]); return say(env, chat, t.forgot);
       case "stats": if (owner) return say(env, chat, (await report(env, today())).text); break;
       case "refund": if (owner) { const [id, charge] = arg.split(/\s+/); if (!id || !charge) return say(env, chat, "Send: /refund <user> <payment id>, as shown in the payment note."); try { await tg(env, "refundStarPayment", { user_id: Number(id), telegram_payment_charge_id: charge }); } catch (e) { return say(env, chat, "Refund failed. " + e.message); } await undo(env, charge); return say(env, chat, "Refunded."); }
     }

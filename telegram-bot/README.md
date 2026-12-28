@@ -28,6 +28,7 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 - The owner makes a public channel and adds the bot as admin: it posts one tip a day for 10 days.
 - Telegram's affiliate program (bot profile → Edit → Affiliate program): others promote the bot for a share you choose.
 - For ads and partners, `https://t.me/<your bot>?start=pro` opens the prices straight away.
+- **Tracked links:** give each directory or ad its own link, `https://t.me/<your bot>?start=s_<tag>` (letters, digits or dashes, up to 20), for example `s_tapps`, `s_allbots`, `s_ad1`. New people who come through it get the normal welcome, and your daily report and /stats add a line such as `Links (all time): ad1 3 users, 350 Stars · tapps 12 users, 100 Stars`. Only the first link a person uses counts. Ready texts for directories and ads: `opportunities/work/telegram-pocket-tools/LISTING_KIT.md` in the studio repo.
 - When someone runs out of free uses, the same message shows the prices, the terms and the buy buttons, so paying takes one tap.
 
 ## Getting paid (checked 27 Dec 2026)
@@ -44,7 +45,7 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 - You handle refunds yourself: /refund, as shown in each payment note.
 
 ## What it stores
-Telegram ID, counts, payments, language, time zone and pending reminders. Never messages, recordings or files.
+Telegram ID, counts, payments, language, time zone, the tag of the first tracked link a person used, and pending reminders. Never messages, recordings or files.
 
 Tests: `npm i && npm test` (real D1 database, stand-in Telegram and AI). The AI answers themselves are only tested once the bot is live.
 The Mini App page in a real browser (needs Playwright with Chromium): `node test/app-browser.mjs` (EN + AR, 390 and 320 px, buy buttons open the same invoices as the chat). `--preview` redraws the two pictures in `preview/` after a text change.

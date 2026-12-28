@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 let calls = [], fail = {}, mid = 100;
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
@@ -152,4 +152,18 @@ ok(JSON.stringify(Object.keys(T.en)) === JSON.stringify(Object.keys(T.ar)) && JS
   { const e2 = { ...env, BOT_TOKEN: "" }; const r = await bot.fetch(new Request("https://b.example/app/me", { method: "POST", body: "{}" }), e2, ctx); ok(r.status === 503, "no token → app API waits for setup"); }
   ok(JSON.stringify(Object.keys(APP.en)) === JSON.stringify(Object.keys(APP.ar)) && APP.en.tools.length === APP.ar.tools.length, "app texts in both languages");
   ok(APP.ar.tools.every(([, a, b]) => [a, b].every((x) => !x.includes("/") || /^[^/]*(\u2066\/[^\u2069]+\u2069[^/]*)+$/.test(x))), "Arabic app: every /command is isolated, so it reads in the order it is typed"); }
+// link tags: t.me/<bot>?start=s_<tag> records which directory or ad brought a new user; the owner report shows users and Stars per tag
+ok(srcTag("s_tapps") === "tapps" && srcTag("s_AD-1") === "ad-1" && srcTag("s_") === null && srcTag("s_" + "x".repeat(21)) === null && srcTag("s_a b") === null && srcTag("pro") === null && srcTag("r5") === null && srcTag("s_<b>") === null, "tag rules");
+{ const src = async (id) => (await DB.prepare("SELECT src FROM sources WHERE user=?").bind(id).first())?.src ?? null;
+  await msg(90, { text: "/start s_tapps" }); ok(said().includes("Send me a voice note") && (await src(90)) === "tapps", "tagged start: normal welcome, tag saved");
+  await msg(90, { text: "/start s_allbots" }); ok((await src(90)) === "tapps", "first link counts, later ones change nothing");
+  await msg(91, { text: "/start s_tapps" }); await msg(92, { text: "/start s_ad1" }, "ar"); ok(said().includes("أهلًا") && (await src(92)) === "ad1", "tag works in Arabic too");
+  await msg(5, { text: "/start s_late" }); ok((await src(5)) === null, "people who already use the bot are never tagged");
+  await msg(93, { text: "/start s_bad tag" }); ok((await src(93)) === null && said().includes("Send me a voice note"), "bad tag ignored, welcome still shown");
+  await pay(91, "c90", "pack:40", 100); await pay(92, "c91", "pack:40", 100); await pay(92, "c92", "pack:40", 100); await msg(1, { text: "/refund 92 c92" });
+  await msg(1, { text: "/stats" }); const st = said(1);
+  ok(st.includes("Links (all time): tapps 2 users, 100 Stars · ad1 1 user, 100 Stars"), "report: users and Stars per link, refunds left out, ties → more users first " + st);
+  await pay(92, "c93", "pro", 250); await msg(1, { text: "/stats" }); ok(said(1).includes("Links (all time): ad1 1 user, 350 Stars · tapps"), "more Stars goes first " + said(1));
+  await msg(90, { text: "/forget" }); ok((await src(90)) === null, "/forget deletes the tag"); await msg(1, { text: "/stats" }); ok(said(1).includes("tapps 1 user, 100 Stars"), "forgotten user leaves the count");
+  ok(T.en.privacy.includes("link you first came from") && T.ar.privacy.includes("وسم الرابط"), "privacy names the tag, both languages"); }
 await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
