@@ -109,3 +109,6 @@ export const APP = {
     paid: "شكرًا لك! تُضاف مشترياتك الآن.", noLink: "الدفع غير متاح الآن. أرسل /pro في المحادثة.",
   },
 };
+// The button beside the message box in every private chat. It opens the Mini App. One text for all languages
+// (setChatMenuButton has no language option), so it carries both, short enough to fit next to the message box.
+export const MENU_BUTTON = "Tools · الأدوات";

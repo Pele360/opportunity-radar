@@ -1,7 +1,7 @@
 // Pocket tools for Telegram: six small paid tools in one bot, paid with Telegram Stars.
 // Runs on Cloudflare Workers + D1 + Workers AI. The only secret is BOT_TOKEN.
 import { Buffer } from "node:buffer";
-import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP } from "./text.js";
+import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON } from "./text.js";
 
 const DAY = 86400, MONTH = 2592000, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
@@ -68,6 +68,9 @@ async function setup(env, origin) {
     await tg(env, "setMyShortDescription", { short_description: ABOUT[l][0], ...code });
     await tg(env, "setMyDescription", { description: ABOUT[l][1], ...code });
   }
+  // The button beside the message box opens the Mini App (plan, uses left, one-tap buying) in every private chat, with no
+  // @BotFather step. Commands still show when people type "/". A refusal here must not stop the bot from going live.
+  await tg(env, "setChatMenuButton", { menu_button: { type: "web_app", text: MENU_BUTTON, web_app: { url: origin + "/app" } } }).catch((e) => console.error("menu button", e.message));
   await setKv(env, "username", me.username); await setKv(env, "ready", "1");
   return me.username;
 }

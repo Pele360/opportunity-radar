@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP } from "../src/text.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 let calls = [], fail = {}, mid = 100;
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
@@ -24,6 +24,12 @@ const quiet = console.error; const hush = async (f) => { console.error = () => {
 let r = await bot.fetch(new Request("https://b.example/"), env, ctx); ok((await r.text()).includes("t.me/test_bot"), "setup page"); const hook = calls.find((c) => c[0] === "setWebhook")[1];
 ok(calls.filter((c) => c[0] === "setMyCommands" && c[1].scope.type === "all_group_chats" && c[1].commands[0].command === "text").length === 2, "group command menu, both languages");
 ok(hook.url === "https://b.example/tg" && hook.secret_token === sec && /^[\w-]{1,256}$/.test(sec), "webhook"); calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(!calls.length, "second visit changes nothing");
+calls = []; await bot.fetch(new Request("https://m.example/"), env, ctx); { const mb = calls.filter((c) => c[0] === "setChatMenuButton");
+  ok(mb.length === 1 && mb[0][1].menu_button.type === "web_app" && mb[0][1].menu_button.web_app.url === "https://m.example/app" && mb[0][1].menu_button.text === MENU_BUTTON && !("chat_id" in mb[0][1]), "menu button opens the Mini App for everyone"); }
+ok(MENU_BUTTON.length <= 20 && /Tools/.test(MENU_BUTTON) && /[\u0600-\u06FF]/.test(MENU_BUTTON), "menu button text short, English and Arabic");
+fail.setChatMenuButton = 400; calls = []; r = await hush(() => bot.fetch(new Request("https://n.example/"), env, ctx)); delete fail.setChatMenuButton;
+ok((await r.text()).includes("Your bot is live") && calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://n.example/tg"), "menu button refused → bot still goes live");
+calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://b.example/tg"), "back on the test address");
 ok((await send({ message: {} }, "wrong")) === 403, "wrong secret refused");
 // owner = first starter, only once
 await msg(1, { text: "/start" }); ok(said().includes("You are the owner"), "owner"); await msg(2, { text: "/start" }); ok(!said().includes("owner"), "second is not owner"); await msg(2, { text: "/stats" }); ok(!said().includes("📊"), "stats hidden"); await msg(1, { text: "/stats" }); ok(said().includes("total 2"), "stats");

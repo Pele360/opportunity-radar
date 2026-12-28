@@ -11,6 +11,8 @@ One bot, six tools: voice note to text and summary, document summary, translatio
 
 ## Show it in Telegram's Apps tab (optional, 2 min)
 The bot has a small Mini App at `https://<your worker>.workers.dev/app`: the six tools, uses left today and one-tap buying with Stars. Telegram shows bots that have a **main Mini App** in the Apps tab of search for people who opened them, and says that successful bots which have a main Mini App and accept Stars "may be featured" ([Telegram](https://core.telegram.org/bots/webapps)).
+The bot sets this up by itself in every private chat: a `Tools · الأدوات` button beside the message box opens the page (commands still show when people type `/`). The steps below only add the Apps tab.
+
 1. @BotFather → `/mybots` → your bot → Bot Settings → Configure Mini App → Enable, then send the `/app` address above. (If the words differ, look for "Mini App".)
 2. Optional: in the same place, add the two pictures in [`preview/`](preview/) as media previews (English and Arabic).
 
