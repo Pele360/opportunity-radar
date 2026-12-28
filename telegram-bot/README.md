@@ -9,6 +9,8 @@ One bot, six tools: voice note to text and summary, document summary, translatio
 2. Press the button above, sign in to Cloudflare (a free account is enough) and paste the token into `BOT_TOKEN`. Never paste it anywhere else.
 3. When it finishes, open the address it shows (`….workers.dev`). The page says "Your bot is live". Open the bot and press Start **at once**: the first person to write to the bot in a private chat becomes the owner (people who only use it in a group never do).
 
+The bot gives itself a profile picture ([`preview/icon.png`](preview/icon.png): a voice note turning into text, cobalt) the first time it connects, so it doesn't look unfinished in search and directories. It never replaces a picture you set yourself in @BotFather (`/setuserpic`); to use your own, set it there at any time.
+
 ## Show it in Telegram's Apps tab (optional, 2 min)
 The bot has a small Mini App at `https://<your worker>.workers.dev/app`: the six tools, uses left today and one-tap buying with Stars. Telegram shows bots that have a **main Mini App** in the Apps tab of search for people who opened them, and says that successful bots which have a main Mini App and accept Stars "may be featured" ([Telegram](https://core.telegram.org/bots/webapps)).
 The bot sets this up by itself in every private chat: a `Tools · الأدوات` button beside the message box opens the page (commands still show when people type `/`). The steps below only add the Apps tab.

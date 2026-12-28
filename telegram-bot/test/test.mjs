@@ -1,14 +1,14 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
-let calls = [], fail = {}, mid = 100;
+let calls = [], fail = {}, mid = 100, photos = 0;
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
   if (q.url.startsWith("/file/")) return r.end(Buffer.from("OggS fake"));
-  const m = q.url.split("/").pop(), body = b ? JSON.parse(b) : {}; calls.push([m, body]);
+  const m = q.url.split("/").pop(), body = /^multipart\//.test(q.headers["content-type"] || "") ? { form: b } : b ? JSON.parse(b) : {}; calls.push([m, body]);
   if (fail[m]) { r.statusCode = fail[m]; return r.end(JSON.stringify({ ok: false, error_code: fail[m], description: "test" })); }
   if (body.text && body.text.length > 4096) { return r.end(JSON.stringify({ ok: false, error_code: 400, description: "too long" })); }
-  const res = { getMe: { username: "test_bot" }, getFile: { file_path: "voice/x.ogg", file_size: 9 }, createInvoiceLink: "https://t.me/$inv", sendMessage: { message_id: ++mid } }[m] ?? true; r.end(JSON.stringify({ ok: true, result: res })); }); }).listen(0);
+  const res = { getMe: { id: 77, username: "test_bot" }, getUserProfilePhotos: { total_count: photos, photos: [] }, getFile: { file_path: "voice/x.ogg", file_size: 9 }, createInvoiceLink: "https://t.me/$inv", sendMessage: { message_id: ++mid } }[m] ?? true; r.end(JSON.stringify({ ok: true, result: res })); }); }).listen(0);
 const mf = new Miniflare({ modules: true, script: "export default{fetch(){return new Response('')}}", d1Databases: ["DB"] });
 const DB = await mf.getD1Database("DB"); let ai = async (m) => m.includes("whisper") ? { text: "hello world" } : { response: "RESULT" };
 const env = { BOT_TOKEN: "1:abc", TG_API: `http://localhost:${srv.address().port}`, DB, AI: { run: (...a) => ai(...a), toMarkdown: async () => [{ format: "markdown", data: "This is a contract with enough letters to be read." }] } };
@@ -22,6 +22,10 @@ const quiet = console.error; const hush = async (f) => { console.error = () => {
 
 // setup
 let r = await bot.fetch(new Request("https://b.example/"), env, ctx); ok((await r.text()).includes("t.me/test_bot"), "setup page"); const hook = calls.find((c) => c[0] === "setWebhook")[1];
+{ const up = calls.filter((c) => c[0] === "setMyProfilePhoto"), f = up[0]?.[1].form || "", ask = calls.find((c) => c[0] === "getUserProfilePhotos")?.[1];
+  ok(up.length === 1 && f.includes('"type":"static"') && f.includes('"photo":"attach://icon"') && /name="icon"; filename="icon.jpg"/.test(f) && /image\/jpeg/.test(f) && ask?.user_id === 77, "profile picture uploaded once, as a static JPEG");
+  const jpg = Buffer.from(ICON_JPG, "base64"); ok(jpg[0] === 0xff && jpg[1] === 0xd8 && jpg.at(-2) === 0xff && jpg.at(-1) === 0xd9 && jpg.length < 100000, "icon is a whole JPEG under 100 KB");
+  ok((await DB.prepare("SELECT v FROM kv WHERE k='photo'").first())?.v === "1", "picture remembered"); }
 ok(calls.filter((c) => c[0] === "setMyCommands" && c[1].scope.type === "all_group_chats" && c[1].commands[0].command === "text").length === 2, "group command menu, both languages");
 ok(hook.url === "https://b.example/tg" && hook.secret_token === sec && /^[\w-]{1,256}$/.test(sec), "webhook"); calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(!calls.length, "second visit changes nothing");
 calls = []; await bot.fetch(new Request("https://m.example/"), env, ctx); { const mb = calls.filter((c) => c[0] === "setChatMenuButton");
@@ -29,7 +33,14 @@ calls = []; await bot.fetch(new Request("https://m.example/"), env, ctx); { cons
 ok(MENU_BUTTON.length <= 20 && /Tools/.test(MENU_BUTTON) && /[\u0600-\u06FF]/.test(MENU_BUTTON), "menu button text short, English and Arabic");
 fail.setChatMenuButton = 400; calls = []; r = await hush(() => bot.fetch(new Request("https://n.example/"), env, ctx)); delete fail.setChatMenuButton;
 ok((await r.text()).includes("Your bot is live") && calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://n.example/tg"), "menu button refused → bot still goes live");
-calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://b.example/tg"), "back on the test address");
+ok(!calls.some((c) => c[0] === "setMyProfilePhoto" || c[0] === "getUserProfilePhotos"), "new address: picture not uploaded again");
+await DB.prepare("DELETE FROM kv WHERE k='photo'").run(); photos = 1; calls = []; await bot.fetch(new Request("https://p.example/"), env, ctx); photos = 0;
+ok(!calls.some((c) => c[0] === "setMyProfilePhoto") && (await DB.prepare("SELECT v FROM kv WHERE k='photo'").first())?.v === "own", "owner's own picture is never replaced");
+await DB.prepare("DELETE FROM kv WHERE k='photo'").run(); fail.setMyProfilePhoto = 400; calls = []; r = await hush(() => bot.fetch(new Request("https://q.example/"), env, ctx)); delete fail.setMyProfilePhoto;
+ok((await r.text()).includes("Your bot is live") && calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://q.example/tg") && !(await DB.prepare("SELECT v FROM kv WHERE k='photo'").first()), "picture refused → bot still goes live, tries again next setup");
+fail.getUserProfilePhotos = 500; calls = []; r = await hush(() => bot.fetch(new Request("https://s.example/"), env, ctx)); delete fail.getUserProfilePhotos;
+ok((await r.text()).includes("Your bot is live") && !calls.some((c) => c[0] === "setMyProfilePhoto"), "can't see the current picture → upload nothing");
+calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://b.example/tg") && calls.some((c) => c[0] === "setMyProfilePhoto"), "back on the test address; picture retried");
 ok((await send({ message: {} }, "wrong")) === 403, "wrong secret refused");
 // owner = first starter, only once
 await msg(1, { text: "/start" }); ok(said().includes("You are the owner"), "owner"); await msg(2, { text: "/start" }); ok(!said().includes("owner"), "second is not owner"); await msg(2, { text: "/stats" }); ok(!said().includes("📊"), "stats hidden"); await msg(1, { text: "/stats" }); ok(said().includes("total 2"), "stats");

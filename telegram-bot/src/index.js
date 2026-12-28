@@ -2,6 +2,7 @@
 // Runs on Cloudflare Workers + D1 + Workers AI. The only secret is BOT_TOKEN.
 import { Buffer } from "node:buffer";
 import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON } from "./text.js";
+import { ICON_JPG } from "./icon.js";
 
 const DAY = 86400, MONTH = 2592000, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
@@ -60,6 +61,20 @@ async function secretFor(env) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("webhook:" + env.BOT_TOKEN));
   return Buffer.from(d).toString("hex");
 }
+// A bot without a picture looks unfinished in search, in chats and in directories. Uploads ours once (Bot API 9.4
+// setMyProfilePhoto), and never replaces a picture the owner set in @BotFather. A refusal must not stop the bot going live.
+async function setPhoto(env, me) {
+  if (await getKv(env, "photo")) return;
+  const has = await tg(env, "getUserProfilePhotos", { user_id: me.id, limit: 1 });
+  if (has?.total_count > 0) return setKv(env, "photo", "own");
+  const form = new FormData();
+  form.append("photo", JSON.stringify({ type: "static", photo: "attach://icon" }));
+  form.append("icon", new Blob([Buffer.from(ICON_JPG, "base64")], { type: "image/jpeg" }), "icon.jpg");
+  const r = await fetch(`${env.TG_API || "https://api.telegram.org"}/bot${env.BOT_TOKEN}/setMyProfilePhoto`, { method: "POST", body: form });
+  const j = await r.json().catch(() => ({ ok: false, error_code: r.status, description: "bad answer" }));
+  if (!j.ok) throw new TgError("setMyProfilePhoto", j);
+  await setKv(env, "photo", "1");
+}
 // Creates the tables and connects Telegram to this address. Safe to run many times.
 async function setup(env, origin) {
   await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
@@ -75,6 +90,7 @@ async function setup(env, origin) {
   // The button beside the message box opens the Mini App (plan, uses left, one-tap buying) in every private chat, with no
   // @BotFather step. Commands still show when people type "/". A refusal here must not stop the bot from going live.
   await tg(env, "setChatMenuButton", { menu_button: { type: "web_app", text: MENU_BUTTON, web_app: { url: origin + "/app" } } }).catch((e) => console.error("menu button", e.message));
+  await setPhoto(env, me).catch((e) => console.error("profile photo", e.message));
   await setKv(env, "username", me.username); await setKv(env, "ready", "1");
   return me.username;
 }
