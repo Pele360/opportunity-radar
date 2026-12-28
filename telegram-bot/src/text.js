@@ -3,7 +3,7 @@ export const T = {
   en: {
     hello: (c) => `Hi! Send me a voice note, a document or some text, and I'll do the work.\n\n🎙 Voice note → text and summary\n📄 PDF, Word or Excel → summary\n🌍 Translate\n✍️ Fix or polish your writing\n🧠 Turn notes into a quiz\n⏰ Reminders\n\nYou get ${c.free} free uses a day.`,
     pick: "What should I do with this?", working: "Working on it…",
-    b: { sum: "📝 Summarize", fix: "✍️ Fix mistakes", formal: "👔 Make it formal", quiz: "🧠 Quiz me", en: "🌍 To English", ar: "🌍 To Arabic", pro: "⭐ Get more", share: "🎁 Invite friends", open: "Open the bot", buyPro: (s) => `Pro: ${s} Stars every 30 days`, buyPack: (n, s) => `${n} extra uses: ${s} Stars` },
+    b: { sum: "📝 Summarize", fix: "✍️ Fix mistakes", formal: "👔 Make it formal", quiz: "🧠 Quiz me", en: "🌍 To English", ar: "🌍 To Arabic", pro: "⭐ Get more", share: "🎁 Invite friends", open: "Open the bot", app: "📱 All tools", buyPro: (s) => `Pro: ${s} Stars every 30 days`, buyPack: (n, s) => `${n} extra uses: ${s} Stars` },
     limit: (c) => `You've used your ${c.free} free uses for today. They reset at 00:00 UTC.\n\nGet more now, or invite a friend and you both get 5 uses.`,
     buyLine: (c, pro) => `${pro ? `Pro: ${c.proStars} Stars for 30 days, ${c.pro} uses a day. ` : ""}Extra: ${c.packUses} uses for ${c.packStars} Stars, no renewal.\nBy buying you agree to the terms: /terms`,
     limitPro: "You've reached today's Pro limit. It resets at 00:00 UTC. Extra uses work right away.",
@@ -33,7 +33,7 @@ export const T = {
   ar: {
     hello: (c) => `أهلًا! أرسل رسالة صوتية أو ملفًا أو نصًا، وأنا أتولى الباقي.\n\n🎙 رسالة صوتية ← نص وملخص\n📄 PDF أو Word أو Excel ← ملخص\n🌍 ترجمة\n✍️ تصحيح الكتابة وتحسينها\n🧠 تحويل الملاحظات إلى اختبار\n⏰ تذكيرات\n\nلك ${c.free} استخدامات مجانية كل يوم.`,
     pick: "ماذا أفعل بهذا النص؟", working: "جارٍ العمل…",
-    b: { sum: "📝 لخّص", fix: "✍️ صحّح الأخطاء", formal: "👔 صياغة رسمية", quiz: "🧠 اختبرني", en: "🌍 إلى الإنجليزية", ar: "🌍 إلى العربية", pro: "⭐ استخدامات أكثر", share: "🎁 ادعُ أصدقاءك", open: "افتح البوت", buyPro: (s) => `برو: ${s} نجمة كل 30 يومًا`, buyPack: (n, s) => `${n} استخدامًا إضافيًا: ${s} نجمة` },
+    b: { sum: "📝 لخّص", fix: "✍️ صحّح الأخطاء", formal: "👔 صياغة رسمية", quiz: "🧠 اختبرني", en: "🌍 إلى الإنجليزية", ar: "🌍 إلى العربية", pro: "⭐ استخدامات أكثر", share: "🎁 ادعُ أصدقاءك", open: "افتح البوت", app: "📱 كل الأدوات", buyPro: (s) => `برو: ${s} نجمة كل 30 يومًا`, buyPack: (n, s) => `${n} استخدامًا إضافيًا: ${s} نجمة` },
     limit: (c) => `انتهت استخداماتك المجانية اليوم (${c.free}). تتجدد الساعة 00:00 بتوقيت UTC.\n\nاحصل على المزيد الآن، أو ادعُ صديقًا ولكل منكما 5 استخدامات.`,
     buyLine: (c, pro) => `${pro ? `برو: ${c.proStars} نجمة لمدة 30 يومًا، ${c.pro} استخدامًا في اليوم. ` : ""}إضافي: ${c.packUses} استخدامًا مقابل ${c.packStars} نجمة، بلا تجديد.\nبالشراء توافق على الشروط: /terms`,
     limitPro: "وصلت إلى حد برو لهذا اليوم. يتجدد الساعة 00:00 بتوقيت UTC. الاستخدامات الإضافية تعمل فورًا.",
@@ -89,3 +89,23 @@ export const POSTS = [
   "A daily reminder takes one line: /remind daily 08:00 Plan the day.\n\nتذكير يومي في سطر واحد: /remind daily 08:00 خطط ليومك.",
   "Invite a friend and you both get 5 extra uses. Send /invite to get your link.\n\nادعُ صديقًا ولكل منكما 5 استخدامات. أرسل /invite.",
 ];
+// The Mini App page (/app). Telegram shows bots with a main Mini App in the Apps tab of search, and may feature
+// ones that take Stars (core.telegram.org/bots/webapps). Plain text only: the page writes these with textContent.
+export const APP = {
+  en: {
+    title: "Your tools", outside: "Open this page from the bot in Telegram.", wait: "Loading…", failed: "Couldn't load. Close this page and open it again.",
+    free: (left, all) => `Free plan · ${left} of ${all} uses left today`, pro: (d, left) => `Pro until ${d} · ${left} uses left today`, credits: (n) => `Extra uses: ${n}`,
+    tools: [["🎙", "Voice note → text and summary", "Send or forward it in the chat"], ["📄", "PDF, Word or Excel → summary", "Send the file in the chat"], ["🌍", "Translate Arabic ⇄ English", "Send the text, then tap the button"], ["✍️", "Fix or polish your writing", "Send the text, then tap the button"], ["🧠", "Notes → quiz", "Send a few sentences, then tap Quiz me"], ["⏰", "Reminders", "/remind 20m Call the bank"], ["👥", "In groups", "Reply /text to a voice note"]],
+    buyPro: (c) => `⭐ Pro: ${c.proStars} Stars every 30 days · ${c.pro} uses a day`, buyPack: (c) => `➕ ${c.packUses} extra uses for ${c.packStars} Stars · no renewal`,
+    agree: "By buying you agree to the terms:", termsBtn: "Read the terms", invite: "🎁 Invite a friend: you both get 5 uses", chat: "💬 Open the chat",
+    paid: "Thank you! Your purchase is being added.", noLink: "Payment is not available right now. Send /pro in the chat.",
+  },
+  ar: {
+    title: "أدواتك", outside: "افتح هذه الصفحة من البوت داخل تيليجرام.", wait: "جارٍ التحميل…", failed: "تعذر التحميل. أغلق الصفحة وافتحها مرة أخرى.",
+    free: (left, all) => `الباقة المجانية · بقي ${left} من ${all} استخدامات اليوم`, pro: (d, left) => `برو حتى ${d} · بقي ${left} استخدامًا اليوم`, credits: (n) => `استخدامات إضافية: ${n}`,
+    tools: [["🎙", "رسالة صوتية ← نص وملخص", "أرسلها أو حوّلها في المحادثة"], ["📄", "PDF أو Word أو Excel ← ملخص", "أرسل الملف في المحادثة"], ["🌍", "ترجمة عربي ⇄ إنجليزي", "أرسل النص ثم اضغط الزر"], ["✍️", "تصحيح الكتابة وتحسينها", "أرسل النص ثم اضغط الزر"], ["🧠", "الملاحظات ← اختبار", "أرسل عدة جمل ثم اضغط «اختبرني»"], ["⏰", "تذكيرات", "/remind 20m اتصل بالبنك"], ["👥", "في المجموعات", "رُدّ على الرسالة الصوتية بالأمر \u2066/text\u2069"]],
+    buyPro: (c) => `⭐ برو: ${c.proStars} نجمة كل 30 يومًا · ${c.pro} استخدامًا في اليوم`, buyPack: (c) => `➕ ${c.packUses} استخدامًا إضافيًا مقابل ${c.packStars} نجمة · بلا تجديد`,
+    agree: "بالشراء توافق على الشروط:", termsBtn: "اقرأ الشروط", invite: "🎁 ادعُ صديقًا ولكل منكما 5 استخدامات", chat: "💬 افتح المحادثة",
+    paid: "شكرًا لك! تُضاف مشترياتك الآن.", noLink: "الدفع غير متاح الآن. أرسل /pro في المحادثة.",
+  },
+};

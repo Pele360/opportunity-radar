@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT } from "../src/text.js";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP } from "../src/text.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 let calls = [], fail = {}, mid = 100;
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
@@ -121,4 +121,28 @@ ok(T.en.privacy.includes("In a group") && T.ar.privacy.includes("المجموع�
 // groups ignored, long text split, texts complete
 await send({ message: { message_id: 1, from: from(2), chat: { id: -5, type: "supergroup" }, text: "hi" } }); ok(!calls.length, "groups ignored"); ok(split("word ".repeat(3000)).every((x) => x.length <= 3900) && split("😀".repeat(3000)).every((x) => !/[\ud800-\udbff]$/.test(x)), "split");
 ok(JSON.stringify(Object.keys(T.en)) === JSON.stringify(Object.keys(T.ar)) && JSON.stringify(Object.keys(T.en.b)) === JSON.stringify(Object.keys(T.ar.b)), "same texts in both languages"); for (const l of ["en", "ar"]) { ok(ABOUT[l][0].length <= 120 && ABOUT[l][1].length <= 512 && COMMANDS[l].every(([c, d]) => /^[a-z]{1,32}$/.test(c) && d.length <= 256), "Telegram text limits " + l); ok(T[l].proTitle.length <= 32 && T[l].packTitle({ packUses: 40 }).length <= 32, "invoice title"); for (const c of COMMANDS[l]) { await msg(30, { text: "/" + c[0] }); ok(calls.some((x) => x[0] === "sendMessage"), "/" + c[0]); } } ok(POSTS.length === 10, "posts");
+// Mini App (/app): Telegram-signed initData only, same invoices as the chat, no secrets in the page
+{ const sign = (fields, token = "1:abc") => { const p = new URLSearchParams(fields), check = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join("\n");
+    p.set("hash", createHmac("sha256", createHmac("sha256", "WebAppData").update(token).digest()).update(check).digest("hex")); return p.toString(); };
+  const t1 = Math.floor(Date.now() / 1000), good = (id, l = "en", at = t1) => sign({ auth_date: String(at), query_id: "AAA", user: JSON.stringify({ id, first_name: "x", language_code: l }) });
+  ok((await checkInit("1:abc", good(70)))?.id === 70, "signed initData accepted");
+  ok(!(await checkInit("1:abc", good(70).replace(/hash=[0-9a-f]+/, "hash=" + "0".repeat(64)))) && !(await checkInit("9:zzz", good(70))) && !(await checkInit("1:abc", good(70, "en", t1 - 2 * 86400))) && !(await checkInit("1:abc", "user=%7B%22id%22%3A1%7D")) && !(await checkInit("1:abc", null)), "bad, other-bot, old or unsigned initData refused");
+  ok(!(await checkInit("1:abc", good(70).replace("AAA", "AAB"))), "changed field refused");
+  const app = async (path, body) => { calls = []; const r = await bot.fetch(new Request("https://b.example" + path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), env, ctx); return [r.status, r.headers.get("content-type"), await r.text()]; };
+  const [st, ct, html] = await app("/app"); ok(st === 200 && ct.includes("text/html") && html.includes("telegram-web-app.js") && html.includes(JSON.stringify(APP.en.title)) && html.includes("250 Stars every 30 days") && html.includes("كل 30 يومًا"), "app page, both languages, prices filled in");
+  ok(!html.includes("1:abc") && !html.includes("eval(") && !html.includes("innerHTML") && !/\$\{/.test(html), "page has no token, no eval, no innerHTML, no unfilled template");
+  ok(html.includes(JSON.stringify(T.en.terms).slice(1, 40)), "terms readable before buying in the app");
+  let [s1, , b1] = await app("/app/me", { init: good(70, "ar") }); let me = JSON.parse(b1); ok(s1 === 200 && me.lang === "ar" && me.left === 3 && me.all === 3 && me.credits === 0 && me.pro === "" && me.invite === "https://t.me/test_bot?start=r70" && me.bot === "test_bot", "app/me " + b1);
+  ok((await user(70)).lang === "ar" && !(await DB.prepare("SELECT 1 FROM kv WHERE k='owner' AND v='70'").first()), "app makes the user, never the owner");
+  ok((await app("/app/me", { init: "auth_date=1&hash=" + "a".repeat(64) }))[0] === 401 && (await app("/app/me", {}))[0] === 401 && (await app("/app/buy", { init: "x", item: "pack" }))[0] === 401, "unsigned calls refused");
+  let [s2, , b2] = await app("/app/buy", { init: good(70), item: "pack" }); const inv = calls.find((c) => c[0] === "createInvoiceLink")?.[1]; ok(s2 === 200 && JSON.parse(b2).link === "https://t.me/$inv" && inv.payload === "pack:40" && inv.prices[0].amount === 100 && inv.currency === "XTR", "app pack invoice = chat pack invoice");
+  [s2, , b2] = await app("/app/buy", { init: good(70), item: "pro" }); ok(JSON.parse(b2).link && calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "app pro invoice is the subscription");
+  ok((await app("/app/buy", { init: good(70), item: "gold" }))[0] === 400, "unknown item refused");
+  fail.createInvoiceLink = 500; [s2, , b2] = await hush(() => app("/app/buy", { init: good(70), item: "pack" })); delete fail.createInvoiceLink; ok(s2 === 200 && JSON.parse(b2).link === null, "no link → page says use /pro");
+  await DB.prepare("UPDATE users SET pro_until=?, credits=7, day=?, used=5 WHERE id=70").bind(t1 + 86400 * 10, new Date().toISOString().slice(0, 10)).run();
+  me = JSON.parse((await app("/app/me", { init: good(70) }))[2]); ok(me.pro && me.left === 35 && me.all === 40 && me.credits === 7, "app shows Pro and uses left");
+  ok((await app("/app/buy", { init: good(70), item: "pro" }))[0] === 400, "Pro user is not sold Pro again");
+  await msg(70, { text: "/start" }); ok(calls.find((c) => c[0] === "sendMessage")[1].reply_markup.inline_keyboard.flat().some((b) => b.web_app?.url === "https://b.example/app"), "Start shows the app button");
+  { const e2 = { ...env, BOT_TOKEN: "" }; const r = await bot.fetch(new Request("https://b.example/app/me", { method: "POST", body: "{}" }), e2, ctx); ok(r.status === 503, "no token → app API waits for setup"); }
+  ok(JSON.stringify(Object.keys(APP.en)) === JSON.stringify(Object.keys(APP.ar)) && APP.en.tools.length === APP.ar.tools.length, "app texts in both languages"); }
 await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

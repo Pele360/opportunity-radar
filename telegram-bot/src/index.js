@@ -1,7 +1,7 @@
 // Pocket tools for Telegram: six small paid tools in one bot, paid with Telegram Stars.
 // Runs on Cloudflare Workers + D1 + Workers AI. The only secret is BOT_TOKEN.
 import { Buffer } from "node:buffer";
-import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS } from "./text.js";
+import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP } from "./text.js";
 
 const DAY = 86400, MONTH = 2592000, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
@@ -355,7 +355,9 @@ async function onMessage(env, m) {
     const arg = (cmd[2] || "").trim();
     switch (cmd[1].toLowerCase()) {
       case "start": case "help": if (/^(pro|buy)$/i.test(arg)) return offer(env, u, chat); // t.me/<bot>?start=pro opens the prices (for ads and partners)
-        await say(env, chat, t.hello(c), kb([[{ text: t.b.pro, callback_data: "pro" }, { text: t.b.share, callback_data: "share" }]]));
+        { const origin = await getKv(env, "origin"), rows = [[{ text: t.b.pro, callback_data: "pro" }, { text: t.b.share, callback_data: "share" }]];
+          if (origin) rows.push([{ text: t.b.app, web_app: { url: origin + "/app" } }]); // the Mini App page: plan, uses left, one-tap buying
+          await say(env, chat, t.hello(c), kb(rows)); }
         if (owner && !(await getKv(env, "welcomed"))) { await setKv(env, "welcomed", "1"); await say(env, chat, "You are the owner. You'll get a note for every payment and a short daily report. Commands: /stats, /refund.\n\nTo spread the bot by itself: create a public channel and add this bot as an admin. It will post one ready tip a day for 10 days.\n\nIt also works in groups: add it to a group and people reply /text to a voice note. Every answer shows the group your bot."); } return;
       case "pro": case "buy": return offer(env, u, chat);
       case "account": { const pro = u.pro_until > now(), used = u.day === today() ? u.used : 0; return say(env, chat, t.account({ pro: pro ? today(u.pro_until) : "", left: Math.max(0, (pro ? c.pro : c.free) - used), credits: u.credits })); }
@@ -417,6 +419,74 @@ export async function handle(env, up) {
   if (up.callback_query) return onButton(env, up.callback_query);
   if (up.my_chat_member) return onMember(env, up.my_chat_member);
 }
+// ---------- mini app ----------
+// /app is the bot's Mini App: plan, uses left, the tools and one-tap buying. The owner sets it as the main Mini App in
+// @BotFather, so the bot shows in the Apps tab of Telegram search; Telegram may feature bots with a main Mini App that
+// take Stars (core.telegram.org/bots/webapps). The page holds no secrets: it sends Telegram's signed initData, checked here.
+const same = (a, b) => { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey("raw", typeof key === "string" ? new TextEncoder().encode(key) : key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(data)));
+}
+// Telegram's check: secret = HMAC-SHA256(key "WebAppData", bot token); hash = HMAC-SHA256(secret, sorted "key=value" lines).
+export async function checkInit(token, init, t = now(), maxAge = DAY) {
+  if (typeof init !== "string" || init.length > 4096) return null;
+  const p = new URLSearchParams(init), hash = p.get("hash") || ""; if (!/^[0-9a-f]{64}$/.test(hash)) return null;
+  p.delete("hash");
+  const check = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => `${k}=${v}`).join("\n");
+  const sig = Buffer.from(await hmac(await hmac("WebAppData", token), check)).toString("hex");
+  if (!same(sig, hash)) return null;
+  const auth = Number(p.get("auth_date")); if (!(auth > 0) || t - auth > maxAge || auth - t > 300) return null;
+  try { const u = JSON.parse(p.get("user") || "null"); return Number.isInteger(u?.id) && !u.is_bot ? u : null; } catch { return null; }
+}
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+async function appApi(req, env, kind) {
+  let body; try { body = await req.json(); } catch { return json({ error: "bad" }, 400); }
+  const from = await checkInit(env.BOT_TOKEN, body?.init); if (!from) return json({ error: "auth" }, 401);
+  const u = await ensureUser(env, from), t = T[u.lang], c = cfg(env), pro = u.pro_until > now(), used = u.day === today() ? u.used : 0;
+  if (kind === "me") return json({ lang: u.lang, pro: pro ? today(u.pro_until) : "", left: Math.max(0, (pro ? c.pro : c.free) - used), all: pro ? c.pro : c.free, credits: u.credits,
+    bot: await getKv(env, "username"), invite: `https://t.me/${await getKv(env, "username")}?start=r${u.id}` });
+  // Buying: the same invoices as in the chat, so the price check and the payment note work unchanged.
+  if (body.item === "pro" && !pro) return json({ link: await proLink(env, t, c).catch(() => null) });
+  if (body.item === "pack") return json({ link: await tg(env, "createInvoiceLink", { title: t.packTitle(c), description: t.packDesc, payload: "pack:" + c.packUses, currency: "XTR", prices: [{ label: t.packTitle(c), amount: c.packStars }] }).catch(() => null) });
+  return json({ error: "item" }, 400);
+}
+// Static page; texts come from text.js, and the script writes them with textContent only.
+const safeJson = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
+// Sentences with numbers are filled in here with {a} and {b} markers, so the page needs no code from text.js.
+const appTexts = (c) => Object.fromEntries(["en", "ar"].map((l) => { const a = APP[l];
+  return [l, { ...a, free: a.free("{a}", "{b}"), pro: a.pro("{a}", "{b}"), credits: a.credits("{a}"), buyPro: a.buyPro(c), buyPack: a.buyPack(c), terms: T[l].terms, privacy: T[l].privacy }]; }));
+export function appPage(c) {
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Pocket tools</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>:root{--bg:var(--tg-theme-bg-color,#fff);--tx:var(--tg-theme-text-color,#14213d);--hint:var(--tg-theme-hint-color,#6b7280);--card:var(--tg-theme-secondary-bg-color,#f2f4f7);--btn:var(--tg-theme-button-color,#1769aa);--btx:var(--tg-theme-button-text-color,#fff);--link:var(--tg-theme-link-color,#1769aa)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}main{max-width:520px;margin:0 auto;padding:18px 16px 28px}
+h1{font-size:22px;margin:0 0 6px}.plan{color:var(--hint);margin:0 0 2px}.tools{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}.tools li{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.tools b{display:block;font-weight:600}.tools small{color:var(--hint);font-size:14px;unicode-bidi:plaintext}.ico{font-size:22px;line-height:1.2}button{width:100%;border:0;border-radius:12px;padding:13px 14px;margin:6px 0;font:inherit;font-weight:600;cursor:pointer;background:var(--btn);color:var(--btx)}
+button.alt{background:var(--card);color:var(--tx)}.small{font-size:14px;color:var(--hint);margin:6px 0}.link{background:none;color:var(--link);padding:0;width:auto;margin:0;font-weight:500;text-decoration:underline}#terms{display:none;font-size:14px;background:var(--card);border-radius:12px;padding:10px 12px;white-space:pre-wrap}#msg{margin:4px 0;font-weight:600}#msg:empty{display:none}</style>
+<main><h1 id="h">…</h1><p class="plan" id="plan"></p><p class="plan" id="cred"></p><ul class="tools" id="tools"></ul><p id="msg"></p><div id="buy"></div>
+<p class="small"><span id="agree"></span> <button class="link" id="tb"></button></p><div id="terms"></div><button class="alt" id="inv"></button><button class="alt" id="chat"></button></main>
+<script>
+const TX=${safeJson(appTexts(c))};
+const fill=(s,a,b)=>s.replace("{a}",a).replace("{b}",b),$=(i)=>document.getElementById(i),tgw=window.Telegram&&Telegram.WebApp,init=tgw&&tgw.initData;
+let L=(tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&String(tgw.initDataUnsafe.user.language_code||"").startsWith("ar"))?"ar":"en";
+function lang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}
+async function api(p,b){const r=await fetch("/app/"+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init,...b})});if(!r.ok)throw new Error(r.status);return r.json();}
+function tools(){const ul=$("tools");ul.textContent="";for(const[i,a,b]of TX[L].tools){const li=document.createElement("li"),s=document.createElement("span"),d=document.createElement("div"),t=document.createElement("b"),h=document.createElement("small");s.className="ico";s.textContent=i;t.textContent=a;h.textContent=b;d.append(t,h);li.append(s,d);ul.append(li);}}
+function btn(text,cls,on){const b=document.createElement("button");b.textContent=text;if(cls)b.className=cls;b.onclick=on;return b;}
+async function buy(item){$("msg").textContent="";try{const{link}=await api("buy",{item});if(!link){$("msg").textContent=TX[L].noLink;return;}
+tgw.openInvoice(link,(st)=>{if(st==="paid"){$("msg").textContent=TX[L].paid;setTimeout(load,2500);}});}catch(e){$("msg").textContent=TX[L].noLink;}}
+async function load(){const x=TX[L];$("h").textContent=x.title;
+if(!init){lang(L);$("plan").textContent=TX[L].outside;return;}
+let me;try{me=await api("me",{});}catch(e){$("plan").textContent=x.failed;return;}
+lang(me.lang);const t=TX[L];$("h").textContent=t.title;$("plan").textContent=me.pro?fill(t.pro,me.pro,me.left):fill(t.free,me.left,me.all);$("cred").textContent=me.credits?fill(t.credits,me.credits):"";
+tools();const by=$("buy");by.textContent="";if(!me.pro)by.append(btn(t.buyPro,"",()=>buy("pro")));by.append(btn(t.buyPack,me.pro?"":"alt",()=>buy("pack")));
+$("agree").textContent=t.agree;$("tb").textContent=t.termsBtn;$("terms").textContent=t.terms+"\\n\\n"+t.privacy;$("tb").onclick=()=>{const s=$("terms").style;s.display=s.display==="block"?"none":"block";};
+$("inv").textContent=t.invite;$("inv").onclick=()=>tgw.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(me.invite));
+$("chat").textContent=t.chat;$("chat").onclick=()=>tgw.openTelegramLink("https://t.me/"+me.bot);}
+if(tgw){tgw.ready();tgw.expand&&tgw.expand();}lang(L);$("h").textContent=TX[L].wait;load();
+</script></html>`;
+}
 const page = (title, body) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><style>body{font:18px/1.6 system-ui,sans-serif;max-width:560px;margin:12vh auto;padding:0 20px;color:#14213d}a{color:#1769aa}</style><h1>${title}</h1>${body}</html>`, { headers: { "content-type": "text/html; charset=utf-8" } });
 
 export default {
@@ -431,6 +501,8 @@ export default {
       if (paid) { try { await job; return new Response("ok"); } catch (e) { console.error("payment", e.message); return new Response("retry", { status: 500 }); } }
       const safe = job.catch((e) => console.error("update", e?.message)); ctx.waitUntil(safe); await safe; return new Response("ok");
     }
+    if (url.pathname === "/app" && req.method === "GET") return new Response(appPage(cfg(env)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" } });
+    if ((url.pathname === "/app/me" || url.pathname === "/app/buy") && req.method === "POST") { if (!env.BOT_TOKEN) return json({ error: "setup" }, 503); return appApi(req, env, url.pathname.slice(5)); }
     if (url.pathname === "/" && req.method === "GET") {
       if (!env.BOT_TOKEN) return page("One thing missing", "<p>Add BOT_TOKEN as a secret in this Worker's settings, then open this page again.</p>");
       try {

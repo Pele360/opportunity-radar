@@ -9,6 +9,13 @@ One bot, six tools: voice note to text and summary, document summary, translatio
 2. Press the button above, sign in to Cloudflare (a free account is enough) and paste the token into `BOT_TOKEN`. Never paste it anywhere else.
 3. When it finishes, open the address it shows (`….workers.dev`). The page says "Your bot is live". Open the bot and press Start **at once**: the first person to write to the bot in a private chat becomes the owner (people who only use it in a group never do).
 
+## Show it in Telegram's Apps tab (optional, 2 min)
+The bot has a small Mini App at `https://<your worker>.workers.dev/app`: the six tools, uses left today and one-tap buying with Stars. Telegram shows bots that have a **main Mini App** in the Apps tab of search for people who opened them, and says that successful bots which have a main Mini App and accept Stars "may be featured" ([Telegram](https://core.telegram.org/bots/webapps)).
+1. @BotFather → `/mybots` → your bot → Bot Settings → Configure Mini App → Enable, then send the `/app` address above. (If the words differ, look for "Mini App".)
+2. Optional: in the same place, add the two pictures in [`preview/`](preview/) as media previews (English and Arabic).
+
+The page only trusts the data Telegram signs (initData, checked with the bot token on the Worker) and sells the same two invoices as the chat, after showing the terms.
+
 ## Prices (change them in `wrangler.jsonc`)
 Free: 3 uses a day. Pro: 250 Stars every 30 days, 40 uses a day. Extra: 40 uses for 100 Stars.
 Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that for people who paid, stops before the end, gives uses back when something fails and tells the owner.
