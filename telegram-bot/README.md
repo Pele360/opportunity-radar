@@ -45,3 +45,4 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 Telegram ID, counts, payments, language, time zone and pending reminders. Never messages, recordings or files.
 
 Tests: `npm i && npm test` (real D1 database, stand-in Telegram and AI). The AI answers themselves are only tested once the bot is live.
+The Mini App page in a real browser (needs Playwright with Chromium): `node test/app-browser.mjs` (EN + AR, 390 and 320 px, buy buttons open the same invoices as the chat). `--preview` redraws the two pictures in `preview/` after a text change.

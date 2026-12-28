@@ -144,5 +144,6 @@ ok(JSON.stringify(Object.keys(T.en)) === JSON.stringify(Object.keys(T.ar)) && JS
   ok((await app("/app/buy", { init: good(70), item: "pro" }))[0] === 400, "Pro user is not sold Pro again");
   await msg(70, { text: "/start" }); ok(calls.find((c) => c[0] === "sendMessage")[1].reply_markup.inline_keyboard.flat().some((b) => b.web_app?.url === "https://b.example/app"), "Start shows the app button");
   { const e2 = { ...env, BOT_TOKEN: "" }; const r = await bot.fetch(new Request("https://b.example/app/me", { method: "POST", body: "{}" }), e2, ctx); ok(r.status === 503, "no token → app API waits for setup"); }
-  ok(JSON.stringify(Object.keys(APP.en)) === JSON.stringify(Object.keys(APP.ar)) && APP.en.tools.length === APP.ar.tools.length, "app texts in both languages"); }
+  ok(JSON.stringify(Object.keys(APP.en)) === JSON.stringify(Object.keys(APP.ar)) && APP.en.tools.length === APP.ar.tools.length, "app texts in both languages");
+  ok(APP.ar.tools.every(([, a, b]) => [a, b].every((x) => !x.includes("/") || /^[^/]*(\u2066\/[^\u2069]+\u2069[^/]*)+$/.test(x))), "Arabic app: every /command is isolated, so it reads in the order it is typed"); }
 await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
