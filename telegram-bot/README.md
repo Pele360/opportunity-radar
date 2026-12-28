@@ -7,13 +7,14 @@ One bot, six tools: voice note to text and summary, document summary, translatio
 ## Set it up
 1. In Telegram, open [@BotFather](https://t.me/BotFather), send `/newbot`, choose a name and a username ending in `bot`. Copy the token. Telegram search looks at the name and username, so start with what people search for most, for example the name `Voice to Text & Summary | صوت إلى نص` and a username like `VoiceToTextArabicBot` (any free one).
 2. Press the button above, sign in to Cloudflare (a free account is enough) and paste the token into `BOT_TOKEN`. Never paste it anywhere else.
-3. When it finishes, open the address it shows (`….workers.dev`). The page says "Your bot is live". Open the bot and press Start **at once**: the first person to press Start becomes the owner.
+3. When it finishes, open the address it shows (`….workers.dev`). The page says "Your bot is live". Open the bot and press Start **at once**: the first person to write to the bot in a private chat becomes the owner (people who only use it in a group never do).
 
 ## Prices (change them in `wrangler.jsonc`)
 Free: 3 uses a day. Pro: 250 Stars every 30 days, 40 uses a day. Extra: 40 uses for 100 Stars.
 Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that for people who paid, stops before the end, gives uses back when something fails and tells the owner.
 
 ## How it spreads
+- **Groups:** add the bot to any group. Anyone there replies `/text` to a voice note and the bot writes it out under it, from that person's own uses. Everyone in the group sees the bot at work, which is how the big voice bots grow. Telegram's default privacy mode stays on, so the bot only gets commands meant for it. When someone runs out, the group message only links to the bot: prices and payment stay in the private chat.
 - Every person has an invite link: both sides get 5 uses, up to 20 friends.
 - The owner makes a public channel and adds the bot as admin: it posts one tip a day for 10 days.
 - Telegram's affiliate program (bot profile → Edit → Affiliate program): others promote the bot for a share you choose.

@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd } from "../src/index.js"; import { T, POSTS, COMMANDS, ABOUT } from "../src/text.js";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT } from "../src/text.js";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 let calls = [], fail = {}, mid = 100;
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
@@ -22,6 +22,7 @@ const quiet = console.error; const hush = async (f) => { console.error = () => {
 
 // setup
 let r = await bot.fetch(new Request("https://b.example/"), env, ctx); ok((await r.text()).includes("t.me/test_bot"), "setup page"); const hook = calls.find((c) => c[0] === "setWebhook")[1];
+ok(calls.filter((c) => c[0] === "setMyCommands" && c[1].scope.type === "all_group_chats" && c[1].commands[0].command === "text").length === 2, "group command menu, both languages");
 ok(hook.url === "https://b.example/tg" && hook.secret_token === sec && /^[\w-]{1,256}$/.test(sec), "webhook"); calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(!calls.length, "second visit changes nothing");
 ok((await send({ message: {} }, "wrong")) === 403, "wrong secret refused");
 // owner = first starter, only once
@@ -91,6 +92,32 @@ const cron = async (h, m) => { calls = []; await bot.scheduled({ scheduledTime: 
 await msg(3, { text: "/reminders" }); const rid = (await DB.prepare("SELECT id FROM reminders WHERE text='R2'").first()).id; await cb(3, "d:" + rid); ok(await DB.prepare("SELECT 1 FROM reminders WHERE id=?").bind(rid).first(), "can't delete others'"); await cb(2, "d:" + rid); ok(!(await DB.prepare("SELECT 1 FROM reminders WHERE id=?").bind(rid).first()), "delete own");
 // channel
 const mem = (id, status) => send({ my_chat_member: { chat: { id: -100, type: "channel", title: "C" }, from: from(id), new_chat_member: { status, can_post_messages: true } } }); await mem(2, "administrator"); await cron(16, 5); ok(!calls.some((c) => c[1].chat_id === -100), "only the owner's channel"); await mem(1, "administrator"); await DB.prepare("DELETE FROM kv WHERE k='posted'").run(); await cron(16, 6); ok(said(-100).includes("t.me/test_bot"), "tip posted"); await cron(16, 7); ok(!said(-100), "one a day");
+// groups: reply /text to a voice note; uses come from the person who asked; no invoices in the group
+{ const G = { id: -7, type: "supergroup", title: "G" }, gmsg = (id, x, l) => send({ message: { message_id: 50, from: from(id, l), chat: G, ...x } });
+  const voice = (d = 30) => ({ message_id: 44, from: from(41), chat: G, voice: { file_id: "gv", duration: d, file_size: 9 } }), last = () => calls.filter((c) => c[0] === "sendMessage").at(-1)?.[1];
+  ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: "group words" }) : { response: "POINTS" };
+  await gmsg(40, { text: "/text", reply_to_message: voice() }); ok(said(-7) === "group words" && last().reply_parameters.message_id === 44 && (await user(40)).used === 1 && calls.some((c) => c[0] === "sendChatAction"), "group transcript under the voice note");
+  ok(!calls.some((c) => c[0] === "sendMessage" && c[1].chat_id === 40), "nothing sent privately");
+  await gmsg(40, { text: "/text@test_bot", reply_to_message: voice() }); ok(said(-7) === "group words" && (await user(40)).used === 2, "/text@bot works");
+  await gmsg(40, { text: "/text@other_bot", reply_to_message: voice() }); ok(!calls.length, "command for another bot ignored");
+  await gmsg(40, { text: "/text" }); ok(said(-7).includes("/text@test_bot") && (await user(40)).used === 2, "no voice → how to");
+  await gmsg(40, { text: "/text", reply_to_message: { message_id: 45, from: from(41), chat: G, text: "plain" } }); ok(said(-7).includes("Reply to a voice note"), "text message → how to");
+  await gmsg(40, { text: "/text", reply_to_message: voice(400) }); ok(said(-7).includes("up to 3 minutes") && last().reply_markup.inline_keyboard[0][0].url === "https://t.me/test_bot?start=pro", "long voice in group points to the bot");
+  await gmsg(40, { text: "/t", reply_to_message: voice() }); await gmsg(40, { text: "/text", reply_to_message: voice() }); { const b = last(); ok(said(-7).includes("used your 3 free") && b.reply_markup.inline_keyboard.flat().length === 1 && b.reply_markup.inline_keyboard[0][0].url.endsWith("?start=pro") && !calls.some((c) => ["createInvoiceLink", "sendInvoice"].includes(c[0])) && (await user(40)).used === 3, "group limit links to the bot, no invoice"); }
+  await DB.prepare("UPDATE users SET credits=3 WHERE id=40").run(); await gmsg(40, { text: "/text", reply_to_message: voice(400) }); ok((await user(40)).credits === 0 && said(-7) === "group words", "paid uses work in groups, 3 for 400 s");
+  ai = async (m) => m.includes("whisper") ? { text: "long ".repeat(300) } : { response: "POINTS" }; await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).startsWith("📝 Summary\nPOINTS") && said(-7).includes("🎙 Transcript\nlong long"), "long voice: summary + transcript in one reply");
+  ai = async () => ({ text: "" }); await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).includes("couldn't find any words") && (await user(42)).used === 1 && last().reply_parameters, "silence is free in groups too");
+  await hush(async () => { ai = async () => { throw new Error("boom"); }; await gmsg(42, { text: "/text", reply_to_message: voice() }); }); ok(said(-7).includes("gave your use back") && (await user(42)).used === 1, "failure gives the use back in groups");
+  ai = async (m) => m.includes("whisper") ? { text: "نص" } : { response: "R" }; await gmsg(43, { text: "/text", reply_to_message: voice() }, "ar"); ok(said(-7) === "نص", "arabic speaker in group"); await gmsg(43, { text: "/text" }, "ar"); ok(said(-7).includes("رُدّ على رسالة صوتية"), "arabic how to");
+  const add = (was, is, l = "en") => send({ my_chat_member: { chat: G, from: from(40, l), old_chat_member: { status: was }, new_chat_member: { status: is } } });
+  await add("left", "member"); ok(said(-7).includes("/text@test_bot") && said(-7).includes("3 free uses"), "hello when added to a group"); await add("member", "administrator"); ok(!calls.length, "no hello when promoted"); await add("member", "left"); ok(!calls.length, "no hello when removed"); await add("kicked", "member", "ar"); ok(said(-7).includes("أهلًا"), "arabic hello");
+  await send({ callback_query: { id: "q", from: from(40), data: "pack", message: { message_id: 2, chat: G } } }); ok(!calls.some((c) => c[0] === "sendInvoice"), "no invoice from a group button");
+  // a person seen first in a group can't become the owner; the first private chat does
+  const own = (await DB.prepare("SELECT v FROM kv WHERE k='owner'").first()).v; await DB.prepare("DELETE FROM kv WHERE k='owner'").run();
+  await gmsg(60, { text: "/text" }); ok(!(await DB.prepare("SELECT v FROM kv WHERE k='owner'").first()), "group user is not the owner");
+  await msg(60, { text: "/start" }); ok((await DB.prepare("SELECT v FROM kv WHERE k='owner'").first()).v === "60", "first private chat is the owner, even if seen in a group first");
+  await DB.prepare("UPDATE kv SET v=? WHERE k='owner'").bind(own).run(); ai = async (m) => m.includes("whisper") ? { text: "hello world" } : { response: "RESULT" }; }
+ok(T.en.privacy.includes("In a group") && T.ar.privacy.includes("المجموعات"), "privacy names groups"); for (const l of ["en", "ar"]) ok(GROUP_COMMANDS[l].every(([c, d]) => /^[a-z]{1,32}$/.test(c) && d.length <= 256), "group command limits " + l);
 // groups ignored, long text split, texts complete
 await send({ message: { message_id: 1, from: from(2), chat: { id: -5, type: "supergroup" }, text: "hi" } }); ok(!calls.length, "groups ignored"); ok(split("word ".repeat(3000)).every((x) => x.length <= 3900) && split("😀".repeat(3000)).every((x) => !/[\ud800-\udbff]$/.test(x)), "split");
 ok(JSON.stringify(Object.keys(T.en)) === JSON.stringify(Object.keys(T.ar)) && JSON.stringify(Object.keys(T.en.b)) === JSON.stringify(Object.keys(T.ar.b)), "same texts in both languages"); for (const l of ["en", "ar"]) { ok(ABOUT[l][0].length <= 120 && ABOUT[l][1].length <= 512 && COMMANDS[l].every(([c, d]) => /^[a-z]{1,32}$/.test(c) && d.length <= 256), "Telegram text limits " + l); ok(T[l].proTitle.length <= 32 && T[l].packTitle({ packUses: 40 }).length <= 32, "invoice title"); for (const c of COMMANDS[l]) { await msg(30, { text: "/" + c[0] }); ok(calls.some((x) => x[0] === "sendMessage"), "/" + c[0]); } } ok(POSTS.length === 10, "posts");

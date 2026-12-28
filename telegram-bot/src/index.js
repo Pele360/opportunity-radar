@@ -1,7 +1,7 @@
 // Pocket tools for Telegram: six small paid tools in one bot, paid with Telegram Stars.
 // Runs on Cloudflare Workers + D1 + Workers AI. The only secret is BOT_TOKEN.
 import { Buffer } from "node:buffer";
-import { T, COMMANDS, ABOUT, POSTS } from "./text.js";
+import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS } from "./text.js";
 
 const DAY = 86400, MONTH = 2592000, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
@@ -64,6 +64,7 @@ async function setup(env, origin) {
   for (const l of ["en", "ar"]) {
     const code = l === "ar" ? { language_code: "ar" } : {};
     await tg(env, "setMyCommands", { commands: COMMANDS[l].map(([command, description]) => ({ command, description })), scope: { type: "all_private_chats" }, ...code });
+    await tg(env, "setMyCommands", { commands: GROUP_COMMANDS[l].map(([command, description]) => ({ command, description })), scope: { type: "all_group_chats" }, ...code });
     await tg(env, "setMyShortDescription", { short_description: ABOUT[l][0], ...code });
     await tg(env, "setMyDescription", { description: ABOUT[l][1], ...code });
   }
@@ -135,18 +136,22 @@ async function transcribe(env, bytes, seconds) {
 }
 
 // Runs one paid or free job: checks room, takes the uses, gives them back if anything fails.
-async function run(env, u, chat, n, need, work, freeOk = true) {
+// In a group (g = { reply: message id }) it answers as a reply, and a "limit reached" message only links to the bot,
+// because invoices and buttons belong in the private chat.
+async function run(env, u, chat, n, need, work, freeOk = true, g = null) {
   const t = T[u.lang], c = cfg(env), pro = u.pro_until > now();
   const freeRoom = await room(env, true, need);
-  if (!(await room(env, false, need))) { await ownerNote(env, "full", "The bot reached today's AI limit. If this happens often, move Cloudflare Workers to the paid plan and raise AI_UNITS_PER_DAY."); return say(env, chat, t.full); }
+  const re = g ? { reply_parameters: { message_id: g.reply, allow_sending_without_reply: true } } : {};
+  if (!(await room(env, false, need))) { await ownerNote(env, "full", "The bot reached today's AI limit. If this happens often, move Cloudflare Workers to the paid plan and raise AI_UNITS_PER_DAY."); return say(env, chat, t.full, re); }
   const ticket = await take(env, u, n, !pro && (!freeOk || !freeRoom));
+  if (!ticket && g) return say(env, chat, pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.gLimit(c), { ...re, ...kb([[{ text: t.b.open, url: `https://t.me/${await getKv(env, "username")}?start=pro` }]]) });
   // The prices and buy buttons come with the "limit reached" message itself: one tap to pay, terms named first.
   if (!ticket) return say(env, chat, `${pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.limit(c)}\n\n${t.buyLine(c, !pro)}`, await buyKb(env, u, !pro));
-  let note; try { note = await tg(env, "sendMessage", { chat_id: chat, text: t.working }); } catch {}
+  let note; if (g) await tg(env, "sendChatAction", { chat_id: chat, action: "typing" }).catch(() => {}); else try { note = await tg(env, "sendMessage", { chat_id: chat, text: t.working }); } catch {}
   try { await work(); await count(env, "uses", n); }
   catch (e) {
     await giveBack(env, u, ticket);
-    if (!(e instanceof TgError && e.code === 403)) { if (!e.userText) console.error("job failed", e?.message); await say(env, chat, e instanceof BotFull ? t.full : e.userText || t.failed); }
+    if (!(e instanceof TgError && e.code === 403)) { if (!e.userText) console.error("job failed", e?.message); await say(env, chat, e instanceof BotFull ? t.full : e.userText || t.failed, re); }
   } finally { if (note) await tg(env, "deleteMessage", { chat_id: chat, message_id: note.message_id }).catch(() => {}); }
 }
 const userError = (text) => Object.assign(new Error("user"), { userText: text });
@@ -171,6 +176,32 @@ async function onVoice(env, u, chat, m) {
   }, sec <= 180);
 }
 const one = (job, text) => [JOBS[job][0], text, JOBS[job][1]];
+
+// Groups: someone replies to a voice note with /text and the bot writes it out under that voice note.
+// Uses come from the person who asked. Every answer shows the group the bot, which is how voice bots spread.
+async function onGroup(env, m) {
+  const cmd = /^\/(text|t)(?:@(\w+))?(?:\s|$)/i.exec(m.text || ""); if (!cmd) return;
+  const name = await getKv(env, "username"); if (cmd[2] && cmd[2].toLowerCase() !== String(name).toLowerCase()) return; // meant for another bot
+  const u = await ensureUser(env, m.from), t = T[u.lang], chat = m.chat.id, src = m.reply_to_message, v = src && (src.voice || src.audio || src.video_note);
+  const re = { reply_parameters: { message_id: v ? src.message_id : m.message_id, allow_sending_without_reply: true } };
+  if (!v) return say(env, chat, t.gHelp(name), re);
+  const sec = v.duration || 0;
+  if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.big, re);
+  if (sec > 900) return say(env, chat, t.long(15), re);
+  const n = Math.max(1, Math.ceil(sec / 180));
+  await run(env, u, chat, n, (sec / 60) * 47 + 40, async () => {
+    const text = await transcribe(env, await download(env, v.file_id), sec);
+    if (!text) throw userError(t.empty);
+    const summary = text.length > 1200 ? await ask(env, ...one("sum", text)).catch(() => "") : "";
+    await say(env, chat, summary ? `${t.summary}\n${summary}\n\n${t.transcript}\n${text}` : text, re);
+  }, sec <= 180, { reply: re.reply_parameters.message_id });
+}
+async function onGroupMember(env, m) {
+  const was = m.old_chat_member?.status, is = m.new_chat_member?.status, inNow = ["member", "administrator"].includes(is);
+  if (!inNow || ["member", "administrator", "creator"].includes(was) || !m.from) return; // only when the bot is first added
+  const lang = (m.from.language_code || "").startsWith("ar") ? "ar" : "en";
+  await say(env, m.chat.id, T[lang].gHello(await getKv(env, "username"))).catch((e) => console.error("group hello", e.message));
+}
 
 const DOCS = /\.(pdf|docx|xlsx|xls|xlsm|csv|html?|xml|odt|ods|txt|md)$/i;
 async function onDoc(env, u, chat, m) {
@@ -296,7 +327,7 @@ async function ensureUser(env, from, ref) {
   const lang = (from.language_code || "").startsWith("ar") ? "ar" : "en";
   const r = await env.DB.prepare("INSERT INTO users(id,lang,tz,created) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(from.id, lang, lang === "ar" ? 180 : 0, now()).run();
   if (r.meta.changes) {
-    await count(env, "new"); await env.DB.prepare("INSERT INTO kv(k,v) VALUES('owner',?) ON CONFLICT(k) DO NOTHING").bind(String(from.id)).run();
+    await count(env, "new");
     const known = await env.DB.prepare("SELECT v FROM kv WHERE k=?").bind("gone:" + from.id).first();
     const [gd, gn] = (known?.v || "").split(":"); if (gd === today()) await env.DB.prepare("UPDATE users SET day=?, used=? WHERE id=?").bind(gd, Number(gn) || 0, from.id).run(); // /forget does not refill the day
     if (ref && ref !== from.id && !known) {
@@ -310,17 +341,22 @@ async function ensureUser(env, from, ref) {
   return getUser(env, from.id);
 }
 async function onMessage(env, m) {
-  if (m.chat.type !== "private" || !m.from || m.from.is_bot) return;
+  if (!m.from || m.from.is_bot) return;
+  if (m.chat.type === "group" || m.chat.type === "supergroup") return onGroup(env, m);
+  if (m.chat.type !== "private") return;
   if (m.refunded_payment) return undo(env, m.refunded_payment.telegram_payment_charge_id);
   const chat = m.chat.id, text = m.text || "", cmd = /^\/([a-z]+)(?:@\w+)?(?:\s+([\s\S]*))?$/i.exec(text);
   const ref = cmd?.[1].toLowerCase() === "start" ? Number(/^r(\d{1,16})$/.exec(cmd[2] || "")?.[1]) || null : null;
-  const u = await ensureUser(env, m.from, ref), t = T[u.lang], c = cfg(env), owner = (await getKv(env, "owner")) === String(u.id);
+  const u = await ensureUser(env, m.from, ref), t = T[u.lang], c = cfg(env);
+  // The owner is the first person who writes to the bot in a private chat (never someone from a group).
+  let o = await getKv(env, "owner"); if (!o) { await env.DB.prepare("INSERT INTO kv(k,v) VALUES('owner',?) ON CONFLICT(k) DO NOTHING").bind(String(u.id)).run(); o = await getKv(env, "owner"); }
+  const owner = o === String(u.id);
   if (cmd) {
     const arg = (cmd[2] || "").trim();
     switch (cmd[1].toLowerCase()) {
       case "start": case "help": if (/^(pro|buy)$/i.test(arg)) return offer(env, u, chat); // t.me/<bot>?start=pro opens the prices (for ads and partners)
         await say(env, chat, t.hello(c), kb([[{ text: t.b.pro, callback_data: "pro" }, { text: t.b.share, callback_data: "share" }]]));
-        if (owner && !(await getKv(env, "welcomed"))) { await setKv(env, "welcomed", "1"); await say(env, chat, "You are the owner. You'll get a note for every payment and a short daily report. Commands: /stats, /refund.\n\nTo spread the bot by itself: create a public channel and add this bot as an admin. It will post one ready tip a day for 10 days."); } return;
+        if (owner && !(await getKv(env, "welcomed"))) { await setKv(env, "welcomed", "1"); await say(env, chat, "You are the owner. You'll get a note for every payment and a short daily report. Commands: /stats, /refund.\n\nTo spread the bot by itself: create a public channel and add this bot as an admin. It will post one ready tip a day for 10 days.\n\nIt also works in groups: add it to a group and people reply /text to a voice note. Every answer shows the group your bot."); } return;
       case "pro": case "buy": return offer(env, u, chat);
       case "account": { const pro = u.pro_until > now(), used = u.day === today() ? u.used : 0; return say(env, chat, t.account({ pro: pro ? today(u.pro_until) : "", left: Math.max(0, (pro ? c.pro : c.free) - used), credits: u.credits })); }
       case "invite": return say(env, chat, t.share(`https://t.me/${await getKv(env, "username")}?start=r${u.id}`));
@@ -362,6 +398,7 @@ async function onPreCheckout(env, q) {
 }
 // The owner adds the bot to a channel as admin: the daily tips start there.
 async function onMember(env, m) {
+  if (m.chat.type === "group" || m.chat.type === "supergroup") return onGroupMember(env, m);
   if (m.chat.type !== "channel" || String(m.from?.id) !== (await getKv(env, "owner"))) return;
   const on = m.new_chat_member?.status === "administrator" && m.new_chat_member.can_post_messages;
   await setKv(env, "channel", on ? m.chat.id : ""); await ownerNote(env, null, on ? `Daily tips will be posted in ${m.chat.title}.` : `Daily tips stopped in ${m.chat.title}.`);

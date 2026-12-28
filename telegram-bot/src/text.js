@@ -3,7 +3,7 @@ export const T = {
   en: {
     hello: (c) => `Hi! Send me a voice note, a document or some text, and I'll do the work.\n\n🎙 Voice note → text and summary\n📄 PDF, Word or Excel → summary\n🌍 Translate\n✍️ Fix or polish your writing\n🧠 Turn notes into a quiz\n⏰ Reminders\n\nYou get ${c.free} free uses a day.`,
     pick: "What should I do with this?", working: "Working on it…",
-    b: { sum: "📝 Summarize", fix: "✍️ Fix mistakes", formal: "👔 Make it formal", quiz: "🧠 Quiz me", en: "🌍 To English", ar: "🌍 To Arabic", pro: "⭐ Get more", share: "🎁 Invite friends", buyPro: (s) => `Pro: ${s} Stars every 30 days`, buyPack: (n, s) => `${n} extra uses: ${s} Stars` },
+    b: { sum: "📝 Summarize", fix: "✍️ Fix mistakes", formal: "👔 Make it formal", quiz: "🧠 Quiz me", en: "🌍 To English", ar: "🌍 To Arabic", pro: "⭐ Get more", share: "🎁 Invite friends", open: "Open the bot", buyPro: (s) => `Pro: ${s} Stars every 30 days`, buyPack: (n, s) => `${n} extra uses: ${s} Stars` },
     limit: (c) => `You've used your ${c.free} free uses for today. They reset at 00:00 UTC.\n\nGet more now, or invite a friend and you both get 5 uses.`,
     buyLine: (c, pro) => `${pro ? `Pro: ${c.proStars} Stars for 30 days, ${c.pro} uses a day. ` : ""}Extra: ${c.packUses} uses for ${c.packStars} Stars, no renewal.\nBy buying you agree to the terms: /terms`,
     limitPro: "You've reached today's Pro limit. It resets at 00:00 UTC. Extra uses work right away.",
@@ -24,13 +24,16 @@ export const T = {
     tzOk: (z) => `Your time zone is UTC${z}.`, tzBad: "Send it like this: /tz +3 or /tz -5:30",
     support: "Payment help: write your question in one message after the command, like this:\n/paysupport I paid but Pro is not on\n\nTo stop Pro, open Telegram Settings → My Stars → your subscription → Cancel.\n\nTelegram support and @BotSupport can't help with purchases made in this bot. Only /paysupport can.", supportOk: "Sent. You'll get an answer here.", answer: "Answer from support:",
     terms: "Terms: the tools use AI and can make mistakes, so check anything important. Don't use them for medical, legal or safety decisions. Uses and Pro are for you only. If something you paid for doesn't work, ask with /paysupport and you'll get help or a refund. Telegram's own Stars terms also apply.",
-    privacy: "Privacy: your messages, recordings and files are sent to Cloudflare's AI service to do the job, and this bot doesn't save them. It saves your Telegram ID, name-free usage counts, payments, language, time zone and the text of your reminders until they are sent. Messages to /paysupport go to the owner. /forget deletes your data, except payment records.",
+    privacy: "Privacy: your messages, recordings and files are sent to Cloudflare's AI service to do the job, and this bot doesn't save them. In a group, the text of a voice note goes to that group, where everyone in it can read it. It saves your Telegram ID, name-free usage counts, payments, language, time zone and the text of your reminders until they are sent. Messages to /paysupport go to the owner. /forget deletes your data, except payment records.",
+    gHello: (b) => `Hi! I turn voice notes into text in this group, in Arabic, English and many other languages.\n\nReply to a voice note with /text@${b}\n\nEach person gets 3 free uses a day. I only see messages that are meant for me.`,
+    gHelp: (b) => `Reply to a voice note with /text@${b} and I'll write it out here.`,
+    gLimit: (c) => `You've used your ${c.free} free uses for today. Open the bot to get more, or try again after 00:00 UTC.`,
     forgot: "Your data is deleted. Payment records are kept.", forgetPro: "Deleting your data also removes your Pro and extra uses. To go ahead, send: /forget yes", lang: "Language set to English.",
   },
   ar: {
     hello: (c) => `أهلًا! أرسل رسالة صوتية أو ملفًا أو نصًا، وأنا أتولى الباقي.\n\n🎙 رسالة صوتية ← نص وملخص\n📄 PDF أو Word أو Excel ← ملخص\n🌍 ترجمة\n✍️ تصحيح الكتابة وتحسينها\n🧠 تحويل الملاحظات إلى اختبار\n⏰ تذكيرات\n\nلك ${c.free} استخدامات مجانية كل يوم.`,
     pick: "ماذا أفعل بهذا النص؟", working: "جارٍ العمل…",
-    b: { sum: "📝 لخّص", fix: "✍️ صحّح الأخطاء", formal: "👔 صياغة رسمية", quiz: "🧠 اختبرني", en: "🌍 إلى الإنجليزية", ar: "🌍 إلى العربية", pro: "⭐ استخدامات أكثر", share: "🎁 ادعُ أصدقاءك", buyPro: (s) => `برو: ${s} نجمة كل 30 يومًا`, buyPack: (n, s) => `${n} استخدامًا إضافيًا: ${s} نجمة` },
+    b: { sum: "📝 لخّص", fix: "✍️ صحّح الأخطاء", formal: "👔 صياغة رسمية", quiz: "🧠 اختبرني", en: "🌍 إلى الإنجليزية", ar: "🌍 إلى العربية", pro: "⭐ استخدامات أكثر", share: "🎁 ادعُ أصدقاءك", open: "افتح البوت", buyPro: (s) => `برو: ${s} نجمة كل 30 يومًا`, buyPack: (n, s) => `${n} استخدامًا إضافيًا: ${s} نجمة` },
     limit: (c) => `انتهت استخداماتك المجانية اليوم (${c.free}). تتجدد الساعة 00:00 بتوقيت UTC.\n\nاحصل على المزيد الآن، أو ادعُ صديقًا ولكل منكما 5 استخدامات.`,
     buyLine: (c, pro) => `${pro ? `برو: ${c.proStars} نجمة لمدة 30 يومًا، ${c.pro} استخدامًا في اليوم. ` : ""}إضافي: ${c.packUses} استخدامًا مقابل ${c.packStars} نجمة، بلا تجديد.\nبالشراء توافق على الشروط: /terms`,
     limitPro: "وصلت إلى حد برو لهذا اليوم. يتجدد الساعة 00:00 بتوقيت UTC. الاستخدامات الإضافية تعمل فورًا.",
@@ -51,13 +54,21 @@ export const T = {
     tzOk: (z) => `منطقتك الزمنية UTC${z}.`, tzBad: "اكتبها هكذا: /tz +3 أو /tz -5:30",
     support: "للمساعدة في الدفع، اكتب سؤالك بعد الأمر في رسالة واحدة:\n/paysupport دفعت ولم يتفعّل برو\n\nلإيقاف برو: إعدادات تيليجرام ← نجومي ← اشتراكك ← إلغاء.\n\nدعم تيليجرام و@BotSupport لا يستطيعان المساعدة في المشتريات داخل هذا البوت، فقط /paysupport.", supportOk: "تم الإرسال. سيصلك الرد هنا.", answer: "رد الدعم:",
     terms: "الشروط: تستخدم الأدوات الذكاء الاصطناعي وقد تخطئ، فراجع أي شيء مهم. لا تعتمد عليها في قرارات طبية أو قانونية أو تخص السلامة. الاستخدامات وبرو لك وحدك. إذا لم يعمل شيء دفعت مقابله، راسلنا عبر /paysupport لنساعدك أو نعيد لك المبلغ. وتنطبق أيضًا شروط نجوم تيليجرام.",
-    privacy: "الخصوصية: تُرسل رسائلك وتسجيلاتك وملفاتك إلى خدمة الذكاء الاصطناعي في Cloudflare لتنفيذ طلبك، ولا يحفظها هذا البوت. يحفظ البوت رقم حسابك في تيليجرام وعدد الاستخدامات والمدفوعات واللغة والمنطقة الزمنية ونص تذكيراتك حتى إرسالها. رسائل /paysupport تصل إلى مالك البوت. أمر /forget يحذف بياناتك ما عدا سجل المدفوعات.",
+    privacy: "الخصوصية: تُرسل رسائلك وتسجيلاتك وملفاتك إلى خدمة الذكاء الاصطناعي في Cloudflare لتنفيذ طلبك، ولا يحفظها هذا البوت. في المجموعات يُرسل نص الرسالة الصوتية إلى المجموعة نفسها، ويقرؤه كل من فيها. يحفظ البوت رقم حسابك في تيليجرام وعدد الاستخدامات والمدفوعات واللغة والمنطقة الزمنية ونص تذكيراتك حتى إرسالها. رسائل /paysupport تصل إلى مالك البوت. أمر /forget يحذف بياناتك ما عدا سجل المدفوعات.",
+    gHello: (b) => `أهلًا! أحوّل الرسائل الصوتية إلى نص في هذه المجموعة، بالعربية والإنجليزية ولغات كثيرة غيرها.\n\nرُدّ على الرسالة الصوتية بالأمر /text@${b}\n\nلكل شخص 3 استخدامات مجانية كل يوم. لا أرى إلا الرسائل الموجهة إليّ.`,
+    gHelp: (b) => `رُدّ على رسالة صوتية بالأمر /text@${b} وسأكتبها هنا.`,
+    gLimit: (c) => `انتهت استخداماتك المجانية اليوم (${c.free}). افتح البوت للحصول على المزيد، أو حاول بعد الساعة 00:00 بتوقيت UTC.`,
     forgot: "حُذفت بياناتك. يبقى سجل المدفوعات فقط.", forgetPro: "حذف بياناتك يلغي برو والاستخدامات الإضافية أيضًا. للمتابعة أرسل: /forget yes", lang: "تم ضبط اللغة على العربية.",
   },
 };
 export const COMMANDS = {
   en: [["start", "What I can do"], ["pro", "Get more uses"], ["account", "Your plan and uses"], ["invite", "Invite a friend, get 5 uses"], ["remind", "Set a reminder"], ["reminders", "Your reminders"], ["lang", "العربية / English"], ["paysupport", "Payment help"], ["terms", "Terms"], ["privacy", "Privacy"]],
   ar: [["start", "ماذا أستطيع أن أفعل"], ["pro", "استخدامات أكثر"], ["account", "باقتك واستخداماتك"], ["invite", "ادعُ صديقًا واحصل على 5 استخدامات"], ["remind", "إضافة تذكير"], ["reminders", "تذكيراتك"], ["lang", "العربية / English"], ["paysupport", "مساعدة في الدفع"], ["terms", "الشروط"], ["privacy", "الخصوصية"]],
+};
+// Shown in the command menu of groups. With Telegram's default privacy mode the bot only gets commands meant for it.
+export const GROUP_COMMANDS = {
+  en: [["text", "Reply to a voice note: turn it into text"]],
+  ar: [["text", "رُدّ على رسالة صوتية لتحويلها إلى نص"]],
 };
 export const ABOUT = {
   // Short line = what people see in search and when someone shares the bot. Lead with the most-searched tool and Arabic,
