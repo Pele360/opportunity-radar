@@ -1,16 +1,16 @@
 {
   "date": "2026-12-29",
-  "generated_utc": "2026-12-29T00:37:46.733578+00:00",
+  "generated_utc": "2026-12-29T12:32:56.799052+00:00",
   "tonight": "wrong-nebula/sculta",
   "items": [
     {
       "name": "walidboulanouar/freefall",
       "score": 90,
-      "stars": 46284,
-      "velocity": 3306.0,
+      "stars": 46700,
+      "velocity": 3335.7,
       "description": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
       "reasons": [
-        "explosive growth (3306 stars/day)",
+        "explosive growth (3336 stars/day)",
         "rich ecosystem angle (agent, mcp, claude, llm)",
         "very new (early-mover window)"
       ],
@@ -25,11 +25,11 @@
     {
       "name": "saadkamal/opensky",
       "score": 90,
-      "stars": 9484,
-      "velocity": 677.4,
+      "stars": 9614,
+      "velocity": 686.7,
       "description": "The best open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text with ChatGPT or Gemini Live, or run offline with Ollama and Whisper.",
       "reasons": [
-        "explosive growth (677 stars/day)",
+        "explosive growth (687 stars/day)",
         "rich ecosystem angle (agent, automation, assistant)",
         "very new (early-mover window)"
       ],
@@ -44,11 +44,11 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 90,
-      "stars": 56431,
-      "velocity": 696.7,
+      "stars": 57313,
+      "velocity": 707.6,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (697 stars/day)",
+        "explosive growth (708 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "no official site yet (gap for guides/tools)"
       ],
@@ -63,11 +63,11 @@
     {
       "name": "microsoft/FreeHand",
       "score": 90,
-      "stars": 14991,
-      "velocity": 365.6,
+      "stars": 15070,
+      "velocity": 358.8,
       "description": "The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word prompt, a context the model manages itsel",
       "reasons": [
-        "explosive growth (366 stars/day)",
+        "explosive growth (359 stars/day)",
         "rich ecosystem angle (agent, workflow, llm)",
         "very new (early-mover window)"
       ],
@@ -81,11 +81,11 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 90,
-      "stars": 14429,
-      "velocity": 244.6,
+      "stars": 14497,
+      "velocity": 241.6,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
-        "explosive growth (245 stars/day)",
+        "explosive growth (242 stars/day)",
         "rich ecosystem angle (agent, skill, claude, plugin)",
         "very new (early-mover window)"
       ],
@@ -100,11 +100,11 @@
     {
       "name": "PopostAI/popost",
       "score": 90,
-      "stars": 12433,
-      "velocity": 318.8,
+      "stars": 12826,
+      "velocity": 320.6,
       "description": "Remake viral videos and image posts with AI agents. Turn links from 10+ platforms, including TikTok, Instagram, and YouTube, into editable projects. 200+ templates and support for 20+ agents including",
       "reasons": [
-        "explosive growth (319 stars/day)",
+        "explosive growth (321 stars/day)",
         "rich ecosystem angle (agent, skill, claude, template)",
         "very new (early-mover window)"
       ],
@@ -119,11 +119,11 @@
     {
       "name": "wrong-nebula/sculta",
       "score": 85,
-      "stars": 41210,
-      "velocity": 1585.0,
+      "stars": 41625,
+      "velocity": 1601.0,
       "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
       "reasons": [
-        "explosive growth (1585 stars/day)",
+        "explosive growth (1601 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -139,11 +139,11 @@
     {
       "name": "erkamyaman/sleepytoken",
       "score": 85,
-      "stars": 2918,
-      "velocity": 145.9,
+      "stars": 2943,
+      "velocity": 140.1,
       "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
       "reasons": [
-        "very fast growth (146 stars/day)",
+        "very fast growth (140 stars/day)",
         "rich ecosystem angle (agent, claude, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -159,11 +159,11 @@
     {
       "name": "heydamir/unslop",
       "score": 85,
-      "stars": 34842,
-      "velocity": 580.7,
+      "stars": 35053,
+      "velocity": 584.2,
       "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
       "reasons": [
-        "explosive growth (581 stars/day)",
+        "explosive growth (584 stars/day)",
         "ecosystem angle (skill, claude)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -179,11 +179,11 @@
     {
       "name": "deepseek-ai/dsh-superagent-prototype",
       "score": 85,
-      "stars": 25845,
-      "velocity": 445.6,
+      "stars": 25863,
+      "velocity": 438.4,
       "description": "Towards a More Autonomous Agent System",
       "reasons": [
-        "explosive growth (446 stars/day)",
+        "explosive growth (438 stars/day)",
         "ecosystem angle (agent)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -199,11 +199,11 @@
     {
       "name": "janestreet/agent_skills",
       "score": 85,
-      "stars": 22105,
-      "velocity": 401.9,
+      "stars": 22160,
+      "velocity": 402.9,
       "description": "Agent skills",
       "reasons": [
-        "explosive growth (402 stars/day)",
+        "explosive growth (403 stars/day)",
         "ecosystem angle (agent, skill)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -219,11 +219,11 @@
     {
       "name": "ccch1mneyyy/dsh-Go",
       "score": 80,
-      "stars": 83398,
-      "velocity": 1303.1,
+      "stars": 84196,
+      "velocity": 1295.3,
       "description": "dsh-go \u2014 DeepSeek Harness Claude Code Codex Antigravity\u7b49Agent\u88c5\u8fdb\u53e3\u888b\uff1a\u624b\u673a\u672c\u673a\u8fd0\u884c\uff0c\u4e5f\u80fd\u9065\u63a7\u4f60\u7684\u7535\u8111\u3002",
       "reasons": [
-        "explosive growth (1303 stars/day)",
+        "explosive growth (1295 stars/day)",
         "rich ecosystem angle (agent, claude, llm, plugin)"
       ],
       "ideas": [
