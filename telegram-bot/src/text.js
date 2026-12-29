@@ -73,10 +73,11 @@ export const GROUP_COMMANDS = {
   ar: [["text", "رُدّ على رسالة صوتية لتحويلها إلى نص"]],
 };
 export const ABOUT = {
-  // Short line = what people see in search and when someone shares the bot. Lead with the most-searched tool and Arabic,
-  // which the rival voice bots don't name (opportunities/work/telegram-pocket-tools/PRICING_RESEARCH.md in the studio repo).
-  en: ["Voice notes to text and summaries, in Arabic and English. Plus translation, writing help, quizzes and reminders.", "Send a voice note, a recording (MP3, M4A, or a WhatsApp voice note shared here), a document or text, in Arabic or English. Get a transcript, a summary, a translation, cleaner writing or a quiz. Set reminders in one line. A few free uses every day; pay with Telegram Stars for more."],
-  ar: ["تحويل الرسائل الصوتية إلى نص وملخص بالعربية والإنجليزية، مع ترجمة وتحسين الكتابة واختبارات وتذكيرات.", "أرسل رسالة صوتية أو تسجيلًا (MP3 أو M4A أو رسالة واتساب صوتية تشاركها هنا) أو ملفًا أو نصًا بالعربية أو الإنجليزية، واحصل على نص مكتوب أو ملخص أو ترجمة أو صياغة أفضل أو اختبار. وأضف تذكيرًا في سطر واحد. استخدامات مجانية كل يوم، وللمزيد ادفع بنجوم تيليجرام."],
+  // Short line = what people see in search and when someone shares the bot. Lead with "AI assistant" (the big, growing
+  // Telegram category: 13.3M monthly users in Nov 2026 vs 1.36M for speech tools, OHLDBot counters), then Arabic, which
+  // the rival voice bots don't name, then voice-to-text as the first tool (studio repo PRICING_RESEARCH.md, 29 Dec).
+  en: ["AI assistant in Arabic and English: voice notes to text and summaries, translation, writing help, quizzes, reminders.", "An AI assistant for Arabic and English. Send a voice note, a recording (MP3, M4A, or a WhatsApp voice note shared here), a document or text. Get a transcript, a summary, a translation, cleaner writing or a quiz. Set reminders in one line. A few free uses every day; pay with Telegram Stars for more."],
+  ar: ["مساعد ذكي بالعربية والإنجليزية: تحويل الرسائل الصوتية إلى نص وملخص، وترجمة وتحسين الكتابة واختبارات وتذكيرات.", "مساعد ذكي بالعربية والإنجليزية. أرسل رسالة صوتية أو تسجيلًا (MP3 أو M4A أو رسالة واتساب صوتية تشاركها هنا) أو ملفًا أو نصًا، واحصل على نص مكتوب أو ملخص أو ترجمة أو صياغة أفضل أو اختبار. وأضف تذكيرًا في سطر واحد. استخدامات مجانية كل يوم، وللمزيد ادفع بنجوم تيليجرام."],
 };
 // Channel posts: one a day, in this order, once. The link is added under each.
 export const POSTS = [

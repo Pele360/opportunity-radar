@@ -59,7 +59,7 @@ await cb(2, "j:fix", { text: "TRANSCRIPT" }); ok(seen.messages[1].content === "T
 fail.createInvoiceLink = 500; await hush(() => cb(2, "j:en", { text: "x" })); delete fail.createInvoiceLink; ok(calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup.inline_keyboard.flat()[0].callback_data === "pro" && said().includes("used your 3 free"), "no Pro link → old Get more button");
 // t.me/<bot>?start=pro opens the prices
 await msg(2, { text: "/start pro" }); ok(said().includes("agree to the terms: /terms") && calls.some((c) => c[0] === "createInvoiceLink") && !said().includes("Send me a voice note"), "start=pro opens the offer");
-ok(ABOUT.en[0].includes("Arabic") && ABOUT.ar[0].includes("بالعربية"), "short description names Arabic");
+ok(ABOUT.en[0].includes("Arabic") && ABOUT.ar[0].includes("بالعربية"), "short description names Arabic"); ok(ABOUT.en[0].startsWith("AI assistant") && ABOUT.ar[0].startsWith("مساعد ذكي") && ABOUT.en[1].startsWith("An AI assistant") && ABOUT.ar[1].startsWith("مساعد ذكي"), "descriptions lead with AI assistant"); ok(/voice notes to text/.test(ABOUT.en[0]) && ABOUT.ar[0].includes("الرسائل الصوتية إلى نص"), "short description keeps voice-to-text as the first tool");
 // same update twice
 const dup = { update_id: 9000, message: { message_id: 1, from: from(4), chat: chat(4), text: "/start" } }; await send(dup); await send(dup); ok(!calls.length, "duplicate ignored");
 // failure gives the use back, model fallback, thinking stripped, new answer format
