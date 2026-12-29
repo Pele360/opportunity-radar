@@ -33,6 +33,9 @@ export const GUIDES = [
     ["What gets skipped", "Ask what the owner stopped doing to save time. Falling profit can be the result."]] },
 ];
 
+// A collapsing business looks cheap by payback, so those with falling profit (or early losses) go last.
+const weak = (d) => F.falling(d) || d.trend === null;
+export const order = (rows) => [...rows].sort((a, b) => weak(a) - weak(b) || F.SORTS.pay(a, b));
 const middle = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 export function summary(g, rows) {
@@ -48,7 +51,7 @@ export const nav = (prefix, current = "") => `<nav class="kinds" aria-label="Kin
   g.slug === current ? `<b>${F.esc(g.title)}</b>` : `<a href="${prefix}${g.slug}/">${F.esc(g.title)}</a>`).join("") + "</nav>";
 
 export function guidePage(g, data, ref, { style, disclosure, date }) {
-  const rows = data.listings.filter(g.fits).sort(F.SORTS.pay), text = summary(g, rows);
+  const rows = order(data.listings.filter(g.fits)), text = summary(g, rows);
   const url = `https://pele360.github.io/opportunity-radar/buy-online-business/${g.slug}/`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -63,7 +66,7 @@ export function guidePage(g, data, ref, { style, disclosure, date }) {
 <style>${style}</style></head><body>
 <header class="w"><h1>${F.esc(g.title)}</h1><p>${F.esc(text)}</p><p>Updated <time datetime="${data.updated}">${date}</time>. <a href="../">Filter all ${data.listings.length} businesses by budget and hours</a></p></header>
 <section class="w checks"><h2>What to check before you buy</h2><div class="three">${g.check.map(([h, p]) => `<div><h3>${F.esc(h)}</h3><p>${F.esc(p)}</p></div>`).join("")}</div></section>
-<section class="w one"><div class="bar"><strong>${rows.length > 30 ? `The 30 with the fastest payback, of ${rows.length}` : "Fastest payback first"}</strong></div><ul id="list">${rows.slice(0, 30).map((d) => F.card(d, ref)).join("")}</ul></section>
+<section class="w one"><div class="bar"><strong>${rows.length > 30 ? `30 of ${rows.length}` : `All ${rows.length}`}</strong><span>Fastest payback first, falling profit last</span></div><ul id="list">${rows.slice(0, 30).map((d) => F.card(d, ref)).join("")}</ul></section>
 <section class="week"><div class="w"><h2>Other kinds of business</h2>${nav("../", g.slug)}</div></section>
 <footer class="w"><p><strong>How to read the numbers.</strong> Payback is the price divided by the last 12 reported months of profit, assuming profit stays the same. Figures come from the broker’s listing and have not been checked by this page. This is information, not financial advice.</p>${disclosure}<p>Made by <a href="../../">Pele360</a>.</p></footer>
 </body></html>

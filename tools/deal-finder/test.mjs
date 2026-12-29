@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as F from "../../docs/buy-online-business/finder.js";
 import { convert, render } from "./build.mjs";
-import { GUIDES, summary } from "./guides.mjs";
+import { GUIDES, order, summary } from "./guides.mjs";
 
 const row = (over = {}) => ({
   listing_number: 12345, listing_price: 100000, average_annual_net_profit: 50000, hours_worked_per_week: 1, unpriced: false,
@@ -67,6 +67,11 @@ test("kind pages: figures match a separate count, and few or no listings read we
   assert.equal(summary(g, [{ price: 49400 }]), "One YouTube channel is for sale today, at $49k.");
   const html = render({ ...data, listings: [] }, "")["youtube-channels/index.html"];
   assert.ok(html.includes("noindex"));
+});
+test("kind pages put falling profit last, however cheap it looks", () => {
+  const row = (id, price, trend) => ({ id, price, profit: 100, trend });
+  assert.deepEqual(order([row("cheap but falling", 10, -60), row("slow", 300, 0), row("fast", 200, 20), row("early loss", 50, null)]).map((d) => d.id),
+    ["fast", "slow", "cheap but falling", "early loss"]);
 });
 test("every kind page is in the sitemap generator", () => {
   const src = fs.readFileSync(new URL("../../generate_site.py", import.meta.url), "utf8");
