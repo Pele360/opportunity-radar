@@ -48,6 +48,9 @@ h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 8px;letter-spacin
 footer{padding-block:34px 50px;font-size:15px}footer p{max-width:75ch;margin:0 0 12px}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}form{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.cols{grid-template-columns:minmax(0,1fr)}#list li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#list li>dl{grid-column:1/-1;order:3}}
 @media(max-width:460px){.bar{flex-wrap:wrap}#list li{padding:16px;gap:12px}h3{font-size:17px}}
+.checks{padding-bottom:36px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:18px}.three h3{border-top:3px solid var(--line);padding-top:12px}.three p{margin:6px 0 0}
+.one{padding-bottom:56px}.kinds{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:14px}.kinds a,.kinds b{display:inline-flex;align-items:center;min-height:44px}.week .kinds a:hover{color:#fff}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr);gap:18px}}
 .old{background:var(--hot);color:light-dark(#fff,#171513);padding:12px 16px;margin:0 0 20px}
 </style></head><body>
 <header class="w"><h1>Find an online business you can afford to run</h1><p>Set your budget and the hours you have. You get the businesses for sale that fit, with the profit trend shown before you click.</p><p>{{COUNT}} listings, updated <time datetime="{{ISO}}">{{DATE}}</time>.</p></header>
@@ -65,7 +68,7 @@ footer{padding-block:34px 50px;font-size:15px}footer p{max-width:75ch;margin:0 0
 <ul id="list">{{LIST}}</ul><p id="none" hidden>Nothing fits all of that. Raise the budget or the hours, or show businesses with falling profit too.</p>
 <button type="button" id="more">Show more</button>
 </section></main>
-<section class="week"><div class="w"><h2>Worth a first look</h2><p class="in">The newest listings, and the fastest payback among those whose profit is not falling.</p><div class="cols" id="week">{{WEEK}}</div></div></section>
+<section class="week"><div class="w"><h2>Worth a first look</h2><p class="in">The newest listings, and the fastest payback among those whose profit is not falling.</p><div class="cols" id="week">{{WEEK}}</div><h2 style="margin-top:44px">Browse by kind</h2>{{KINDS}}</div></section>
 <footer class="w"><p><strong>How to read the numbers.</strong> Payback is the price divided by the last 12 reported months of profit, assuming profit stays the same. The trend compares the last 6 reported months with the 6 before, so seasonal businesses can look better or worse than they are.</p><p><strong>Before you buy.</strong> Figures come from the broker’s listing and have not been checked by this page. This is information, not financial advice. Check the accounts yourself or pay an accountant to.</p>{{DISCLOSURE}}<p>Made by <a href="../">Pele360</a>.</p></footer>
 <script type="module">
 import { card, find, DEFAULTS } from "./finder.js";

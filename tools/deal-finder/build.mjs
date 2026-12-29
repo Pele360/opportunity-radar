@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as F from "../../docs/buy-online-business/finder.js";
+import { GUIDES, guidePage, nav } from "./guides.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.resolve(HERE, "../../docs/buy-online-business");
 const FEED = "https://api.empireflippers.com/api/v1/listings/list?listing_status=For%20Sale&limit=100&page=";
@@ -35,6 +36,7 @@ export function convert(l) {
   };
 }
 
+// Every page we write, as { "path under docs/buy-online-business": html }.
 export function render(data, ref) {
   if (ref && !/^[?/][\w\-./?=&%]*$/.test(ref)) throw new Error("config.json ref must start with ? or /");
   const all = data.listings, first = F.find(all, F.DEFAULTS), count = (t) => all.filter((d) => d.types.includes(t)).length;
@@ -43,15 +45,19 @@ export function render(data, ref) {
     COUNT: all.length, FIT: first.length, ISO: data.updated,
     DATE: new Date(data.updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
     TYPES: types.map((t) => `<option>${F.esc(t)}</option>`).join(""), LIST: first.slice(0, 12).map((d) => F.card(d, ref)).join(""),
-    WEEK: F.week(all, ref), REF: JSON.stringify(ref),
+    WEEK: F.week(all, ref), REF: JSON.stringify(ref), KINDS: nav(""),
     DISCLOSURE: ref
       ? "<p><strong>We earn a commission.</strong> Listings come from Empire Flippers, a broker. If you buy through a link here, the broker pays us part of its own fee. You pay nothing extra.</p>"
       : "<p><strong>Where the listings come from.</strong> The public listing feed of Empire Flippers, a broker. This site is independent of it and is not paid for these links today. If that changes, this note will say so.</p>",
   };
-  return fs.readFileSync(path.join(HERE, "template.html"), "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => {
+  const template = fs.readFileSync(path.join(HERE, "template.html"), "utf8"), pages = {};
+  pages["index.html"] = template.replace(/\{\{([A-Z]+)\}\}/g, (_, k) => {
     if (!(k in values)) throw new Error("no value for " + k);
     return values[k];
   });
+  const shared = { style: template.match(/<style>([^]*?)<\/style>/)[1], disclosure: values.DISCLOSURE, date: values.DATE };
+  for (const g of GUIDES) pages[g.slug + "/index.html"] = guidePage(g, data, ref, shared);
+  return pages;
 }
 
 async function download() {
@@ -75,8 +81,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = path.join(OUT, "listings.json");
   const data = process.argv.includes("--offline") ? JSON.parse(fs.readFileSync(file, "utf8")) : await download();
   const { ref } = JSON.parse(fs.readFileSync(path.join(HERE, "config.json"), "utf8"));
-  const page = render(data, ref);
+  const pages = render(data, ref);
   fs.writeFileSync(file, `{"updated":${JSON.stringify(data.updated)},"listings":[\n${data.listings.map((d) => JSON.stringify(d)).join(",\n")}\n]}\n`);
-  fs.writeFileSync(path.join(OUT, "index.html"), page);
+  for (const [name, html] of Object.entries(pages)) {
+    fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true });
+    fs.writeFileSync(path.join(OUT, name), html);
+  }
   console.log(`${data.listings.length} listings, updated ${data.updated}`);
 }
