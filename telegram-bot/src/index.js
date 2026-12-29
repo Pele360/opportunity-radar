@@ -203,6 +203,8 @@ const actions = (t, text) => {
 // Recordings sent as files (a WhatsApp voice note shared to Telegram, a phone voice memo, an MP3) carry no length,
 // so the bot reads it from the file itself. If it can't, it says so instead of guessing what to charge.
 const AUDIO = /\.(ogg|oga|opus|mp3|m4a|wav)$/i;
+// Videos (sent as a video or as a file) are not read yet: the bot says so and points to what works, and takes nothing.
+export const isVideoDoc = (d) => !!d && (/\.(mp4|mov|m4v|mkv|webm|avi|3gp)$/i.test(d.file_name || "") || /^video\//i.test(d.mime_type || ""));
 export const isAudioDoc = (d) => !!d && (AUDIO.test(d.file_name || "") || (/^audio\//i.test(d.mime_type || "") && !DOCS.test(d.file_name || "")));
 const BR1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], BR2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
 export function audioSeconds(b) {
@@ -267,6 +269,7 @@ async function onGroup(env, m) {
   const name = await getKv(env, "username"); if (cmd[2] && cmd[2].toLowerCase() !== String(name).toLowerCase()) return; // meant for another bot
   const u = await ensureUser(env, m.from), t = T[u.lang], chat = m.chat.id, src = m.reply_to_message, d = src && isAudioDoc(src.document) ? src.document : null, v = src && (src.voice || src.audio || src.video_note || d);
   const re = { reply_parameters: { message_id: v ? src.message_id : m.message_id, allow_sending_without_reply: true } };
+  if (!v && src && (src.video || isVideoDoc(src.document))) return say(env, chat, t.video, { reply_parameters: { message_id: src.message_id, allow_sending_without_reply: true } });
   if (!v) return say(env, chat, t.gHelp(name), re);
   if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.bigAudio, re);
   let bytes = null; if (d) { try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return say(env, chat, t.failed, re); } }
@@ -292,6 +295,7 @@ const DOCS = /\.(pdf|docx|xlsx|xls|xlsm|csv|html?|xml|odt|ods|txt|md)$/i;
 async function onDoc(env, u, chat, m) {
   const t = T[u.lang], d = m.document, name = d.file_name || "";
   if (isAudioDoc(d)) return onAudioDoc(env, u, chat, d);
+  if (isVideoDoc(d)) return say(env, chat, t.video);
   if (!DOCS.test(name)) return say(env, chat, t.type);
   if ((d.file_size || 0) > MAX_FILE) return say(env, chat, t.big);
   await run(env, u, chat, 1, 80, async () => {
@@ -471,7 +475,8 @@ async function onMessage(env, m) {
   if (m.voice || m.audio || m.video_note) return onVoice(env, u, chat, m);
   if (m.document) return onDoc(env, u, chat, m);
   if (text) return say(env, chat, t.pick, { ...actions(t, text), reply_parameters: { message_id: m.message_id } });
-  if (m.photo || m.video || m.sticker) return say(env, chat, t.type);
+  if (m.video) return say(env, chat, t.video);
+  if (m.photo || m.sticker) return say(env, chat, t.type);
 }
 async function onButton(env, q) {
   await tg(env, "answerCallbackQuery", { callback_query_id: q.id }).catch(() => {});

@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, isAudioDoc, unloop } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, isAudioDoc, isVideoDoc, unloop } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
 let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
@@ -226,4 +226,14 @@ ok(srcTag("s_tapps") === "tapps" && srcTag("s_AD-1") === "ad-1" && srcTag("s_") 
   await msg(6, { document: { file_id: "a", file_name: "PTT-20261229-WA0001.opus", file_size: 11 * 1024 * 1024 } }); ok(said().includes("WhatsApp voice note") && (await user(6)).used === u6.used && (await user(6)).credits === u6.credits, "big recording file: told, nothing taken");
   await msg(6, { document: { file_id: "a", file_name: "report.pdf", file_size: 11 * 1024 * 1024 } }); ok(said() === T.en.big, "big PDF keeps the plain size message");
   ok(T.ar.bigAudio.includes("10 ميجابايت") && T.ar.bigAudio.includes("واتساب") && T.en.bigAudio.length < 400 && T.ar.bigAudio.length < 400, "Arabic size text, both short"); }
+{ // videos: the bot says it can't read them yet, points to what works, takes nothing and downloads nothing
+  ok(isVideoDoc({ file_name: "clip.mp4", mime_type: "video/mp4" }) && isVideoDoc({ file_name: "IMG_0042.MOV" }) && isVideoDoc({ file_name: "x", mime_type: "video/quicktime" }) && !isVideoDoc({ file_name: "memo.m4a", mime_type: "audio/mp4" }) && !isVideoDoc({ file_name: "a.pdf" }) && !isVideoDoc(undefined) && isAudioDoc({ file_name: "memo.m4a", mime_type: "audio/mp4" }), "which documents are videos");
+  const u0 = await user(6);
+  calls = []; await msg(6, { video: { file_id: "v", duration: 40, file_size: 3000000, mime_type: "video/mp4" } }); ok(said() === T.en.video && !calls.some((c) => c[0] === "getFile"), "a video: told what works, nothing downloaded");
+  calls = []; await msg(6, { document: { file_id: "v", file_name: "lecture.mp4", mime_type: "video/mp4", file_size: 3000000 } }); ok(said() === T.en.video && !calls.some((c) => c[0] === "getFile"), "a video sent as a file: same answer");
+  const u1 = await user(6); ok(u1.used === u0.used && u1.credits === u0.credits, "videos take no uses");
+  const G = { id: -9, type: "supergroup", title: "G3" }, last = () => calls.filter((c) => c[0] === "sendMessage").at(-1)?.[1];
+  calls = []; await send({ message: { message_id: 61, from: from(6), chat: G, text: "/text", reply_to_message: { message_id: 60, from: from(7), chat: G, video: { file_id: "v", duration: 30, file_size: 2000000 } } } });
+  ok(said(-9) === T.en.video && last().reply_parameters.message_id === 60 && !calls.some((c) => c[0] === "getFile"), "group /text on a video: answered under the video, nothing downloaded");
+  ok(T.en.video.includes("Round video") && T.ar.video.includes("الدائرية") && T.en.video.length < 300 && T.ar.video.length < 300, "video text names what works, both short"); }
 await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
