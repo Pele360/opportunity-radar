@@ -21,7 +21,7 @@ The bot sets this up by itself in every private chat: a `Tools · الأدوات
 The page only trusts the data Telegram signs (initData, checked with the bot token on the Worker) and sells the same two invoices as the chat, after showing the terms.
 
 ## Prices (change them in `wrangler.jsonc`)
-Free: 3 uses a day. Pro: 250 Stars every 30 days, 40 uses a day. Extra: 40 uses for 100 Stars.
+Free: 3 uses a day. Pro: 250 Stars every 30 days, 40 uses a day. Pro for a year: 2,000 Stars in one payment, no renewal (33% less than 12 months; offered only to people without Pro, so nobody pays for a year on top of a running monthly renewal). Extra: 40 uses for 100 Stars.
 Recordings are limited to 10 MB (about 10 minutes of MP3); a bigger file gets a short note on sending it as a voice note instead, and nothing is taken. If the speech model gets stuck writing the same words over and over (it can on silence or music), the run of repeats is kept once before the text is sent.
 Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that for people who paid, stops before the end, gives uses back when something fails and tells the owner.
 
@@ -35,7 +35,7 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 - When someone runs out of free uses, the same message shows the prices, the terms and the buy buttons, so paying takes one tap.
 
 ## Getting paid (checked 27 Dec 2026)
-- **What a Star is worth to you:** Telegram's own terms give about USD 0.013 a Star ([content creator terms](https://telegram.org/tos/content-creator-rewards)). Pro at 250 Stars is about USD 3.25 to you; 100 Stars is about USD 1.30. The bot's daily report shows the total in USD.
+- **What a Star is worth to you:** Telegram's own terms give about USD 0.013 a Star ([content creator terms](https://telegram.org/tos/content-creator-rewards)). Pro at 250 Stars is about USD 3.25 to you; 100 Stars is about USD 1.30; a year at 2,000 Stars is about USD 26, and one such sale alone passes the 1,000 Stars Telegram needs before your first withdrawal. Rivals charge more: Vox2Text Pro is 1,000 Stars for 30 days (vox2text.com), Voicy asks 300 to 1,000 Stars once per chat (voicybot.com). Change prices with PRO_STARS, YEAR_STARS, PACK_STARS in wrangler.jsonc. The bot's daily report shows the total in USD.
 - **When:** each payment can be withdrawn 21 days after it arrives, and the first withdrawal needs 1,000 Stars (about USD 13, so about 4 Pro months). The report counts the Stars that are older than 21 days.
 - **How:** withdrawals go through Fragment, paid as Toncoin (a cryptocurrency) to a wallet. Fragment asks bot owners for an identity check (Sumsub) before a withdrawal ([report of 4 Nov 2026](https://forklog.com/en/fragment-removes-mandatory-verification-for-purchases/)).
 - **Saudi Arabia:** Saudi regulators say no crypto platform is licensed in the kingdom and warn against them ([CMA statement](https://cma.gov.sa/en/MediaCenter/PR/Pages/Virtual_Currencies.aspx)). Check how you would turn Toncoin into riyals before relying on it. This is not legal advice.

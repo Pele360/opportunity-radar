@@ -4,12 +4,12 @@ import { Buffer } from "node:buffer";
 import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON } from "./text.js";
 import { ICON_JPG } from "./icon.js";
 
-const DAY = 86400, MONTH = 2592000, MAX_FILE = 10 * 1024 * 1024;
+const DAY = 86400, MONTH = 2592000, YEAR = 365 * 86400, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
 const now = () => Math.floor(Date.now() / 1000);
 const today = (t = now()) => new Date(t * 1000).toISOString().slice(0, 10);
 const num = (env, k, d) => { const n = Number(env[k]); return Number.isFinite(n) && n > 0 ? Math.floor(n) : d; };
-const cfg = (env) => ({ free: num(env, "FREE_PER_DAY", 3), pro: num(env, "PRO_PER_DAY", 40), proStars: num(env, "PRO_STARS", 250), packStars: num(env, "PACK_STARS", 100), packUses: num(env, "PACK_USES", 40), units: num(env, "AI_UNITS_PER_DAY", 10000) });
+const cfg = (env) => ({ free: num(env, "FREE_PER_DAY", 3), pro: num(env, "PRO_PER_DAY", 40), proStars: num(env, "PRO_STARS", 250), packStars: num(env, "PACK_STARS", 100), yearStars: num(env, "YEAR_STARS", 2000), packUses: num(env, "PACK_USES", 40), units: num(env, "AI_UNITS_PER_DAY", 10000) });
 
 class TgError extends Error { constructor(m, r) { super(`${m}: ${r.error_code} ${r.description}`); this.code = r.error_code; } }
 class BotFull extends Error {}
@@ -325,9 +325,14 @@ async function onJob(env, u, chat, job, text) {
 
 // ---------- payments ----------
 const proLink = (env, t, c) => tg(env, "createInvoiceLink", { title: t.proTitle, description: t.proDesc(c), payload: "pro", currency: "XTR", prices: [{ label: t.proTitle, amount: c.proStars }], subscription_period: MONTH });
+// Pro for a year: one payment, no renewal. One sale alone passes the 1,000 Stars Telegram needs before the first withdrawal.
+// Sold only to people without Pro, so nobody pays for a year on top of a running 30-day renewal.
+const yearLink = (env, t, c) => tg(env, "createInvoiceLink", { title: t.yearTitle, description: t.yearDesc(c), payload: "year", currency: "XTR", prices: [{ label: t.yearTitle, amount: c.yearStars }] });
+export const yearSave = (c) => Math.round(100 - (100 * c.yearStars) / (12 * c.proStars));
 async function offer(env, u, chat) {
-  const t = T[u.lang], c = cfg(env);
-  await say(env, chat, t.offer(c), kb([[{ text: t.b.buyPro(c.proStars), url: await proLink(env, t, c) }], [{ text: t.b.buyPack(c.packUses, c.packStars), callback_data: "pack" }]]));
+  const t = T[u.lang], c = cfg(env), pro = u.pro_until > now(), month = await proLink(env, t, c);
+  const year = pro ? null : await yearLink(env, t, c).catch((e) => (console.error("year link", e?.message), null));
+  await say(env, chat, t.offer(c, !!year), kb([[{ text: t.b.buyPro(c.proStars), url: month }], ...(year ? [[{ text: t.b.buyYear(c.yearStars, yearSave(c)), url: year }]] : []), [{ text: t.b.buyPack(c.packUses, c.packStars), callback_data: "pack" }]]));
 }
 // Buttons under a "limit reached" message. Pro users only see extra uses. If Telegram can't make the
 // Pro link right now, the old "Get more" button still leads to the full offer.
@@ -339,18 +344,18 @@ async function buyKb(env, u, withPro) {
 }
 async function onPaid(env, m) {
   const p = m.successful_payment, id = m.from.id, u = await ensureUser(env, m.from), t = T[u.lang], c = cfg(env);
-  const until = p.invoice_payload === "pro" ? p.subscription_expiration_date || now() + MONTH : 0;
+  const yr = p.invoice_payload === "year", until = p.invoice_payload === "pro" ? p.subscription_expiration_date || now() + MONTH : yr ? Math.max(now(), u.pro_until) + YEAR : 0;
   const uses = p.invoice_payload.startsWith("pack:") ? Number(p.invoice_payload.slice(5)) || c.packUses : 0;
   // Payment row and benefit are written together; a repeated notice from Telegram changes nothing.
   const [ins] = await env.DB.batch([
-    env.DB.prepare("INSERT INTO payments(charge,user,kind,stars,uses,until,at,refunded) VALUES(?,?,?,?,?,?,?,-1) ON CONFLICT(charge) DO NOTHING").bind(p.telegram_payment_charge_id, id, until ? "pro" : "pack", p.total_amount, uses, until, now()),
+    env.DB.prepare("INSERT INTO payments(charge,user,kind,stars,uses,until,at,refunded) VALUES(?,?,?,?,?,?,?,-1) ON CONFLICT(charge) DO NOTHING").bind(p.telegram_payment_charge_id, id, yr ? "year" : until ? "pro" : "pack", p.total_amount, uses, until, now()),
     env.DB.prepare("UPDATE users SET credits=credits+?1, pro_until=MAX(pro_until,?2) WHERE id=?3 AND EXISTS(SELECT 1 FROM payments WHERE charge=?4 AND refunded=-1)").bind(uses, until, id, p.telegram_payment_charge_id),
     env.DB.prepare("UPDATE payments SET refunded=0 WHERE charge=? AND refunded=-1").bind(p.telegram_payment_charge_id),
   ]);
   if (!ins.meta.changes) return;
   await count(env, "stars", p.total_amount);
   await say(env, id, until ? t.thanksPro(today(until)) : t.thanksPack(uses)).catch(() => {});
-  await ownerNote(env, null, `⭐ Payment: ${p.total_amount} Stars (${until ? (p.is_recurring && !p.is_first_recurring ? "Pro renewal" : "Pro") : "extra uses"}).\nTo refund: /refund ${id} ${p.telegram_payment_charge_id}`);
+  await ownerNote(env, null, `⭐ Payment: ${p.total_amount} Stars (${yr ? "Pro for a year" : until ? (p.is_recurring && !p.is_first_recurring ? "Pro renewal" : "Pro") : "extra uses"}).\nTo refund: /refund ${id} ${p.telegram_payment_charge_id}`);
 }
 async function undo(env, charge) {
   const p = await env.DB.prepare("SELECT * FROM payments WHERE charge=?").bind(charge).first(); if (!p) return;
@@ -490,8 +495,11 @@ async function onButton(env, q) {
   if (d.startsWith("j:")) return onJob(env, u, chat, d.slice(2), q.message.reply_to_message ? q.message.reply_to_message.text : q.message.text);
 }
 async function onPreCheckout(env, q) {
-  const c = cfg(env), p = q.invoice_payload, ok = q.currency === "XTR" && ((p === "pro" && q.total_amount === c.proStars) || (p === "pack:" + c.packUses && q.total_amount === c.packStars));
-  await tg(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok, ...(ok ? {} : { error_message: "This price has changed. Please open /pro again." }) });
+  const c = cfg(env), p = q.invoice_payload, ok = q.currency === "XTR" && ((p === "pro" && q.total_amount === c.proStars) || (p === "year" && q.total_amount === c.yearStars) || (p === "pack:" + c.packUses && q.total_amount === c.packStars));
+  // A year is never sold on top of Pro that is still on (it may be a 30-day plan that keeps renewing).
+  const u = ok && p === "year" ? await getUser(env, q.from?.id ?? 0) : null, busy = !!u && u.pro_until > now();
+  const msg = busy ? T[u.lang].yearBusy(today(u.pro_until)) : "This price has changed. Please open /pro again.";
+  await tg(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok: ok && !busy, ...(ok && !busy ? {} : { error_message: msg }) });
 }
 // The owner adds the bot to a channel as admin: the daily tips start there.
 async function onMember(env, m) {
@@ -543,6 +551,7 @@ async function appApi(req, env, kind) {
     bot: await getKv(env, "username"), invite: `https://t.me/${await getKv(env, "username")}?start=r${u.id}` });
   // Buying: the same invoices as in the chat, so the price check and the payment note work unchanged.
   if (body.item === "pro" && !pro) return json({ link: await proLink(env, t, c).catch(() => null) });
+  if (body.item === "year" && !pro) return json({ link: await yearLink(env, t, c).catch(() => null) });
   if (body.item === "pack") return json({ link: await tg(env, "createInvoiceLink", { title: t.packTitle(c), description: t.packDesc, payload: "pack:" + c.packUses, currency: "XTR", prices: [{ label: t.packTitle(c), amount: c.packStars }] }).catch(() => null) });
   return json({ error: "item" }, 400);
 }
@@ -550,7 +559,7 @@ async function appApi(req, env, kind) {
 const safeJson = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 // Sentences with numbers are filled in here with {a} and {b} markers, so the page needs no code from text.js.
 const appTexts = (c) => Object.fromEntries(["en", "ar"].map((l) => { const a = APP[l];
-  return [l, { ...a, free: a.free("{a}", "{b}"), pro: a.pro("{a}", "{b}"), credits: a.credits("{a}"), buyPro: a.buyPro(c), buyPack: a.buyPack(c), terms: T[l].terms, privacy: T[l].privacy }]; }));
+  return [l, { ...a, free: a.free("{a}", "{b}"), pro: a.pro("{a}", "{b}"), credits: a.credits("{a}"), buyPro: a.buyPro(c), buyYear: a.buyYear(c, yearSave(c)), buyPack: a.buyPack(c), terms: T[l].terms, privacy: T[l].privacy }]; }));
 export function appPage(c) {
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Pocket tools</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -575,7 +584,7 @@ async function load(){const x=TX[L];$("h").textContent=x.title;
 if(!init){lang(L);$("plan").textContent=TX[L].outside;return;}
 let me;try{me=await api("me",{});}catch(e){$("plan").textContent=x.failed;return;}
 lang(me.lang);const t=TX[L];$("h").textContent=t.title;$("plan").textContent=me.pro?fill(t.pro,me.pro,me.left):fill(t.free,me.left,me.all);$("cred").textContent=me.credits?fill(t.credits,me.credits):"";
-tools();const by=$("buy");by.textContent="";if(!me.pro)by.append(btn(t.buyPro,"",()=>buy("pro")));by.append(btn(t.buyPack,me.pro?"":"alt",()=>buy("pack")));
+tools();const by=$("buy");by.textContent="";if(!me.pro)by.append(btn(t.buyPro,"",()=>buy("pro")),btn(t.buyYear,"alt",()=>buy("year")));by.append(btn(t.buyPack,me.pro?"":"alt",()=>buy("pack")));
 $("agree").textContent=t.agree;$("tb").textContent=t.termsBtn;$("terms").textContent=t.terms+"\\n\\n"+t.privacy;$("tb").onclick=()=>{const s=$("terms").style;s.display=s.display==="block"?"none":"block";};
 $("inv").textContent=t.invite;$("inv").onclick=()=>tgw.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(me.invite));
 $("chat").textContent=t.chat;$("chat").onclick=()=>tgw.openTelegramLink("https://t.me/"+me.bot);}

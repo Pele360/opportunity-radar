@@ -10,11 +10,11 @@ let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("
 
 // stand-in Telegram Bot API
 let tgCalls = [];
-const tgSrv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => { const m = q.url.split("/").pop(); tgCalls.push([m, b ? JSON.parse(b) : {}]);
+const tgSrv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => { const m = q.url.split("/").pop(); tgCalls.push([m, /^multipart\//.test(q.headers["content-type"] || "") ? { form: b } : b ? JSON.parse(b) : {}]); // the profile picture upload is multipart
   r.end(JSON.stringify({ ok: true, result: { getMe: { username: "test_bot" }, createInvoiceLink: "https://t.me/$inv" }[m] ?? true })); }); }).listen(0);
 const mf = new Miniflare({ modules: true, script: "export default{fetch(){return new Response('')}}", d1Databases: ["DB"] });
 const DB = await mf.getD1Database("DB");
-const env = { BOT_TOKEN: "1:abc", TG_API: `http://localhost:${tgSrv.address().port}`, DB, AI: { run: async () => ({ response: "x" }) }, PRO_STARS: "250", PACK_STARS: "100", PACK_USES: "40", FREE_PER_DAY: "3", PRO_PER_DAY: "40" };
+const env = { BOT_TOKEN: "1:abc", TG_API: `http://localhost:${tgSrv.address().port}`, DB, AI: { run: async () => ({ response: "x" }) }, PRO_STARS: "250", YEAR_STARS: "2000", PACK_STARS: "100", PACK_USES: "40", FREE_PER_DAY: "3", PRO_PER_DAY: "40" };
 const ctx = { waitUntil() {} };
 await bot.fetch(new Request("http://127.0.0.1/"), env, ctx); // setup page: stores the bot's username, as on a real install
 
@@ -45,13 +45,15 @@ for (const [id, l] of [[501, "en"], [502, "ar"]]) {
   const a = APP[l]; let { page, errors } = await open({ id, first_name: "x", language_code: l }); let s = await read(page);
   ok(!errors.length, `${l}: no script errors ${errors}`);
   ok(s.h === a.title && s.plan === a.free(3, 3) && s.tools === a.tools.length && s.lang === l && s.dir === (l === "ar" ? "rtl" : "ltr"), `${l}: title, plan, ${a.tools.length} tools, direction ${JSON.stringify(s)}`);
-  ok(s.buy.length === 2 && s.buy[0].includes("250") && s.buy[1].includes("100") && s.agree === a.agree && s.inv && s.chat, `${l}: two buy buttons with prices, terms line ${s.buy}`);
+  ok(s.buy.length === 3 && s.buy[0].includes("250") && s.buy[1].includes("2000") && s.buy[1].includes("33") && s.buy[2].includes("100") && s.agree === a.agree && s.inv && s.chat, `${l}: three buy buttons with prices (month, year, extra uses), terms line ${s.buy}`);
   ok(!s.wide, `${l}: no sideways scroll at 390px`);
   if (shots) await page.screenshot({ path: `app-${l}-check.png`, fullPage: true });
   await page.click("#tb"); ok(await page.evaluate(() => getComputedStyle(terms).display === "block" && terms.textContent.length > 100), `${l}: terms open before buying`);
   tgCalls = []; await page.click("#buy button"); await page.waitForFunction(() => window.__inv?.length, null, { timeout: 4000 }).catch(() => {});
   ok((await page.evaluate(() => window.__inv?.[0])) === "https://t.me/$inv" && tgCalls.some(([m, b]) => m === "createInvoiceLink" && b.subscription_period === 2592000 && b.currency === "XTR"), `${l}: Pro button opens the Stars subscription invoice`);
   tgCalls = []; await page.click("#buy button:nth-child(2)"); await page.waitForFunction(() => window.__inv?.length === 2, null, { timeout: 4000 }).catch(() => {});
+  ok(tgCalls.some(([m, b]) => m === "createInvoiceLink" && b.payload === "year" && b.prices[0].amount === 2000 && !("subscription_period" in b)), `${l}: year button opens the one-payment 2000-Star invoice`);
+  tgCalls = []; await page.click("#buy button:nth-child(3)"); await page.waitForFunction(() => window.__inv?.length === 3, null, { timeout: 4000 }).catch(() => {});
   ok(tgCalls.some(([m, b]) => m === "createInvoiceLink" && b.payload === "pack:40" && b.prices[0].amount === 100), `${l}: pack button opens the 100-Star invoice`);
   await page.click("#inv"); await page.click("#chat"); const links = await page.evaluate(() => window.__links);
   ok(links[0] === "https://t.me/share/url?url=" + encodeURIComponent(`https://t.me/test_bot?start=r${id}`) && links[1] === "https://t.me/test_bot", `${l}: invite + chat links ${links}`);

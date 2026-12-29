@@ -10,7 +10,7 @@
   "triggers": { "crons": ["* * * * *"] },
   "vars": {
     // Prices in Telegram Stars. Pro renews every 30 days until the buyer cancels.
-    "PRO_STARS": "250", "PACK_STARS": "100", "PACK_USES": "40",
+    "PRO_STARS": "250", "YEAR_STARS": "2000", "PACK_STARS": "100", "PACK_USES": "40",
     "FREE_PER_DAY": "3", "PRO_PER_DAY": "40",
     // Free Cloudflare plan: 10,000 AI units a day. Raise this after moving to the paid plan.
     "AI_UNITS_PER_DAY": "10000"

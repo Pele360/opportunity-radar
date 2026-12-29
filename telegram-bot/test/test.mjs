@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, isAudioDoc, isVideoDoc, unloop } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
 let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
@@ -79,6 +79,23 @@ await msg(5, { text: "/account" }); ok(said().includes("Left today: 36"), "accou
 await DB.prepare("UPDATE users SET used=40, credits=0 WHERE id=5").run(); await cb(5, "j:sum", { text: "x" }); { const m = calls.filter((c) => c[0] === "sendMessage").at(-1)[1], b = m.reply_markup.inline_keyboard.flat(); ok(said().includes("Pro limit") && !b.some((x) => x.url) && b[0].callback_data === "pack" && !m.text.includes("250 Stars") && m.text.includes("/terms") && (await user(5)).used === 40, "Pro limit offers extra uses only"); } await DB.prepare("UPDATE users SET used=4, credits=39 WHERE id=5").run();
 await msg(2, { text: "/refund 5 c2" }); ok(!calls.some((c) => c[0] === "refundStarPayment"), "only owner refunds"); await msg(1, { text: "/refund 5 c2" }); ok((await user(5)).pro_until === 0 && said(5).includes("refunded"), "refund"); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c2" } }); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c1" } }); ok((await user(5)).credits === 0, "refund removes uses, never below 0");
 await cb(5, "pro"); ok(calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "subscription link"); await cb(5, "pack"); ok(calls.at(-1)[1].prices[0].amount === 100, "pack invoice");
+// Pro for a year: one payment of 2,000 Stars (passes the 1,000-Star withdrawal minimum alone), never sold on top of running Pro
+{ ok(yearSave({ yearStars: 2000, proStars: 250 }) === 33, "year saving 33%");
+  ok(await pre("year", 2000) && !(await pre("year", 250)) && !(await pre("year", 2000, "USD")), "year price check");
+  await cb(5, "pro"); const links = calls.filter((c) => c[0] === "createInvoiceLink").map((c) => c[1]), y = links.find((l) => l.payload === "year"), m5 = calls.find((c) => c[0] === "sendMessage")[1], urls = m5.reply_markup.inline_keyboard.flat().filter((b) => b.url);
+  ok(y && y.prices[0].amount === 2000 && y.currency === "XTR" && !("subscription_period" in y) && links[0].subscription_period === 2592000, "year invoice: one payment, no renewal; the monthly link stays first");
+  ok(urls.length === 2 && m5.reply_markup.inline_keyboard[1][0].text.includes("2000 Stars once (33% less)") && m5.text.includes("Pro for a year") && m5.text.includes("/terms"), "offer shows the year button and line " + m5.text);
+  const t0 = Math.floor(Date.now() / 1000); await pay(5, "cy1", "year", 2000); const u5 = await user(5);
+  ok(Math.abs(u5.pro_until - (t0 + 365 * 86400)) < 10 && said(5).includes("Pro is on") && said(1).includes("2000 Stars (Pro for a year)") && said(1).includes("/refund 5 cy1"), "year paid: 365 days, owner told");
+  ok((await DB.prepare("SELECT kind FROM payments WHERE charge='cy1'").first()).kind === "year", "payment kind year");
+  await send({ pre_checkout_query: { id: "p", from: from(5), currency: "XTR", total_amount: 2000, invoice_payload: "year" } }); const a1 = calls.at(-1)[1];
+  ok(a1.ok === false && a1.error_message.includes("already have Pro until"), "no year on top of running Pro: " + a1.error_message);
+  ok(await pre("pack:40", 100), "a Pro user can still buy extra uses");
+  await cb(5, "pro"); ok(!calls.some((c) => c[0] === "createInvoiceLink" && c[1].payload === "year") && !said(5).includes("Pro for a year"), "no year offered to a Pro user");
+  await msg(1, { text: "/refund 5 cy1" }); ok((await user(5)).pro_until === 0, "year refund ends Pro");
+  const left = t0 + 10 * 86400; await DB.prepare("UPDATE users SET pro_until=? WHERE id=5").bind(left).run(); await pay(5, "cy2", "year", 2000);
+  ok(Math.abs((await user(5)).pro_until - (left + 365 * 86400)) < 10, "a year bought in a race is added after the Pro days left"); await msg(1, { text: "/refund 5 cy2" }); await DB.prepare("UPDATE users SET pro_until=0 WHERE id=5").run();
+  ok(T.ar.offer({ pro: 40, packUses: 40, yearStars: 2000 }, true).includes("برو لسنة") && !T.ar.offer({ pro: 40, packUses: 40 }, false).includes("برو لسنة") && T.ar.yearBusy("2027-01-01").includes("2027-01-01") && T.ar.b.buyYear(2000, 33).includes("33"), "year texts in Arabic"); }
 { const db = env.DB; env.DB = { prepare: (q) => db.prepare(q), batch: async () => { throw new Error("db"); } }; const s = await hush(() => pay(5, "c9", "pack:40", 100)); env.DB = db; ok(s === 500, "failed payment write asks Telegram to retry"); const s2 = await pay(5, "c9", "pack:40", 100); ok(s2 === 200 && (await user(5)).credits === 40, "retry works"); }
 // owner numbers: money in USD and what can be withdrawn; terms before buying; who gives payment help
 ok(usd(250) === "3.25" && usd(1000) === "13.00", "usd");
@@ -177,7 +194,7 @@ ok(JSON.stringify(Object.keys(T.en)) === JSON.stringify(Object.keys(T.ar)) && JS
   ok(!(await checkInit("1:abc", good(70).replace(/hash=[0-9a-f]+/, "hash=" + "0".repeat(64)))) && !(await checkInit("9:zzz", good(70))) && !(await checkInit("1:abc", good(70, "en", t1 - 2 * 86400))) && !(await checkInit("1:abc", "user=%7B%22id%22%3A1%7D")) && !(await checkInit("1:abc", null)), "bad, other-bot, old or unsigned initData refused");
   ok(!(await checkInit("1:abc", good(70).replace("AAA", "AAB"))), "changed field refused");
   const app = async (path, body) => { calls = []; const r = await bot.fetch(new Request("https://b.example" + path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), env, ctx); return [r.status, r.headers.get("content-type"), await r.text()]; };
-  const [st, ct, html] = await app("/app"); ok(st === 200 && ct.includes("text/html") && html.includes("telegram-web-app.js") && html.includes(JSON.stringify(APP.en.title)) && html.includes("250 Stars every 30 days") && html.includes("كل 30 يومًا"), "app page, both languages, prices filled in");
+  const [st, ct, html] = await app("/app"); ok(st === 200 && ct.includes("text/html") && html.includes("telegram-web-app.js") && html.includes(JSON.stringify(APP.en.title)) && html.includes("250 Stars every 30 days") && html.includes("كل 30 يومًا") && html.includes("2000 Stars once · 33% less") && html.includes("برو لسنة") && html.includes('buy("year")'), "app page, both languages, prices filled in");
   ok(!html.includes("1:abc") && !html.includes("eval(") && !html.includes("innerHTML") && !/\$\{/.test(html), "page has no token, no eval, no innerHTML, no unfilled template");
   ok(html.includes(JSON.stringify(T.en.terms).slice(1, 40)), "terms readable before buying in the app");
   let [s1, , b1] = await app("/app/me", { init: good(70, "ar") }); let me = JSON.parse(b1); ok(s1 === 200 && me.lang === "ar" && me.left === 3 && me.all === 3 && me.credits === 0 && me.pro === "" && me.invite === "https://t.me/test_bot?start=r70" && me.bot === "test_bot", "app/me " + b1);
@@ -185,11 +202,13 @@ ok(JSON.stringify(Object.keys(T.en)) === JSON.stringify(Object.keys(T.ar)) && JS
   ok((await app("/app/me", { init: "auth_date=1&hash=" + "a".repeat(64) }))[0] === 401 && (await app("/app/me", {}))[0] === 401 && (await app("/app/buy", { init: "x", item: "pack" }))[0] === 401, "unsigned calls refused");
   let [s2, , b2] = await app("/app/buy", { init: good(70), item: "pack" }); const inv = calls.find((c) => c[0] === "createInvoiceLink")?.[1]; ok(s2 === 200 && JSON.parse(b2).link === "https://t.me/$inv" && inv.payload === "pack:40" && inv.prices[0].amount === 100 && inv.currency === "XTR", "app pack invoice = chat pack invoice");
   [s2, , b2] = await app("/app/buy", { init: good(70), item: "pro" }); ok(JSON.parse(b2).link && calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "app pro invoice is the subscription");
+  [s2, , b2] = await app("/app/buy", { init: good(70), item: "year" }); { const y = calls.find((c) => c[0] === "createInvoiceLink")[1]; ok(JSON.parse(b2).link && y.payload === "year" && y.prices[0].amount === 2000 && !("subscription_period" in y), "app year invoice = chat year invoice"); }
   ok((await app("/app/buy", { init: good(70), item: "gold" }))[0] === 400, "unknown item refused");
   fail.createInvoiceLink = 500; [s2, , b2] = await hush(() => app("/app/buy", { init: good(70), item: "pack" })); delete fail.createInvoiceLink; ok(s2 === 200 && JSON.parse(b2).link === null, "no link → page says use /pro");
   await DB.prepare("UPDATE users SET pro_until=?, credits=7, day=?, used=5 WHERE id=70").bind(t1 + 86400 * 10, new Date().toISOString().slice(0, 10)).run();
   me = JSON.parse((await app("/app/me", { init: good(70) }))[2]); ok(me.pro && me.left === 35 && me.all === 40 && me.credits === 7, "app shows Pro and uses left");
   ok((await app("/app/buy", { init: good(70), item: "pro" }))[0] === 400, "Pro user is not sold Pro again");
+  ok((await app("/app/buy", { init: good(70), item: "year" }))[0] === 400, "Pro user is not sold a year");
   await msg(70, { text: "/start" }); ok(calls.find((c) => c[0] === "sendMessage")[1].reply_markup.inline_keyboard.flat().some((b) => b.web_app?.url === "https://b.example/app"), "Start shows the app button");
   { const e2 = { ...env, BOT_TOKEN: "" }; const r = await bot.fetch(new Request("https://b.example/app/me", { method: "POST", body: "{}" }), e2, ctx); ok(r.status === 503, "no token → app API waits for setup"); }
   ok(JSON.stringify(Object.keys(APP.en)) === JSON.stringify(Object.keys(APP.ar)) && APP.en.tools.length === APP.ar.tools.length, "app texts in both languages");
