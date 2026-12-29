@@ -1,10 +1,10 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag } from "../src/index.js"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, isAudioDoc } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
-let calls = [], fail = {}, mid = 100, photos = 0;
+let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
-  if (q.url.startsWith("/file/")) return r.end(Buffer.from("OggS fake"));
+  if (q.url.startsWith("/file/")) return r.end(fileBytes);
   const m = q.url.split("/").pop(), body = /^multipart\//.test(q.headers["content-type"] || "") ? { form: b } : b ? JSON.parse(b) : {}; calls.push([m, body]);
   if (fail[m]) { r.statusCode = fail[m]; return r.end(JSON.stringify({ ok: false, error_code: fail[m], description: "test" })); }
   if (body.text && body.text.length > 4096) { return r.end(JSON.stringify({ ok: false, error_code: 400, description: "too long" })); }
@@ -109,6 +109,36 @@ const cron = async (h, m) => { calls = []; await bot.scheduled({ scheduledTime: 
 await msg(3, { text: "/reminders" }); const rid = (await DB.prepare("SELECT id FROM reminders WHERE text='R2'").first()).id; await cb(3, "d:" + rid); ok(await DB.prepare("SELECT 1 FROM reminders WHERE id=?").bind(rid).first(), "can't delete others'"); await cb(2, "d:" + rid); ok(!(await DB.prepare("SELECT 1 FROM reminders WHERE id=?").bind(rid).first()), "delete own");
 // channel
 const mem = (id, status) => send({ my_chat_member: { chat: { id: -100, type: "channel", title: "C" }, from: from(id), new_chat_member: { status, can_post_messages: true } } }); await mem(2, "administrator"); await cron(16, 5); ok(!calls.some((c) => c[1].chat_id === -100), "only the owner's channel"); await mem(1, "administrator"); await DB.prepare("DELETE FROM kv WHERE k='posted'").run(); await cron(16, 6); ok(said(-100).includes("t.me/test_bot"), "tip posted"); await cron(16, 7); ok(!said(-100), "one a day");
+// recordings sent as files (WhatsApp voice notes shared to Telegram, phone memos, MP3s): the length is read from the file itself.
+// Lengths below were measured by ffprobe when test/audio was made with ffmpeg (an independent reader).
+{ const A = (f) => readFileSync(new URL("./audio/" + f, import.meta.url)), want = { "PTT-20261229-WA0003.opus": 7.31, "vorbis.ogg": 12, "New Recording 4.m4a": 9.6, "cbr.mp3": 11.05, "vbr.mp3": 14.26, "memo.wav": 2.5 };
+  for (const [f, sec] of Object.entries(want)) ok(Math.abs(audioSeconds(A(f)) - sec) <= 1, `length of ${f}: ${audioSeconds(A(f))} vs ffprobe ${sec}`);
+  ok([Buffer.from("garbage bytes"), Buffer.alloc(0), Buffer.from("OggS"), Buffer.from("RIFF\0\0\0\0WAVE"), A("cbr.mp3").subarray(0, 3), Buffer.from("....ftyp....")].every((b) => audioSeconds(b) === null), "unreadable or cut files → no length, no guess");
+  const wav = Buffer.from(A("memo.wav")); wav.writeUInt32LE(0x7fffffff, wav.indexOf("data", 12, "latin1") + 4); ok(Math.abs(audioSeconds(wav) - 2.5) <= 1, "WAV that claims more data than it has is measured by what it has");
+  const ogg = (sec) => { const b = Buffer.alloc(80); b.write("OggS", 0, "latin1"); b.write("OpusHead", 28, "latin1"); b.writeUInt16LE(312, 38); b.write("OggS", 50, "latin1"); b.writeBigUInt64LE(BigInt(sec * 48000 + 312), 56); return b; };
+  ok(audioSeconds(ogg(240)) === 240 && audioSeconds(ogg(1000)) === 1000, "Opus length = last granule minus pre-skip");
+  ok(isAudioDoc({ file_name: "PTT-20261229-WA0003.opus" }) && isAudioDoc({ file_name: "x", mime_type: "audio/mpeg" }) && !isAudioDoc({ file_name: "a.pdf", mime_type: "audio/mpeg" }) && !isAudioDoc({ file_name: "a.pdf" }) && !isAudioDoc(undefined), "which documents are recordings");
+  const doc = (f, x = {}) => ({ document: { file_id: "ad", file_name: f, file_size: 9, ...x } });
+  ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: "shared words" }) : { response: "POINTS" };
+  fileBytes = A("PTT-20261229-WA0003.opus"); await msg(190, doc("PTT-20261229-WA0003.opus", { mime_type: "audio/ogg" }));
+  ok(seen.audio === fileBytes.toString("base64") && said().includes("shared words") && (await user(190)).used === 1 && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup, "WhatsApp voice note shared as a file → transcript with buttons, 1 use");
+  ok(calls.filter((c) => c[0] === "getFile").length === 1, "the file is downloaded once");
+  fileBytes = A("New Recording 4.m4a"); seen = null; await msg(190, doc("New Recording 4.m4a", { mime_type: "audio/x-m4a" })); ok(seen && said().includes("shared words") && (await user(190)).used === 2, "phone voice memo (M4A)");
+  fileBytes = Buffer.from("not really audio"); seen = null; await msg(190, doc("song.mp3")); ok(said().includes("couldn't read how long") && !seen && (await user(190)).used === 2, "unreadable recording → told, nothing taken, no AI");
+  fileBytes = ogg(1000); seen = null; await msg(190, doc("long.opus")); ok(said().includes("longer than 15") && !seen && (await user(190)).used === 2, "recording over 15 min refused before any AI");
+  fileBytes = ogg(240); seen = null; await msg(190, doc("talk.ogg")); ok(said().includes("up to 3 minutes") && !seen && (await user(190)).used === 2, "4-minute file is paid, like a 4-minute voice note");
+  await DB.prepare("UPDATE users SET credits=5 WHERE id=190").run(); await msg(190, doc("talk.ogg")); ok(seen && (await user(190)).credits === 3, "paid uses: 2 for 240 s, same rule as voice notes");
+  await msg(190, doc("big.mp3", { file_size: 2e7 })); ok(said().includes("too big") && !calls.some((c) => c[0] === "getFile"), "big recording refused before download");
+  fail.getFile = 500; await hush(() => msg(190, doc("x.opus"))); delete fail.getFile; ok(said().includes("gave your use back") || said().includes("didn't work"), "download fails → polite failure");
+  await msg(190, doc("a.exe")); ok(said().includes("MP3, M4A") , "unsupported file names the recording formats");
+  fileBytes = Buffer.from("not audio"); await msg(191, doc("song.mp3"), "ar"); ok(said().includes("لم أستطع معرفة مدة") && !(await user(191)).used, "arabic: unreadable recording");
+  // groups: /text in reply to a recording sent as a file
+  const G = { id: -8, type: "supergroup", title: "G2" }, gmsg = (id, x) => send({ message: { message_id: 51, from: from(id), chat: G, ...x } });
+  fileBytes = A("cbr.mp3"); seen = null; await gmsg(192, { text: "/text", reply_to_message: { message_id: 46, from: from(193), chat: G, ...doc("voice.mp3") } });
+  ok(seen && said(-8) === "shared words" && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_parameters.message_id === 46 && (await user(192)).used === 1, "group: /text under an MP3 file");
+  fileBytes = Buffer.from("junk"); await gmsg(192, { text: "/text", reply_to_message: { message_id: 47, from: from(193), chat: G, ...doc("voice.mp3") } }); ok(said(-8).includes("couldn't read how long") && (await user(192)).used === 1, "group: unreadable file, nothing taken");
+  await gmsg(192, { text: "/text", reply_to_message: { message_id: 48, from: from(193), chat: G, ...doc("report.pdf") } }); ok(said(-8).includes("Reply to a voice note"), "group: a PDF is not a recording");
+  fileBytes = Buffer.from("OggS fake"); }
 // groups: reply /text to a voice note; uses come from the person who asked; no invoices in the group
 { const G = { id: -7, type: "supergroup", title: "G" }, gmsg = (id, x, l) => send({ message: { message_id: 50, from: from(id, l), chat: G, ...x } });
   const voice = (d = 30) => ({ message_id: 44, from: from(41), chat: G, voice: { file_id: "gv", duration: d, file_size: 9 } }), last = () => calls.filter((c) => c[0] === "sendMessage").at(-1)?.[1];

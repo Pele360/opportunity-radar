@@ -1,6 +1,6 @@
 # Pocket tools: a paid Telegram bot
 
-One bot, six tools: voice note to text and summary, document summary, translation, writing help, quizzes from notes, reminders. English and Arabic. People pay with Telegram Stars inside the chat.
+One bot, six tools: voice note to text and summary (also recordings sent as files: MP3, M4A, OGG/OPUS, WAV, so a WhatsApp voice note shared into Telegram works too; the bot reads the length from the file and charges the same as a voice note of that length), document summary, translation, writing help, quizzes from notes, reminders. English and Arabic. People pay with Telegram Stars inside the chat.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Pele360/opportunity-radar/tree/main/telegram-bot)
 
@@ -38,6 +38,7 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 - **When:** each payment can be withdrawn 21 days after it arrives, and the first withdrawal needs 1,000 Stars (about USD 13, so about 4 Pro months). The report counts the Stars that are older than 21 days.
 - **How:** withdrawals go through Fragment, paid as Toncoin (a cryptocurrency) to a wallet. Fragment asks bot owners for an identity check (Sumsub) before a withdrawal ([report of 4 Nov 2026](https://forklog.com/en/fragment-removes-mandatory-verification-for-purchases/)).
 - **Saudi Arabia:** Saudi regulators say no crypto platform is licensed in the kingdom and warn against them ([CMA statement](https://cma.gov.sa/en/MediaCenter/PR/Pages/Virtual_Currencies.aspx)). Check how you would turn Toncoin into riyals before relying on it. This is not legal advice.
+- **Telegram's own ads (nothing to set up, checked 29 Dec 2026):** Telegram can show a small sponsored line above the chat in bots, and says channel and bot owners "can now receive 50% of the revenue from ads displayed in their channels and bots" ([ad revenue](https://core.telegram.org/api/revenue), [sponsored messages](https://core.telegram.org/api/sponsored-messages)). Withdrawal goes the same way as Stars; when ads start for a bot is not stated, so count on it only once your bot's profile shows ad revenue.
 - **No-crypto option:** Stars can pay for Telegram Ads for the bot at USD 0.02 a Star, more than the USD 0.013 cash value ([same terms](https://telegram.org/tos/content-creator-rewards); [Stars payments](https://core.telegram.org/bots/payments-stars)). Early Stars can buy ads that bring more users.
 
 ## Telegram's checklist before taking money ([source](https://core.telegram.org/bots/payments-stars))

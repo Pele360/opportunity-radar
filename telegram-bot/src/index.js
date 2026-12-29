@@ -183,13 +183,56 @@ const actions = (t, text) => {
   return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: arabic ? t.b.en : t.b.ar, callback_data: arabic ? "j:en" : "j:ar" }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }]]);
 };
 
+// Recordings sent as files (a WhatsApp voice note shared to Telegram, a phone voice memo, an MP3) carry no length,
+// so the bot reads it from the file itself. If it can't, it says so instead of guessing what to charge.
+const AUDIO = /\.(ogg|oga|opus|mp3|m4a|wav)$/i;
+export const isAudioDoc = (d) => !!d && (AUDIO.test(d.file_name || "") || (/^audio\//i.test(d.mime_type || "") && !DOCS.test(d.file_name || "")));
+const BR1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], BR2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+export function audioSeconds(b) {
+  const at = (i, str) => b.length >= i + str.length && b.toString("latin1", i, i + str.length) === str, sane = (x) => (Number.isFinite(x) && x > 0 && x < 6 * 3600 ? Math.round(x) : null);
+  try {
+    if (at(0, "OggS")) { // Ogg Opus / Vorbis: the last page's granule position counts samples
+      const last = b.lastIndexOf("OggS", b.length - 4, "latin1"), g = Number(b.readBigUInt64LE(last + 6));
+      const o = b.indexOf("OpusHead", 0, "latin1"); if (o >= 0) return sane((g - b.readUInt16LE(o + 10)) / 48000);
+      const v = b.indexOf("\x01vorbis", 0, "latin1"); return v >= 0 ? sane(g / b.readUInt32LE(v + 12)) : null;
+    }
+    if (at(0, "RIFF") && at(8, "WAVE")) { // WAV: data size / bytes per second
+      let bps = 0;
+      for (let i = 12; i + 8 <= b.length;) { const id = b.toString("latin1", i, i + 4), sz = b.readUInt32LE(i + 4);
+        if (id === "fmt ") bps = b.readUInt32LE(i + 16); if (id === "data") return bps ? sane(Math.min(sz, b.length - i - 8) / bps) : null; i += 8 + sz + (sz & 1); }
+      return null;
+    }
+    if (at(4, "ftyp")) { // M4A / MP4: the movie header holds duration and time scale
+      const p = b.indexOf("mvhd", 0, "latin1"); if (p < 0) return null;
+      return b[p + 4] === 1 ? sane(Number(b.readBigUInt64BE(p + 28)) / b.readUInt32BE(p + 24)) : sane(b.readUInt32BE(p + 20) / b.readUInt32BE(p + 16));
+    }
+    let i = at(0, "ID3") ? 10 + ((b[6] & 127) << 21 | (b[7] & 127) << 14 | (b[8] & 127) << 7 | (b[9] & 127)) : 0; // MP3: skip the tag
+    for (const end = Math.min(b.length - 4, i + 65536); i < end && !(b[i] === 255 && (b[i + 1] & 0xe6) === 0xe2); i++);
+    if (b[i] !== 255 || (b[i + 1] & 0xe6) !== 0xe2) return null;
+    const v1 = (b[i + 1] >> 3 & 3) === 3, kbps = (v1 ? BR1 : BR2)[b[i + 2] >> 4], rate = [[11025, 12000, 8000], null, [22050, 24000, 16000], [44100, 48000, 32000]][b[i + 1] >> 3 & 3]?.[b[i + 2] >> 2 & 3];
+    if (!kbps || !rate) return null;
+    const x = b.indexOf("Xing", i, "latin1") >= 0 ? b.indexOf("Xing", i, "latin1") : b.indexOf("Info", i, "latin1"); // VBR files say how many frames they have
+    if (x >= 0 && x < i + 64 && (b[x + 7] & 1)) return sane(b.readUInt32BE(x + 8) * (v1 ? 1152 : 576) / rate);
+    return sane(((b.length - i) * 8) / (kbps * 1000));
+  } catch { return null; }
+}
 async function onVoice(env, u, chat, m) {
-  const t = T[u.lang], v = m.voice || m.audio || m.video_note, sec = v.duration || 0;
+  const t = T[u.lang], v = m.voice || m.audio || m.video_note;
   if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.big);
+  return voiceJob(env, u, chat, v.duration || 0, () => download(env, v.file_id));
+}
+async function onAudioDoc(env, u, chat, d) {
+  const t = T[u.lang]; if ((d.file_size || 0) > MAX_FILE) return say(env, chat, t.big);
+  let bytes; try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return say(env, chat, t.failed); }
+  const sec = audioSeconds(bytes); if (!sec) return say(env, chat, t.noLen);
+  return voiceJob(env, u, chat, sec, async () => bytes);
+}
+async function voiceJob(env, u, chat, sec, getBytes) {
+  const t = T[u.lang];
   if (sec > 900) return say(env, chat, t.long(15));
   const n = Math.max(1, Math.ceil(sec / 180));
   await run(env, u, chat, n, (sec / 60) * 47 + 40, async () => {
-    const text = await transcribe(env, await download(env, v.file_id), sec);
+    const text = await transcribe(env, await getBytes(), sec);
     if (!text) throw userError(t.empty);
     const summary = text.length > 400 ? await ask(env, ...one("sum", text)).catch(() => "") : "";
     // The transcript goes last and alone, so its buttons work on exactly that text.
@@ -205,15 +248,17 @@ const one = (job, text) => [JOBS[job][0], text, JOBS[job][1]];
 async function onGroup(env, m) {
   const cmd = /^\/(text|t)(?:@(\w+))?(?:\s|$)/i.exec(m.text || ""); if (!cmd) return;
   const name = await getKv(env, "username"); if (cmd[2] && cmd[2].toLowerCase() !== String(name).toLowerCase()) return; // meant for another bot
-  const u = await ensureUser(env, m.from), t = T[u.lang], chat = m.chat.id, src = m.reply_to_message, v = src && (src.voice || src.audio || src.video_note);
+  const u = await ensureUser(env, m.from), t = T[u.lang], chat = m.chat.id, src = m.reply_to_message, d = src && isAudioDoc(src.document) ? src.document : null, v = src && (src.voice || src.audio || src.video_note || d);
   const re = { reply_parameters: { message_id: v ? src.message_id : m.message_id, allow_sending_without_reply: true } };
   if (!v) return say(env, chat, t.gHelp(name), re);
-  const sec = v.duration || 0;
   if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.big, re);
+  let bytes = null; if (d) { try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return say(env, chat, t.failed, re); } }
+  const sec = d ? audioSeconds(bytes) : v.duration || 0;
+  if (d && !sec) return say(env, chat, t.noLen, re);
   if (sec > 900) return say(env, chat, t.long(15), re);
   const n = Math.max(1, Math.ceil(sec / 180));
   await run(env, u, chat, n, (sec / 60) * 47 + 40, async () => {
-    const text = await transcribe(env, await download(env, v.file_id), sec);
+    const text = await transcribe(env, bytes || await download(env, v.file_id), sec);
     if (!text) throw userError(t.empty);
     const summary = text.length > 1200 ? await ask(env, ...one("sum", text)).catch(() => "") : "";
     await say(env, chat, summary ? `${t.summary}\n${summary}\n\n${t.transcript}\n${text}` : text, re);
@@ -229,6 +274,7 @@ async function onGroupMember(env, m) {
 const DOCS = /\.(pdf|docx|xlsx|xls|xlsm|csv|html?|xml|odt|ods|txt|md)$/i;
 async function onDoc(env, u, chat, m) {
   const t = T[u.lang], d = m.document, name = d.file_name || "";
+  if (isAudioDoc(d)) return onAudioDoc(env, u, chat, d);
   if (!DOCS.test(name)) return say(env, chat, t.type);
   if ((d.file_size || 0) > MAX_FILE) return say(env, chat, t.big);
   await run(env, u, chat, 1, 80, async () => {

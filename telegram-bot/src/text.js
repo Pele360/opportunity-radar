@@ -11,7 +11,8 @@ export const T = {
     full: "The bot has reached its limit for today. Nothing was taken from your uses. Please try again after 00:00 UTC.",
     failed: "That didn't work, so I gave your use back. Please try again in a minute.",
     long: (m) => `This recording is longer than ${m} minutes. Please send a shorter one.`, longFree: "Free uses cover recordings up to 3 minutes. Pro and extra uses go up to 15 minutes.",
-    big: "This file is too big. The limit is 10 MB.", type: "I can read PDF, Word, Excel, CSV, HTML and text files. I can't read this one yet.",
+    big: "This file is too big. The limit is 10 MB.", type: "I can read PDF, Word, Excel, CSV, HTML and text files, and recordings (MP3, M4A, OGG, OPUS, WAV). I can't read this one yet.",
+    noLen: "I couldn't read how long this recording is, so nothing was taken from your uses. Send it as a voice note, or as MP3, M4A, OGG or WAV.",
     empty: "I couldn't find any words in that.", short: "I need a bit more text for a quiz. Send at least a few sentences.",
     transcript: "🎙 Transcript", summary: "📝 Summary", cost: (n) => `This recording counts as ${n} uses.`,
     account: (a) => `Plan: ${a.pro ? "Pro until " + a.pro : "Free"}\nLeft today: ${a.left}\nExtra uses: ${a.credits}`,
@@ -41,7 +42,8 @@ export const T = {
     full: "وصل البوت إلى حده اليوم، ولم يُخصم شيء من استخداماتك. حاول بعد الساعة 00:00 بتوقيت UTC.",
     failed: "لم تنجح العملية، وأعدت لك الاستخدام. حاول مرة أخرى بعد دقيقة.",
     long: (m) => `التسجيل أطول من ${m} دقيقة. أرسل تسجيلًا أقصر.`, longFree: "الاستخدام المجاني للتسجيلات حتى 3 دقائق. برو والاستخدامات الإضافية حتى 15 دقيقة.",
-    big: "الملف كبير. الحد الأقصى 10 ميجابايت.", type: "أقرأ ملفات PDF وWord وExcel وCSV وHTML والنصوص. لا أستطيع قراءة هذا النوع حاليًا.",
+    big: "الملف كبير. الحد الأقصى 10 ميجابايت.", type: "أقرأ ملفات PDF وWord وExcel وCSV وHTML والنصوص، والتسجيلات الصوتية (MP3 وM4A وOGG وOPUS وWAV). لا أستطيع قراءة هذا النوع حاليًا.",
+    noLen: "لم أستطع معرفة مدة هذا التسجيل، ولم يُخصم شيء من استخداماتك. أرسله رسالة صوتية، أو بصيغة MP3 أو M4A أو OGG أو WAV.",
     empty: "لم أجد أي كلمات فيه.", short: "أحتاج نصًا أطول للاختبار. أرسل عدة جمل على الأقل.",
     transcript: "🎙 النص", summary: "📝 الملخص", cost: (n) => `يُحسب هذا التسجيل ${n} استخدامات.`,
     account: (a) => `الباقة: ${a.pro ? "برو حتى " + a.pro : "مجانية"}\nالمتبقي اليوم: ${a.left}\nاستخدامات إضافية: ${a.credits}`,
@@ -73,8 +75,8 @@ export const GROUP_COMMANDS = {
 export const ABOUT = {
   // Short line = what people see in search and when someone shares the bot. Lead with the most-searched tool and Arabic,
   // which the rival voice bots don't name (opportunities/work/telegram-pocket-tools/PRICING_RESEARCH.md in the studio repo).
-  en: ["Voice notes to text and summaries, in Arabic and English. Plus translation, writing help, quizzes and reminders.", "Send a voice note, a document or text, in Arabic or English. Get a transcript, a summary, a translation, cleaner writing or a quiz. Set reminders in one line. A few free uses every day; pay with Telegram Stars for more."],
-  ar: ["تحويل الرسائل الصوتية إلى نص وملخص بالعربية والإنجليزية، مع ترجمة وتحسين الكتابة واختبارات وتذكيرات.", "أرسل رسالة صوتية أو ملفًا أو نصًا بالعربية أو الإنجليزية، واحصل على نص مكتوب أو ملخص أو ترجمة أو صياغة أفضل أو اختبار. وأضف تذكيرًا في سطر واحد. استخدامات مجانية كل يوم، وللمزيد ادفع بنجوم تيليجرام."],
+  en: ["Voice notes to text and summaries, in Arabic and English. Plus translation, writing help, quizzes and reminders.", "Send a voice note, a recording (MP3, M4A, or a WhatsApp voice note shared here), a document or text, in Arabic or English. Get a transcript, a summary, a translation, cleaner writing or a quiz. Set reminders in one line. A few free uses every day; pay with Telegram Stars for more."],
+  ar: ["تحويل الرسائل الصوتية إلى نص وملخص بالعربية والإنجليزية، مع ترجمة وتحسين الكتابة واختبارات وتذكيرات.", "أرسل رسالة صوتية أو تسجيلًا (MP3 أو M4A أو رسالة واتساب صوتية تشاركها هنا) أو ملفًا أو نصًا بالعربية أو الإنجليزية، واحصل على نص مكتوب أو ملخص أو ترجمة أو صياغة أفضل أو اختبار. وأضف تذكيرًا في سطر واحد. استخدامات مجانية كل يوم، وللمزيد ادفع بنجوم تيليجرام."],
 };
 // Channel posts: one a day, in this order, once. The link is added under each.
 export const POSTS = [
