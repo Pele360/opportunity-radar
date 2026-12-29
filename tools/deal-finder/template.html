@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online businesses for sale, by budget and weekly hours</title>
+<meta name="description" content="See online businesses for sale that fit your budget and the hours you have: price, yearly profit, payback time and a 12-month profit chart. Free, updated daily.">
+<link rel="canonical" href="https://pele360.github.io/opportunity-radar/buy-online-business/">
+<meta property="og:title" content="Find an online business you can afford to run">
+<meta property="og:description" content="Online businesses for sale that fit your budget and weekly hours, with the profit trend shown before you click.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://pele360.github.io/opportunity-radar/buy-online-business/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#f2eee8);--dim:light-dark(#5d5750,#b0a89e);--line:light-dark(#141210,#6d655c);--hair:light-dark(#d5d0c8,#3a3530);--hot:light-dark(#c8371e,#ff7a5c);--bar:light-dark(#141210,#d9d2c8);--band:light-dark(#141210,#0c0b0a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.note{background:var(--hot);color:light-dark(#fff,#171513);font-size:14px;padding-block:9px}
+header{padding-block:clamp(26px,4vw,48px) 22px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;max-width:17ch;text-wrap:balance}
+header p{margin:0;max-width:62ch;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:56px}
+form{display:grid;gap:18px;border-top:3px solid var(--line);padding-top:16px;position:sticky;top:16px}
+label,.lab{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+select,button{font:inherit;font-size:16px;min-height:44px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:0 12px;width:100%}
+button{cursor:pointer;font-weight:700}button:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.ck{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px;margin:0}.ck input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:3px solid var(--line);padding:12px 0}
+.bar strong{font-size:22px}.bar label{margin:0;white-space:nowrap;flex:none}.bar select{width:auto}.bar span{display:flex;gap:10px;align-items:center}
+ul{list-style:none;margin:0;padding:0}
+#list li{background:var(--panel);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1fr);gap:12px 24px;padding:18px 20px;border-bottom:1px solid var(--line)}
+h3{margin:0;font-size:19px;line-height:1.2}
+.sub{color:var(--dim);font-size:14px;margin:4px 0 0}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+dt{font-size:13px;color:var(--dim)}dd{margin:0;font-weight:700;font-size:18px}
+.sp{display:flex;align-items:flex-end;gap:2px;height:44px}.sp i{flex:1;background:var(--bar);min-height:1px}.sp i.n{background:var(--hot)}
+.tr{font-size:14px;margin:6px 0 0}.down{color:var(--hot);font-weight:700}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--hot)}
+#list a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;margin-bottom:-12px}
+#more{margin-top:16px}#none{background:var(--panel);padding:28px 20px;margin:0}
+.week{background:var(--band);color:#f2eee8;padding-block:clamp(32px,5vw,60px)}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em}
+.week .in{color:#b9b1a7;max-width:62ch;margin:0 0 26px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.cols h3{border-top:3px solid #f2eee8;padding:12px 0 6px}
+.cols li{border-top:1px solid #4a443d}.cols a{display:block;padding:12px 0;text-decoration:none}.cols a:hover b{text-decoration:underline}.cols a:hover{color:#fff}
+.cols b{display:block}.cols small{font-size:14px;color:#b9b1a7}
+footer{padding-block:34px 50px;font-size:15px}footer p{max-width:75ch;margin:0 0 12px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}form{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.cols{grid-template-columns:minmax(0,1fr)}#list li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#list li>dl{grid-column:1/-1;order:3}}
+@media(max-width:460px){.bar{flex-wrap:wrap}#list li{padding:16px;gap:12px}h3{font-size:17px}}
+.old{background:var(--hot);color:light-dark(#fff,#171513);padding:12px 16px;margin:0 0 20px}
+</style></head><body>
+<header class="w"><h1>Find an online business you can afford to run</h1><p>Set your budget and the hours you have. You get the businesses for sale that fit, with the profit trend shown before you click.</p><p>{{COUNT}} listings, updated <time datetime="{{ISO}}">{{DATE}}</time>.</p></header>
+<p class="old w" id="old" hidden></p>
+<main class="w">
+<form id="f" autocomplete="off">
+<div><label for="q-b">Budget</label><select id="q-b"><option value="100000">Up to $100,000</option><option value="200000">Up to $200,000</option><option value="300000" selected>Up to $300,000</option><option value="500000">Up to $500,000</option><option value="1000000">Up to $1 million</option><option value="1e12">Any price</option></select></div>
+<div><label for="q-t">Type of business</label><select id="q-t"><option value="">All types</option>{{TYPES}}</select></div>
+<div><label for="q-h">Hours you can give</label><select id="q-h"><option value="5">Up to 5 a week</option><option value="10">Up to 10 a week</option><option value="20" selected>Up to 20 a week</option><option value="999">Any</option></select></div>
+<label class="ck" for="q-u"><input type="checkbox" id="q-u" checked>Hide falling profit</label>
+<button type="button" id="reset">Show everything</button>
+</form>
+<section aria-label="Matching businesses">
+<div class="bar"><strong id="count" aria-live="polite">{{FIT}} of {{COUNT}} fit</strong><span><label for="q-s">Sort by</label><select id="q-s"><option value="pay">Fastest payback</option><option value="price">Lowest price</option><option value="profit">Highest profit</option><option value="hours">Fewest hours</option><option value="new">Newest</option></select></span></div>
+<ul id="list">{{LIST}}</ul><p id="none" hidden>Nothing fits all of that. Raise the budget or the hours, or show businesses with falling profit too.</p>
+<button type="button" id="more">Show more</button>
+</section></main>
+<section class="week"><div class="w"><h2>Worth a first look</h2><p class="in">The newest listings, and the fastest payback among those whose profit is not falling.</p><div class="cols" id="week">{{WEEK}}</div></div></section>
+<footer class="w"><p><strong>How to read the numbers.</strong> Payback is the price divided by the last 12 reported months of profit, assuming profit stays the same. The trend compares the last 6 reported months with the 6 before, so seasonal businesses can look better or worse than they are.</p><p><strong>Before you buy.</strong> Figures come from the broker’s listing and have not been checked by this page. This is information, not financial advice. Check the accounts yourself or pay an accountant to.</p>{{DISCLOSURE}}<p>Made by <a href="../">Pele360</a>.</p></footer>
+<script type="module">
+import { card, find, DEFAULTS } from "./finder.js";
+const $ = (id) => document.getElementById(id), REF = {{REF}}, STEP = 12;
+const KEY = "deal-finder", FIELDS = ["q-b", "q-t", "q-h", "q-u", "q-s"];
+let all = [], shown = STEP;
+const query = () => ({ budget: +$("q-b").value, type: $("q-t").value, hours: +$("q-h").value, hideFalling: $("q-u").checked, sort: $("q-s").value });
+function draw() {
+  const rows = find(all, query()), left = rows.length - shown;
+  $("count").textContent = `${rows.length} of ${all.length} fit`;
+  $("list").innerHTML = rows.slice(0, shown).map((d) => card(d, REF)).join("");
+  $("none").hidden = rows.length > 0; $("more").hidden = left <= 0; $("more").textContent = `Show ${Math.min(STEP, left)} more`;
+  try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(FIELDS.map((i) => [i, $(i).type === "checkbox" ? $(i).checked : $(i).value])))); } catch {}
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+  for (const i of FIELDS) if (i in saved) { const e = $(i); if (e.type === "checkbox") e.checked = saved[i] === true; else if ([...e.options].some((o) => o.value === saved[i])) e.value = saved[i]; }
+} catch {}
+const days = Math.floor((Date.now() - Date.parse(document.querySelector("time").dateTime)) / 864e5);
+if (days > 3) { $("old").textContent = `This list is ${days} days old, so some of these may already be sold.`; $("old").hidden = false; }
+$("f").addEventListener("submit", (e) => e.preventDefault());
+try {
+  const r = await fetch("listings.json"); if (!r.ok) throw new Error(r.status);
+  all = (await r.json()).listings;
+  for (const i of FIELDS) $(i).addEventListener("change", () => { shown = STEP; draw(); });
+  $("more").addEventListener("click", () => { shown += STEP; draw(); });
+  $("reset").addEventListener("click", () => { $("q-b").value = "1e12"; $("q-t").value = ""; $("q-h").value = "999"; $("q-u").checked = false; shown = STEP; draw(); });
+  draw();
+} catch { $("old").textContent = "The filters could not load. Refresh the page to try again. The list below still works."; $("old").hidden = false; }
+</script></body></html>
