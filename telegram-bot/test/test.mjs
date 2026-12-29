@@ -1,7 +1,8 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, isAudioDoc } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, isAudioDoc, unloop } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
+const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
 let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
   if (q.url.startsWith("/file/")) return r.end(fileBytes);
@@ -86,7 +87,7 @@ await DB.prepare("UPDATE payments SET at=at-22*86400 WHERE charge='c9'").run(); 
 await cb(5, "pro"); ok(said(5).includes("agree to the terms: /terms") && calls.find((c) => c[0] === "sendMessage")[1].reply_markup, "terms shown with the buy buttons"); ok(T.ar.offer({ pro: 40, packUses: 40 }).includes("/terms"), "terms ar");
 await msg(5, { text: "/paysupport" }); ok(said(5).includes("@BotSupport can't help"), "support notice"); ok(T.ar.support.includes("@BotSupport"), "support notice ar");
 // voice
-ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: "word ".repeat(120) }) : { response: "POINTS" }; await msg(6, { voice: { file_id: "f", duration: 60, file_size: 9 } }); ok(seen.audio === Buffer.from("OggS fake").toString("base64") && said().includes("POINTS") && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup, "voice"); ok((await user(6)).used === 1, "voice 1 use");
+ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: prose(120) }) : { response: "POINTS" }; await msg(6, { voice: { file_id: "f", duration: 60, file_size: 9 } }); ok(seen.audio === Buffer.from("OggS fake").toString("base64") && said().includes("POINTS") && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup, "voice"); ok((await user(6)).used === 1, "voice 1 use");
 await msg(6, { voice: { file_id: "f", duration: 400 } }); ok(said().includes("up to 3 minutes"), "long is paid"); await msg(6, { voice: { file_id: "f", duration: 1000 } }); ok(said().includes("longer than 15"), "too long"); await DB.prepare("UPDATE users SET credits=10 WHERE id=6").run(); await msg(6, { voice: { file_id: "f", duration: 400 } }); ok((await user(6)).credits === 7, "3 uses for 400 s");
 ai = async () => ({ text: " " }); await msg(6, { voice: { file_id: "f", duration: 5 } }); ok(said().includes("couldn't find any words") && (await user(6)).used === 1, "silence is free");
 // documents, quiz
@@ -152,7 +153,7 @@ const mem = (id, status) => send({ my_chat_member: { chat: { id: -100, type: "ch
   await gmsg(40, { text: "/text", reply_to_message: voice(400) }); ok(said(-7).includes("up to 3 minutes") && last().reply_markup.inline_keyboard[0][0].url === "https://t.me/test_bot?start=pro", "long voice in group points to the bot");
   await gmsg(40, { text: "/t", reply_to_message: voice() }); await gmsg(40, { text: "/text", reply_to_message: voice() }); { const b = last(); ok(said(-7).includes("used your 3 free") && b.reply_markup.inline_keyboard.flat().length === 1 && b.reply_markup.inline_keyboard[0][0].url.endsWith("?start=pro") && !calls.some((c) => ["createInvoiceLink", "sendInvoice"].includes(c[0])) && (await user(40)).used === 3, "group limit links to the bot, no invoice"); }
   await DB.prepare("UPDATE users SET credits=3 WHERE id=40").run(); await gmsg(40, { text: "/text", reply_to_message: voice(400) }); ok((await user(40)).credits === 0 && said(-7) === "group words", "paid uses work in groups, 3 for 400 s");
-  ai = async (m) => m.includes("whisper") ? { text: "long ".repeat(300) } : { response: "POINTS" }; await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).startsWith("📝 Summary\nPOINTS") && said(-7).includes("🎙 Transcript\nlong long"), "long voice: summary + transcript in one reply");
+  ai = async (m) => m.includes("whisper") ? { text: prose(300) } : { response: "POINTS" }; await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).startsWith("📝 Summary\nPOINTS") && said(-7).includes("🎙 Transcript\nw0 w1 w2"), "long voice: summary + transcript in one reply");
   ai = async () => ({ text: "" }); await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).includes("couldn't find any words") && (await user(42)).used === 1 && last().reply_parameters, "silence is free in groups too");
   await hush(async () => { ai = async () => { throw new Error("boom"); }; await gmsg(42, { text: "/text", reply_to_message: voice() }); }); ok(said(-7).includes("gave your use back") && (await user(42)).used === 1, "failure gives the use back in groups");
   ai = async (m) => m.includes("whisper") ? { text: "نص" } : { response: "R" }; await gmsg(43, { text: "/text", reply_to_message: voice() }, "ar"); ok(said(-7) === "نص", "arabic speaker in group"); await gmsg(43, { text: "/text" }, "ar"); ok(said(-7).includes("رُدّ على رسالة صوتية"), "arabic how to");
@@ -207,4 +208,22 @@ ok(srcTag("s_tapps") === "tapps" && srcTag("s_AD-1") === "ad-1" && srcTag("s_") 
   await pay(92, "c93", "pro", 250); await msg(1, { text: "/stats" }); ok(said(1).includes("Links (all time): ad1 1 user, 350 Stars · tapps"), "more Stars goes first " + said(1));
   await msg(90, { text: "/forget" }); ok((await src(90)) === null, "/forget deletes the tag"); await msg(1, { text: "/stats" }); ok(said(1).includes("tapps 1 user, 100 Stars"), "forgotten user leaves the count");
   ok(T.en.privacy.includes("link you first came from") && T.ar.privacy.includes("وسم الرابط"), "privacy names the tag, both languages"); }
+// Whisper repeat loops are cut; normal speech and short repeats are kept
+{ const loop = "Welcome to the clinic. " + "Thank you for watching. ".repeat(30) + "Bye.";
+  ok(unloop(loop) === "Welcome to the clinic. Thank you for watching. Bye.", "a sentence repeated 30 times is kept once: " + unloop(loop));
+  ok(unloop("شكرا " + "اشتركوا في القناة ".repeat(12) + "مع السلامة") === "شكرا اشتركوا في القناة مع السلامة", "Arabic loop cut");
+  ok(unloop("no ".repeat(20).trim()) === "no" && unloop("ok ok ok ok ok ok ok") === "ok ok ok ok ok ok ok", "one word: 20 times cut, 7 times kept");
+  const keep = ["yes yes yes, I said yes.", "Line one.\nLine two.", "very very very very good", "we will, we will, we will rock you", prose(400), "", "مرحبا  بك"];
+  ok(keep.every((x) => unloop(x) === x), "normal speech and short repeats are returned exactly as they came (spacing too)");
+  ok(unloop("a b ".repeat(5) + "c") === "a b ".repeat(5) + "c" && unloop("a b ".repeat(6) + "c") === "a b c", "two words: 5 times kept, 6 cut");
+  ok(unloop("... ".repeat(50) + "end") === "... ".repeat(50) + "end", "punctuation alone is never treated as a loop");
+  const big = ("x ".repeat(5000)).trim(), t0 = Date.now(); ok(unloop(big) === "x" && Date.now() - t0 < 500, "a 5,000-word loop is cut fast");
+  ai = async (m) => m.includes("whisper") ? { text: "Hello doctor. " + "Thanks for watching! ".repeat(25) } : { response: "POINTS" };
+  await DB.prepare("UPDATE users SET credits=10 WHERE id=6").run(); await msg(6, { voice: { file_id: "f", duration: 20, file_size: 9 } });
+  ok(said().includes("Hello doctor. Thanks for watching!") && !said().includes("watching! Thanks"), "the bot sends the cut transcript " + said());
+  calls = []; await msg(6, { voice: { file_id: "f", duration: 600, file_size: 12 * 1024 * 1024 } }); const u6 = await user(6);
+  ok(said().includes("Telegram voice note") && said().includes("10 MB") && !calls.some((c) => c[0] === "getFile"), "big voice: how to send it smaller, nothing downloaded");
+  await msg(6, { document: { file_id: "a", file_name: "PTT-20261229-WA0001.opus", file_size: 11 * 1024 * 1024 } }); ok(said().includes("WhatsApp voice note") && (await user(6)).used === u6.used && (await user(6)).credits === u6.credits, "big recording file: told, nothing taken");
+  await msg(6, { document: { file_id: "a", file_name: "report.pdf", file_size: 11 * 1024 * 1024 } }); ok(said() === T.en.big, "big PDF keeps the plain size message");
+  ok(T.ar.bigAudio.includes("10 ميجابايت") && T.ar.bigAudio.includes("واتساب") && T.en.bigAudio.length < 400 && T.ar.bigAudio.length < 400, "Arabic size text, both short"); }
 await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

@@ -22,6 +22,7 @@ The page only trusts the data Telegram signs (initData, checked with the bot tok
 
 ## Prices (change them in `wrangler.jsonc`)
 Free: 3 uses a day. Pro: 250 Stars every 30 days, 40 uses a day. Extra: 40 uses for 100 Stars.
+Recordings are limited to 10 MB (about 10 minutes of MP3); a bigger file gets a short note on sending it as a voice note instead, and nothing is taken. If the speech model gets stuck writing the same words over and over (it can on silence or music), the run of repeats is kept once before the text is sent.
 Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that for people who paid, stops before the end, gives uses back when something fails and tells the owner.
 
 ## How it spreads

@@ -152,9 +152,26 @@ async function download(env, id) {
   const r = await fetch(`${env.TG_API || "https://api.telegram.org"}/file/bot${env.BOT_TOKEN}/${f.file_path}`); if (!r.ok) throw new Error("download " + r.status);
   return Buffer.from(await r.arrayBuffer());
 }
+// Whisper sometimes gets stuck and writes the same words over and over (on silence, music or noise).
+// A run of the same 1-10 words repeated many times in a row is kept once, so people don't pay for a wall of repeats.
+// Normal speech repeats rarely reach these counts: one word 8+ times, two words 6+ times, three or more words 4+ times.
+export function unloop(text) {
+  const w = text.split(/\s+/).filter(Boolean), key = (x) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), k = w.map(key), out = [];
+  let i = 0, cut = false;
+  while (i < w.length) {
+    let best = null;
+    for (let n = 1; n <= 10 && i + n <= w.length; n++) {
+      if (k.slice(i, i + n).every((x) => !x)) continue;
+      let reps = 1; while (i + (reps + 1) * n <= w.length && k.slice(i + reps * n, i + (reps + 1) * n).every((x, j) => x === k[i + j])) reps++;
+      if (reps >= (n === 1 ? 8 : n === 2 ? 6 : 4) && (!best || reps * n > best.reps * best.n)) best = { n, reps };
+    }
+    if (best) { out.push(...w.slice(i, i + best.n)); i += best.n * best.reps; cut = true; } else out.push(w[i++]);
+  }
+  return cut ? out.join(" ") : text;
+}
 async function transcribe(env, bytes, seconds) {
   await count(env, "units", Math.max(1, seconds / 60) * 47);
-  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: bytes.toString("base64"), task: "transcribe", vad_filter: true }); return String(r?.text || "").trim(); }
+  try { const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: bytes.toString("base64"), task: "transcribe", vad_filter: true }); return unloop(String(r?.text || "").trim()); }
   catch (e) { if (/neurons|daily free allocation/i.test(e?.message || "")) throw new BotFull(); throw e; }
 }
 
@@ -218,11 +235,11 @@ export function audioSeconds(b) {
 }
 async function onVoice(env, u, chat, m) {
   const t = T[u.lang], v = m.voice || m.audio || m.video_note;
-  if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.big);
+  if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.bigAudio);
   return voiceJob(env, u, chat, v.duration || 0, () => download(env, v.file_id));
 }
 async function onAudioDoc(env, u, chat, d) {
-  const t = T[u.lang]; if ((d.file_size || 0) > MAX_FILE) return say(env, chat, t.big);
+  const t = T[u.lang]; if ((d.file_size || 0) > MAX_FILE) return say(env, chat, t.bigAudio);
   let bytes; try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return say(env, chat, t.failed); }
   const sec = audioSeconds(bytes); if (!sec) return say(env, chat, t.noLen);
   return voiceJob(env, u, chat, sec, async () => bytes);
@@ -251,7 +268,7 @@ async function onGroup(env, m) {
   const u = await ensureUser(env, m.from), t = T[u.lang], chat = m.chat.id, src = m.reply_to_message, d = src && isAudioDoc(src.document) ? src.document : null, v = src && (src.voice || src.audio || src.video_note || d);
   const re = { reply_parameters: { message_id: v ? src.message_id : m.message_id, allow_sending_without_reply: true } };
   if (!v) return say(env, chat, t.gHelp(name), re);
-  if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.big, re);
+  if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.bigAudio, re);
   let bytes = null; if (d) { try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return say(env, chat, t.failed, re); } }
   const sec = d ? audioSeconds(bytes) : v.duration || 0;
   if (d && !sec) return say(env, chat, t.noLen, re);
