@@ -18,6 +18,10 @@ export const GROUPS = {
   SaaS: "Software & subscription", Application: "Software & subscription", "Digital Product": "Digital product",
   "Info Product": "Digital product", Service: "Service", Agency: "Service",
 };
+// Owner rule (studio OS §2, halal only): never show a business in these niches. Finance is left out too, because the feed
+// cannot tell an interest-based product (loans, credit cards) from any other money topic. Matched on every niche of a row.
+export const EXCLUDED = /tobacco|vap(e|ing)\b|cannabis|\bcbd\b|hemp|kratom|alcohol|\bwine|\bbeer|liquor|\bspirits\b|gambl|betting|casino|poker|lotter|adult|\bsex|dating|romance|lingerie|\bfinanc|loan|lending|payday|credit card|forex|crypto/i;
+export const allowed = (niches) => !niches.some((n) => EXCLUDED.test(String(n)));
 
 // One feed row → our facts, or null when a number we show is missing.
 export function convert(l) {
@@ -26,6 +30,7 @@ export function convert(l) {
   const price = Number(l.listing_price), profit = Number(l.average_annual_net_profit);
   if (l.unpriced || !(price > 0) || !(profit > 0) || profits.length !== 12 || profits.some(Number.isNaN)) return null;
   if (!/^\d+$/.test(String(l.listing_number)) || !Number.isFinite(l.hours_worked_per_week)) return null;
+  if (!allowed((l.niches || []).map((n) => n.niche))) return null;
   const types = [...new Set((l.monetizations || []).map((m) => GROUPS[m.monetization] || "Other"))];
   return {
     id: String(l.listing_number), types: types.length > 1 ? types.filter((t) => t !== "Other") : types.length ? types : ["Other"],
@@ -74,6 +79,7 @@ async function download() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = path.join(OUT, "listings.json");
   const data = process.argv.includes("--offline") ? JSON.parse(fs.readFileSync(file, "utf8")) : await download();
+  data.listings = data.listings.filter((d) => allowed(d.niches));
   const { ref } = JSON.parse(fs.readFileSync(path.join(HERE, "config.json"), "utf8"));
   const page = render(data, ref);
   fs.writeFileSync(file, `{"updated":${JSON.stringify(data.updated)},"listings":[\n${data.listings.map((d) => JSON.stringify(d)).join(",\n")}\n]}\n`);
