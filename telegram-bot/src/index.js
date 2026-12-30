@@ -507,7 +507,7 @@ async function onMessage(env, m) {
       case "start": case "help": if (/^(pro|buy)$/i.test(arg)) return offer(env, u, chat); // t.me/<bot>?start=pro opens the prices (for ads and partners)
         { const origin = await getKv(env, "origin"), rows = [[{ text: t.b.pro, callback_data: "pro" }, { text: t.b.share, callback_data: "share" }]];
           if (origin) rows.push([{ text: t.b.app, web_app: { url: origin + "/app" } }]); // the Mini App page: plan, uses left, one-tap buying
-          await say(env, chat, t.hello(c), kb(rows)); }
+          await say(env, chat, t.hello(c, await getKv(env, "username")), kb(rows)); }
         if (owner && !(await getKv(env, "welcomed"))) { await setKv(env, "welcomed", "1"); await say(env, chat, "You are the owner. You'll get a note for every payment and a short daily report. Commands: /stats, /refund.\n\nTo spread the bot by itself: create a public channel and add this bot as an admin. It will post one ready tip a day for 10 days.\n\nIt also works in groups: add it to a group and people reply /text to a voice note. Every answer shows the group your bot."); } return;
       case "pro": case "buy": return offer(env, u, chat);
       case "account": { const pro = u.pro_until > now(), used = u.day === today() ? u.used : 0; return say(env, chat, t.account({ pro: pro ? today(u.pro_until) : "", left: Math.max(0, (pro ? c.pro : c.free) - used), credits: u.credits })); }
@@ -525,7 +525,7 @@ async function onMessage(env, m) {
       case "stats": if (owner) return say(env, chat, (await report(env, today())).text); break;
       case "refund": if (owner) { const [id, charge] = arg.split(/\s+/); if (!id || !charge) return say(env, chat, "Send: /refund <user> <payment id>, as shown in the payment note."); try { await tg(env, "refundStarPayment", { user_id: Number(id), telegram_payment_charge_id: charge }); } catch (e) { return say(env, chat, "Refund failed. " + e.message); } await undo(env, charge); return say(env, chat, "Refunded."); }
     }
-    return say(env, chat, t.hello(c));
+    return say(env, chat, t.hello(c, await getKv(env, "username")));
   }
   if (owner && m.reply_to_message?.text) { const s = /^💬 Support #(\d+)/.exec(m.reply_to_message.text); if (s && text) { const to = await getUser(env, Number(s[1])); try { await say(env, Number(s[1]), `${T[to?.lang || "en"].answer}\n${text}`); return say(env, chat, "Sent."); } catch { return say(env, chat, "Not delivered. The user may have stopped the bot."); } } }
   if (m.voice || m.audio || m.video_note) return onVoice(env, u, chat, m);

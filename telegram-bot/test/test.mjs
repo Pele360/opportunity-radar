@@ -46,7 +46,8 @@ ok((await send({ message: {} }, "wrong")) === 403, "wrong secret refused");
 // owner = first starter, only once
 await msg(1, { text: "/start" }); ok(said().includes("You are the owner"), "owner"); await msg(2, { text: "/start" }); ok(!said().includes("owner"), "second is not owner"); await msg(2, { text: "/stats" }); ok(!said().includes("📊"), "stats hidden"); await msg(1, { text: "/stats" }); ok(said().includes("total 2"), "stats");
 // Arabic user
-await msg(3, { text: "/start" }, "ar"); ok(said().includes("أهلًا"), "arabic"); ok((await user(3)).tz === 180, "arabic tz");
+await msg(2, { text: "/help" }); ok(said().includes("In any chat") && said().includes("@test_bot"), "help tells about @bot in any chat");
+await msg(3, { text: "/start" }, "ar"); ok(said().includes("أهلًا"), "arabic"); ok(said().includes("في أي محادثة") && said().includes("@test_bot"), "arabic start tells about @bot in any chat"); ok((await user(3)).tz === 180, "arabic tz");
 // text → buttons → job, free limit
 await msg(2, { text: "hello text" }); ok(calls.at(-1)[1].reply_markup.inline_keyboard.flat().length === 5 && calls.at(-1)[1].reply_parameters, "buttons");
 let seen; ai = async (m, i) => { seen = i; return { response: "RESULT" }; };
