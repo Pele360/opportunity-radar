@@ -29,6 +29,11 @@ const OFFERS = {
   "partner-manychat": "", // ManyChat affiliate (PartnerStack): 30% recurring for 12 months (40-50% at higher tiers), Stripe or PayPal; card on /ai-chatbot-cost/
   "partner-botpress": "", // Botpress affiliate (PartnerStack): 30% of subscriptions for 12 months, 120-day window, monthly; card on /ai-chatbot-cost/
   "partner-immersive": "", // Immersive Translate affiliate (Rewardful): 20% of a new user's first Pro/Max purchase within 365 days, PayPal from USD 20; card on /ai-translation-cost/
+  // Used by /figma-sites-closing/, which shows a "partner link" label by itself once a link is set:
+  "partner-webflow": "", // Webflow affiliate: 50% of a new customer's first subscription, up to 12 months; PayPal or Stripe; about 10 business days' review
+  "partner-framer": "", // Framer affiliate: 50% for 12 months, new users only; Stripe, paid once the balance passes USD 200; reviewed
+  "partner-carrd": "", // Carrd referral program: 30% of one payment; opt-in inside a Carrd account
+  "partner-squarespace": "", // Squarespace affiliate (Impact): amount shown after applying; reviewed
 };
 // /services/#downloads lists every download above; tafqit-excel and llm-planner also show there once their URL is set.
 document.addEventListener("DOMContentLoaded", () => {

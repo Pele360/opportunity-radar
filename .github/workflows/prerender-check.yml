@@ -38,6 +38,8 @@ on:
       - "tools/question-gap/**"
       - "tools/order/**"
       - "tools/partners/**"
+      - "docs/figma-sites-closing/**"
+      - "tools/figma-sites-closing/**"
       - "tools/chatbot-cost/**"
       - "tools/mobile-fit/**"
       - "docs/assets/site.css"
@@ -85,6 +87,9 @@ jobs:
       # and the "pays Pele360 a commission" notice; every data-offer key on any page exists in docs/offers.js.
       - name: Partner link cards
         run: node tools/partners/test.mjs
+      # Figma Sites moving guide: fits every screen, sensible suggestions, partner label only on paid links, baked text up to date.
+      - name: Figma Sites moving guide
+        run: node tools/figma-sites-closing/test.mjs
       # AI chatbot cost: the per-resolution comparison card follows its inputs and the main AI-per-month figure.
       - name: Chatbot per-resolution card
         run: node tools/chatbot-cost/test.mjs
