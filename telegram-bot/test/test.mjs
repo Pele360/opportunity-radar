@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
 let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
@@ -255,4 +255,40 @@ ok(srcTag("s_tapps") === "tapps" && srcTag("s_AD-1") === "ad-1" && srcTag("s_") 
   calls = []; await send({ message: { message_id: 61, from: from(6), chat: G, text: "/text", reply_to_message: { message_id: 60, from: from(7), chat: G, video: { file_id: "v", duration: 30, file_size: 2000000 } } } });
   ok(said(-9) === T.en.video && last().reply_parameters.message_id === 60 && !calls.some((c) => c[0] === "getFile"), "group /text on a video: answered under the video, nothing downloaded");
   ok(T.en.video.includes("Round video") && T.ar.video.includes("الدائرية") && T.en.video.length < 300 && T.ar.video.length < 300, "video text names what works, both short"); }
+// guest mode: "@bot" in reply to a voice note in a chat the bot is not in; one answer via answerGuestQuery, nothing sent to that chat
+{ await DB.prepare("UPDATE kv SET v='1' WHERE k='ready'").run(); calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx);
+  const st = calls.find((c) => c[0] === "setMySettings")?.[1], wh = calls.find((c) => c[0] === "setWebhook")?.[1];
+  ok(st?.supports_guest_queries === true && wh?.allowed_updates.includes("guest_message"), "older live bot re-runs setup once: guest mode on, guest updates asked for");
+  calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(!calls.length, "after the upgrade a visit changes nothing again");
+  await DB.prepare("UPDATE kv SET v='1' WHERE k='ready'").run(); fail.setMySettings = 400; calls = []; r = await hush(() => bot.fetch(new Request("https://b.example/"), env, ctx)); delete fail.setMySettings;
+  ok((await r.text()).includes("Your bot is live") && calls.some((c) => c[0] === "setWebhook"), "guest mode refused (older API) → bot still goes live");
+  const PC = { id: 301, type: "private" }, ans = () => calls.filter((c) => c[0] === "answerGuestQuery"), body = () => ans().at(-1)?.[1], txt = () => body()?.result.input_message_content.message_text;
+  const vn = (x = {}) => ({ message_id: 4, from: from(301), chat: PC, voice: { file_id: "gv", duration: 20, file_size: 5000 }, ...x });
+  const guest = (id, x, l, q = "g" + uid) => send({ guest_message: { message_id: 5, guest_query_id: q, from: from(id, l), chat: PC, text: "@test_bot", ...x } });
+  ai = async (m) => m.includes("whisper") ? { text: "guest words" } : { response: "SUM" };
+  await guest(300, { reply_to_message: vn() }, "en", "gq1");
+  ok(ans().length === 1 && body().guest_query_id === "gq1" && body().result.type === "article" && txt() === "guest words" && (await user(300)).used === 1, "guest: voice note written out in that chat, 1 use from the caller");
+  ok(!calls.some((c) => c[0] === "sendMessage" || c[0] === "sendChatAction"), "guest: nothing sent to the chat id itself");
+  ok((await DB.prepare("SELECT src FROM sources WHERE user=300").first())?.src === "guest", "guest: new user tagged 'guest' for the owner report");
+  await guest(300, {}); ok(txt() === T.en.guestHelp("test_bot") && (await user(300)).used === 1, "guest: no reply → how to, nothing taken");
+  await guest(300, { reply_to_message: { message_id: 6, from: from(301), chat: PC, text: "short" } }); ok(txt() === T.en.guestHelp("test_bot") && (await user(300)).used === 1, "guest: short text → how to, nothing taken");
+  seen = null; ai = async (m, i) => { seen = i; return { response: "POINTS" }; };
+  await guest(300, { reply_to_message: { message_id: 7, from: from(301), chat: PC, text: prose(40) } }); ok(txt() === "POINTS" && seen.messages[0].content.startsWith("Summarize") && (await user(300)).used === 2, "guest: long text → summary");
+  await guest(300, { text: "@test_bot ترجم", reply_to_message: { message_id: 8, from: from(301), chat: PC, text: "هذا نص عربي طويل ".repeat(10) } }); ok(seen.messages[0].content.startsWith("Translate the text into natural English") && (await user(300)).used === 3, "guest: 'ترجم' on Arabic → English");
+  await guest(300, { reply_to_message: vn() }); { const b = body(); ok(txt() === T.en.gLimit({ free: 3 }) && b.result.reply_markup.inline_keyboard[0][0].url === "https://t.me/test_bot?start=pro" && !calls.some((c) => ["createInvoiceLink", "sendInvoice", "getFile"].includes(c[0])) && (await user(300)).used === 3, "guest: out of uses → one Open the bot link, no invoice, nothing downloaded"); }
+  await DB.prepare("UPDATE users SET credits=2 WHERE id=300").run(); ai = async (m) => m.includes("whisper") ? { text: "paid words" } : { response: "R" };
+  await guest(300, { reply_to_message: vn() }); ok(txt() === "paid words" && (await user(300)).credits === 1, "guest: paid uses work");
+  fail.answerGuestQuery = 400; await hush(() => guest(300, { reply_to_message: vn() })); delete fail.answerGuestQuery; ok((await user(300)).credits === 1, "guest: answer refused by Telegram → use given back");
+  await hush(async () => { ai = async () => { throw new Error("boom"); }; await guest(300, { reply_to_message: vn() }); }); ok(txt() === T.en.failed && (await user(300)).credits === 1, "guest: failure → use given back");
+  ai = async () => ({ text: "" }); await guest(300, { reply_to_message: vn() }); ok(txt() === T.en.empty && (await user(300)).credits === 1, "guest: silence is free");
+  ai = async (m) => m.includes("whisper") ? { text: prose(1500) } : { response: "LONGSUM" }; await DB.prepare("UPDATE users SET credits=5 WHERE id=300").run();
+  await guest(300, { reply_to_message: vn() }); ok(txt().length <= GUEST_MAX && txt().startsWith("📝 Summary\nLONGSUM") && txt().endsWith(T.en.guestMore("test_bot")) && (await user(300)).credits === 4, "guest: long transcript cut to one message, says where to get all of it");
+  calls = []; await guest(300, { reply_to_message: { message_id: 9, from: from(301), chat: PC, video: { file_id: "v", duration: 30, file_size: 2000000 } } }); ok(txt() === T.en.video && !calls.some((c) => c[0] === "getFile") && (await user(300)).credits === 4, "guest: video → what works, nothing taken");
+  await guest(300, { reply_to_message: vn({ voice: { file_id: "gv", duration: 1000, file_size: 9000 } }) }); ok(txt() === T.en.long(15) && body().result.reply_markup && (await user(300)).credits === 4, "guest: over 15 minutes → nothing taken");
+  await guest(302, {}, "ar"); ok(txt() === T.ar.guestHelp("test_bot") && txt().includes("ترجم"), "guest: Arabic caller gets Arabic");
+  calls = []; await send({ guest_message: { message_id: 5, guest_query_id: "gb", from: { id: 303, is_bot: true, first_name: "b" }, chat: PC, text: "@test_bot", reply_to_message: vn() } }); ok(!calls.length && !(await user(303)), "guest: other bots ignored");
+  calls = []; await send({ guest_message: { message_id: 5, from: from(304), chat: PC, text: "@test_bot", reply_to_message: vn() } }); ok(!calls.length, "guest: no query id → nothing");
+  ok(guestCut("short", "x") === "short" && guestCut("a ".repeat(4000), T.ar.guestMore("b")).length <= GUEST_MAX, "guestCut keeps short text, cuts long text under the limit");
+  for (const l of ["en", "ar"]) ok(T[l].guestHelp("test_bot").includes("@test_bot") && T[l].guestHelp("x").length < 300 && T[l].guestMore("x").length < 160, `guest texts short (${l})`);
+  ok(T.en.privacy.includes("mention the bot in any other chat") && T.ar.privacy.includes("تذكر البوت في أي محادثة أخرى"), "privacy text names guest answers, both languages"); }
 await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

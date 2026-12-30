@@ -23,6 +23,12 @@ test("rows with a missing or impossible number are left out", () => {
   for (const bad of [{ listing_price: null }, { unpriced: true }, { average_annual_net_profit: 0 }, { average_annual_net_profit: -5 },
     { hours_worked_per_week: null }, { metrics: [] }, { listing_number: "1/../x" }]) assert.equal(convert(row(bad)), null, JSON.stringify(bad));
 });
+test("halal rule: excluded niches never reach the page, ordinary ones do", () => {
+  for (const n of ["Tobacco Accessories", "Romance", "Finance", "Alcohol", "Gambling", "Adult", "Vape Shop", "CBD"])
+    assert.equal(convert(row({ niches: [{ niche: "Home" }, { niche: "Pets" }, { niche: n }] })), null, n);
+  for (const n of ["Religion & Spirituality", "Gaming", "Culinary", "Home", "Health & Fitness", "Business", "Supplements"])
+    assert.ok(convert(row({ niches: [{ niche: n }] })), n);
+});
 test("feed text cannot add HTML", () => assert.ok(!F.card(convert(row()), "").includes("<b>Pets")));
 test("trend: falling, steady, loss before", () => {
   const m = (a, b) => [...Array(6).fill(a), ...Array(6).fill(b)];
@@ -34,8 +40,10 @@ test("money and hours read well", () => {
   assert.equal(F.usd(-1234), "-$1,234"); assert.equal(F.hours({ hours: 1 }), "1 hour a week");
 });
 
+import { allowed } from "./build.mjs"; // halal rule (owner OS §2)
 const data = JSON.parse(fs.readFileSync(new URL("../../docs/buy-online-business/listings.json", import.meta.url)));
 test("saved listings: filters keep only what fits, in order", () => {
+  assert.ok(data.listings.every((d) => allowed(d.niches)), "a saved listing is in an excluded niche");
   const got = F.find(data.listings, F.DEFAULTS);
   assert.ok(got.length > 0);
   const want = data.listings.filter((d) => d.price <= 300000 && d.hours <= 20 && !(d.trend < -5 && d.trend !== null));

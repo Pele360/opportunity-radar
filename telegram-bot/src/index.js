@@ -4,6 +4,8 @@ import { Buffer } from "node:buffer";
 import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON } from "./text.js";
 import { ICON_JPG } from "./icon.js";
 
+// Raise SETUP_V when setup() gains a step: a bot already live then runs setup once more on the next visit of its page.
+const SETUP_V = "2";
 const DAY = 86400, MONTH = 2592000, YEAR = 365 * 86400, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
 const now = () => Math.floor(Date.now() / 1000);
@@ -79,7 +81,7 @@ async function setPhoto(env, me) {
 async function setup(env, origin) {
   await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
   const me = await tg(env, "getMe"), url = origin + "/tg";
-  await tg(env, "setWebhook", { url, secret_token: await secretFor(env), allowed_updates: ["message", "callback_query", "pre_checkout_query", "my_chat_member"], max_connections: 20 });
+  await tg(env, "setWebhook", { url, secret_token: await secretFor(env), allowed_updates: ["message", "callback_query", "pre_checkout_query", "my_chat_member", "guest_message"], max_connections: 20 });
   for (const l of ["en", "ar"]) {
     const code = l === "ar" ? { language_code: "ar" } : {};
     await tg(env, "setMyCommands", { commands: COMMANDS[l].map(([command, description]) => ({ command, description })), scope: { type: "all_private_chats" }, ...code });
@@ -91,7 +93,11 @@ async function setup(env, origin) {
   // @BotFather step. Commands still show when people type "/". A refusal here must not stop the bot from going live.
   await tg(env, "setChatMenuButton", { menu_button: { type: "web_app", text: MENU_BUTTON, web_app: { url: origin + "/app" } } }).catch((e) => console.error("menu button", e.message));
   await setPhoto(env, me).catch((e) => console.error("profile photo", e.message));
-  await setKv(env, "username", me.username); await setKv(env, "ready", "1");
+  // Guest mode (Bot API 10.x setMySettings): anyone can mention the bot in ANY chat, even a private chat with a friend,
+  // and it answers there once, without being a member. That is where most voice notes are. No @BotFather step needed;
+  // a refusal (older API) must not stop the bot going live, and the owner can still switch "Guest Mode" on in @BotFather.
+  await tg(env, "setMySettings", { supports_guest_queries: true }).catch((e) => console.error("guest mode", e.message));
+  await setKv(env, "username", me.username); await setKv(env, "ready", SETUP_V);
   return me.username;
 }
 
@@ -283,6 +289,51 @@ async function onGroup(env, m) {
     const summary = text.length > 1200 ? await ask(env, ...one("sum", text)).catch(() => "") : "";
     await say(env, chat, summary ? `${t.summary}\n${summary}\n\n${t.transcript}\n${text}` : text, re);
   }, sec <= 180, { reply: re.reply_parameters.message_id });
+}
+// Guest mode: someone writes "@bot" in reply to a voice note (or a long text) in any chat the bot is not in, even a
+// private chat between two people. Telegram allows ONE answer there (answerGuestQuery, an inline result), so there is no
+// "working" note, no buttons on results and no invoices: out of uses → one "Open the bot" link. Uses come from the person
+// who mentioned the bot. The answer is posted "via @bot", which shows the bot to everyone in that chat.
+// The chat id in a guest message may belong to someone else's chat with the bot, so nothing is ever sent to m.chat.
+export const GUEST_MAX = 3900;
+export function guestCut(text, more) { const s = String(text); return s.length <= GUEST_MAX ? s : s.slice(0, GUEST_MAX - more.length - 3).trimEnd() + "…\n\n" + more; }
+const wantsTranslate = (s) => /translat|ترجم/i.test(s || "");
+async function onGuest(env, m) {
+  const q = m.guest_query_id; if (!q || !m.from || m.from.is_bot) return;
+  const u = await ensureUser(env, m.from, null, "guest"), t = T[u.lang], name = await getKv(env, "username");
+  const open = { inline_keyboard: [[{ text: t.b.open, url: `https://t.me/${name}?start=pro` }]] };
+  const reply = (text, markup) => tg(env, "answerGuestQuery", { guest_query_id: q, result: { type: "article", id: "1", title: "Pocket tools",
+    input_message_content: { message_text: guestCut(text, t.guestMore(name)), link_preview_options: { is_disabled: true } }, ...(markup ? { reply_markup: markup } : {}) } });
+  const src = m.reply_to_message, d = src && isAudioDoc(src.document) ? src.document : null, v = src && (src.voice || src.audio || src.video_note || d);
+  const words = src && !v ? String(src.text || src.caption || "").trim() : "";
+  if (!v) {
+    if (src && (src.video || isVideoDoc(src.document))) return reply(t.video);
+    if (words.length < 120) return reply(t.guestHelp(name));
+    const job = wantsTranslate(m.text) ? (/[\u0600-\u06FF]/.test(words) ? "en" : "ar") : "sum";
+    return guestJob(env, u, 1, 70, true, () => ask(env, ...one(job, words)), reply, open);
+  }
+  if ((v.file_size || 0) > MAX_FILE) return reply(t.bigAudio);
+  let bytes = null; if (d) { try { bytes = await download(env, d.file_id); } catch (e) { console.error("guest download", e?.message); return reply(t.failed); } }
+  const sec = d ? audioSeconds(bytes) : v.duration || 0;
+  if (d && !sec) return reply(t.noLen);
+  if (sec > 900) return reply(t.long(15), open);
+  await guestJob(env, u, Math.max(1, Math.ceil(sec / 180)), (sec / 60) * 47 + 40, sec <= 180, async () => {
+    const text = await transcribe(env, bytes || await download(env, v.file_id), sec);
+    if (!text) throw userError(t.empty);
+    const summary = text.length > 1200 ? await ask(env, ...one("sum", text)).catch(() => "") : "";
+    return summary ? `${t.summary}\n${summary}\n\n${t.transcript}\n${text}` : text;
+  }, reply, open);
+}
+// Same order as run(): room for the job, take the uses, do the work, answer; any failure (also of the answer itself) gives the uses back.
+async function guestJob(env, u, n, need, freeOk, work, reply, open) {
+  const t = T[u.lang], c = cfg(env), pro = u.pro_until > now();
+  if (!(await room(env, false, need))) { await ownerNote(env, "full", "The bot reached today's AI limit. If this happens often, move Cloudflare Workers to the paid plan and raise AI_UNITS_PER_DAY."); return reply(t.full); }
+  const freeRoom = await room(env, true, need), ticket = await take(env, u, n, !pro && (!freeOk || !freeRoom));
+  if (!ticket) return reply(pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.gLimit(c), open);
+  let out;
+  try { out = await work(); } catch (e) { await giveBack(env, u, ticket); if (!e.userText && !(e instanceof BotFull)) console.error("guest job", e?.message); return reply(e instanceof BotFull ? t.full : e.userText || t.failed).catch(() => {}); }
+  try { await reply(out); } catch (e) { await giveBack(env, u, ticket); throw e; }
+  await count(env, "uses", n); await count(env, "guest", n);
 }
 async function onGroupMember(env, m) {
   const was = m.old_chat_member?.status, is = m.new_chat_member?.status, inNow = ["member", "administrator"].includes(is);
@@ -521,6 +572,7 @@ export async function handle(env, up) {
   if (up.message) return onMessage(env, up.message);
   if (up.callback_query) return onButton(env, up.callback_query);
   if (up.my_chat_member) return onMember(env, up.my_chat_member);
+  if (up.guest_message) return onGuest(env, up.guest_message);
 }
 // ---------- mini app ----------
 // /app is the bot's Mini App: plan, uses left, the tools and one-tap buying. The owner sets it as the main Mini App in
@@ -611,7 +663,7 @@ export default {
       if (!env.BOT_TOKEN) return page("One thing missing", "<p>Add BOT_TOKEN as a secret in this Worker's settings, then open this page again.</p>");
       try {
         // Reconnects only when needed, so visits can't make the bot repeat the setup.
-        let name = await getKv(env, "username").catch(() => null); const ready = name && (await getKv(env, "ready"));
+        let name = await getKv(env, "username").catch(() => null); const ready = name && (await getKv(env, "ready")) === SETUP_V;
         if (!ready || (await getKv(env, "origin")) !== url.origin) { name = await setup(env, url.origin); await setKv(env, "origin", url.origin); }
         return page("Your bot is live", `<p>Open it and press Start: <a href="https://t.me/${name}">t.me/${name}</a></p><p>The first person to press Start becomes the owner, so do it now.</p>`);
       } catch (e) { console.error("setup", e.message); return page("Not connected yet", "<p>Telegram didn't accept the bot token. Copy it again from @BotFather, update BOT_TOKEN in this Worker's settings, then reload this page.</p>"); }
