@@ -52,8 +52,8 @@ test("saved listings: filters keep only what fits, in order", () => {
   for (const d of data.listings) assert.ok(Math.abs(d.months.reduce((a, b) => a + b, 0) - d.profit) <= Math.max(20, d.profit * 0.02), "months do not add up for " + d.id);
 });
 test("every page matches the saved listings and config", () => {
-  const { ref } = JSON.parse(fs.readFileSync(new URL("config.json", import.meta.url)));
-  for (const [name, html] of Object.entries(render(data, ref)))
+  const { ref, flippa } = JSON.parse(fs.readFileSync(new URL("config.json", import.meta.url)));
+  for (const [name, html] of Object.entries(render(data, ref, flippa)))
     assert.equal(fs.readFileSync(new URL("../../docs/buy-online-business/" + name, import.meta.url), "utf8"), html, name);
 });
 test("with a referral code: links carry it, are marked sponsored, and the page says we earn", () => {
@@ -64,6 +64,14 @@ test("with a referral code: links carry it, are marked sponsored, and the page s
     if (name === "index.html") assert.ok(links.length > 10);
   }
   assert.throws(() => render(data, '"><script>'));
+});
+test("Flippa link: absent until configured, then on every page, marked as paid", () => {
+  for (const html of Object.values(render(data, ""))) assert.ok(!/flippa/i.test(html));
+  for (const [name, html] of Object.entries(render(data, "", "https://example.com/x?a=1&b=2"))) {
+    assert.equal(html.match(/<a href="https:\/\/example\.com\/x\?a=1&#38;b=2" target="_blank" rel="sponsored noopener">/g)?.length, 1, name);
+    assert.ok(html.includes("We earn a commission if you buy or sell there") && html.includes("Flippa links are paid"), name);
+  }
+  for (const bad of ["http://example.com/", "javascript:alert(1)", 'https://example.com/"><script>']) assert.throws(() => render(data, "", bad));
 });
 test("the broker's name is not in the title or meta tags (its partner terms forbid that)", () => {
   for (const [name, html] of Object.entries(render(data, ""))) assert.ok(!/empire/i.test(html.split("<style>")[0]), name);
