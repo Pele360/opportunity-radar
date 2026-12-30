@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as F from "../../docs/buy-online-business/finder.js";
 import { convert, render } from "./build.mjs";
+import { GUIDES, order, summary } from "./guides.mjs";
 
 const row = (over = {}) => ({
   listing_number: 12345, listing_price: 100000, average_annual_net_profit: 50000, hours_worked_per_week: 1, unpriced: false,
@@ -50,16 +51,37 @@ test("saved listings: filters keep only what fits, in order", () => {
   for (let i = 1; i < got.length; i++) assert.ok(F.payback(got[i - 1]) <= F.payback(got[i]));
   for (const d of data.listings) assert.ok(Math.abs(d.months.reduce((a, b) => a + b, 0) - d.profit) <= Math.max(20, d.profit * 0.02), "months do not add up for " + d.id);
 });
-test("page matches the saved listings and config", () => {
+test("every page matches the saved listings and config", () => {
   const { ref } = JSON.parse(fs.readFileSync(new URL("config.json", import.meta.url)));
-  assert.equal(fs.readFileSync(new URL("../../docs/buy-online-business/index.html", import.meta.url), "utf8"), render(data, ref));
+  for (const [name, html] of Object.entries(render(data, ref)))
+    assert.equal(fs.readFileSync(new URL("../../docs/buy-online-business/" + name, import.meta.url), "utf8"), html, name);
 });
 test("with a referral code: links carry it, are marked sponsored, and the page says we earn", () => {
-  const html = render(data, "?ref=abc");
-  assert.ok(html.includes("We earn a commission") && !html.includes("not paid for these links"));
-  const links = html.match(/<a href="https:\/\/empireflippers\.com[^>]+>/g);
-  assert.ok(links.length > 10 && links.every((a) => a.includes("/?ref=abc") && a.includes("sponsored")));
+  for (const [name, html] of Object.entries(render(data, "?ref=abc"))) {
+    assert.ok(html.includes("We earn a commission") && !html.includes("not paid for these links"), name);
+    const links = html.match(/<a href="https:\/\/empireflippers\.com[^>]+>/g) || [];
+    assert.ok(links.every((a) => a.includes("/?ref=abc") && a.includes("sponsored")), name);
+    if (name === "index.html") assert.ok(links.length > 10);
+  }
   assert.throws(() => render(data, '"><script>'));
 });
-test("the broker's name is not in the title or meta tags (its partner terms forbid that)", () =>
-  assert.ok(!/empire/i.test(render(data, "").split("<style>")[0])));
+test("the broker's name is not in the title or meta tags (its partner terms forbid that)", () => {
+  for (const [name, html] of Object.entries(render(data, ""))) assert.ok(!/empire/i.test(html.split("<style>")[0]), name);
+});
+test("kind pages: figures match a separate count, and few or no listings read well", () => {
+  const yt = data.listings.filter((d) => d.types.includes("YouTube")), g = GUIDES.find((x) => x.slug === "youtube-channels");
+  assert.ok(summary(g, yt).startsWith(`${yt.length} YouTube channels are for sale today.`));
+  assert.ok(summary(g, []).startsWith("No YouTube channels are listed today."));
+  assert.equal(summary(g, [{ price: 49400 }]), "One YouTube channel is for sale today, at $49k.");
+  const html = render({ ...data, listings: [] }, "")["youtube-channels/index.html"];
+  assert.ok(html.includes("noindex"));
+});
+test("kind pages put falling profit last, however cheap it looks", () => {
+  const row = (id, price, trend) => ({ id, price, profit: 100, trend });
+  assert.deepEqual(order([row("cheap but falling", 10, -60), row("slow", 300, 0), row("fast", 200, 20), row("early loss", 50, null)]).map((d) => d.id),
+    ["fast", "slow", "cheap but falling", "early loss"]);
+});
+test("every kind page is in the sitemap generator", () => {
+  const src = fs.readFileSync(new URL("../../generate_site.py", import.meta.url), "utf8");
+  for (const g of GUIDES) assert.ok(src.includes(`"buy-online-business/${g.slug}/"`), g.slug);
+});
