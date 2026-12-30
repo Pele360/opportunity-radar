@@ -339,7 +339,7 @@ async function onGroupMember(env, m) {
   const was = m.old_chat_member?.status, is = m.new_chat_member?.status, inNow = ["member", "administrator"].includes(is);
   if (!inNow || ["member", "administrator", "creator"].includes(was) || !m.from) return; // only when the bot is first added
   const lang = (m.from.language_code || "").startsWith("ar") ? "ar" : "en";
-  await say(env, m.chat.id, T[lang].gHello(await getKv(env, "username"))).catch((e) => console.error("group hello", e.message));
+  await say(env, m.chat.id, T[lang].gHello(await getKv(env, "username"), cfg(env))).catch((e) => console.error("group hello", e.message));
 }
 
 const DOCS = /\.(pdf|docx|xlsx|xls|xlsm|csv|html?|xml|odt|ods|txt|md)$/i;

@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, arN, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
 let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
@@ -292,4 +292,15 @@ ok(srcTag("s_tapps") === "tapps" && srcTag("s_AD-1") === "ad-1" && srcTag("s_") 
   ok(guestCut("short", "x") === "short" && guestCut("a ".repeat(4000), T.ar.guestMore("b")).length <= GUEST_MAX, "guestCut keeps short text, cuts long text under the limit");
   for (const l of ["en", "ar"]) ok(T[l].guestHelp("test_bot").includes("@test_bot") && T[l].guestHelp("x").length < 300 && T[l].guestMore("x").length < 160, `guest texts short (${l})`);
   ok(T.en.privacy.includes("mention the bot in any other chat") && T.ar.privacy.includes("تذكر البوت في أي محادثة أخرى"), "privacy text names guest answers, both languages"); }
+// counted nouns: Arabic number agreement and English plurals hold for any number the owner puts in wrangler.jsonc
+{ const U = ["استخدام واحد", "استخدامان", "استخدامات", "استخدامًا", "استخدام"];
+  ok([1, 2, 3, 10, 11, 40, 99, 100, 102, 250, 2000].map((k) => arN(k, U)).join("|") === "استخدام واحد|استخدامان|3 استخدامات|10 استخدامات|11 استخدامًا|40 استخدامًا|99 استخدامًا|100 استخدام|102 استخدام|250 استخدامًا|2000 استخدام", "Arabic counted noun forms");
+  const c = { free: 3, pro: 40, proStars: 250, packStars: 100, yearStars: 2000, packUses: 40 };
+  ok(T.ar.remindMax(50).includes("50 تذكيرًا") && T.ar.remindMax(3).includes("3 تذكيرات") && T.en.remindMax(1) === "You can have 1 reminder at a time.", "reminder limit grammar (50 تذكيرًا, 3 تذكيرات, 1 reminder)");
+  ok(T.ar.cost(2).includes("استخدامين") && T.ar.cost(5).includes("5 استخدامات") && !/\d استخدامات/.test(T.ar.cost(2)), "recording cost grammar (استخدامين, 5 استخدامات)");
+  ok(T.ar.hello(c, "") .includes("لك 3 استخدامات مجانًا") && T.ar.hello({ ...c, free: 20 }, "").includes("لك 20 استخدامًا مجانًا") && T.en.hello({ ...c, free: 1 }, "").includes("1 free use a day"), "hello counts follow FREE_PER_DAY");
+  ok(T.ar.b.buyPack(40, 100) === "40 استخدامًا إضافيًا: 100 نجمة" && T.ar.b.buyPack(5, 7) === "5 استخدامات إضافية: 7 نجوم" && T.ar.packTitle({ packUses: 10 }) === "10 استخدامات إضافية" && T.en.packTitle({ packUses: 40 }) === "40 extra uses", "pack titles and buttons agree with the number");
+  ok(T.ar.b.buyPro(250) === "برو: 250 نجمة كل 30 يومًا" && T.ar.buyLine(c, true).includes("40 استخدامًا في اليوم") && T.ar.offer(c, true).includes("2000 نجمة دفعة واحدة"), "Arabic price lines unchanged at today's prices");
+  for (const left of [0, 1, 2, 3, 11]) ok(!/بقي \d+ استخدامًا/.test(APP.ar.pro("x", left)) && APP.ar.pro("2027-01-30", left).endsWith(`المتبقي اليوم: ${left}`), `Mini App uses left reads right for ${left}`);
+  ok(T.en.gHello("b", { free: 5 }).includes("5 free uses") && T.ar.gHello("b", { free: 5 }).includes("5 استخدامات مجانًا") && T.ar.gHello("b", c).includes("3 استخدامات"), "group hello uses FREE_PER_DAY, both languages"); }
 await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
