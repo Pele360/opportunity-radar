@@ -4,6 +4,7 @@
 // Only facts are copied (type, niche, price, profit, hours, dates), never the broker's own text or pictures.
 // If the feed looks wrong, nothing is written and the script fails, so the last good page stays online.
 // config.json "ref": the text to add to the end of listing links once the owner is an approved referral partner.
+// config.json "flippa": the owner's full Flippa referral link (PartnerStack) once Flippa approves him. Empty = no Flippa box anywhere.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,9 +42,24 @@ export function convert(l) {
   };
 }
 
+// Flippa box for people who want to sell, not buy (Arabic sellers ask for buyers on Mostaql and OpenSooq). Flippa's referral
+// terms: 20% of the listing or success fee for 12 months (flippa.com/lps/referral-program-terms, checked 30 Dec 2026); no logo,
+// no look-alike page, never a coupon site, never paid search on its name.
+export const FLIPPA_LINK = /^https:\/\/(?:[a-z0-9-]+\.)*(?:flippa\.com|partnerlinks\.io|partnerstack\.com)\/[\w\-./?=&%]*$/;
+export function sellBox(flippa) {
+  if (!flippa) return "";
+  if (!FLIPPA_LINK.test(flippa)) throw new Error("config.json flippa must be an https link on flippa.com, partnerlinks.io or partnerstack.com");
+  return `<section class="w checks" id="sell"><h2>Selling an online business instead?</h2>`
+    + `<p>Flippa is a marketplace where owners list small online businesses themselves. It charges a listing fee, and a success fee when the business sells; its own pricing page gives today’s amounts.</p>`
+    + `<p><a href="${F.esc(flippa)}" rel="sponsored nofollow noopener" target="_blank">Get a free valuation or list it on Flippa</a></p>`
+    + `<p lang="ar" dir="rtl">تبيع متجرك أو موقعك الإلكتروني؟ Flippa سوق يعرض فيه أصحاب المشاريع الصغيرة مشاريعهم بأنفسهم، برسوم عرض ورسوم أخرى عند البيع. <a href="${F.esc(flippa)}" rel="sponsored nofollow noopener" target="_blank" lang="en" dir="ltr">Flippa</a></p></section>`;
+}
+const FLIPPA_NOTE = "<p><strong>We earn a commission from Flippa.</strong> If you list, sell or buy a business on Flippa through the Flippa link here, Flippa pays us part of its own fee. Its fees are the same for you.</p>";
+
 // Every page we write, as { "path under docs/buy-online-business": html }.
-export function render(data, ref) {
+export function render(data, ref, flippa = "") {
   if (ref && !/^[?/][\w\-./?=&%]*$/.test(ref)) throw new Error("config.json ref must start with ? or /");
+  const SELL = sellBox(flippa);
   const all = data.listings, first = F.find(all, F.DEFAULTS), count = (t) => all.filter((d) => d.types.includes(t)).length;
   const types = [...new Set(all.flatMap((d) => d.types))].sort((a, b) => count(b) - count(a) || a.localeCompare(b));
   const values = {
@@ -54,13 +70,15 @@ export function render(data, ref) {
     DISCLOSURE: ref
       ? "<p><strong>We earn a commission.</strong> Listings come from Empire Flippers, a broker. If you buy through a link here, the broker pays us part of its own fee. You pay nothing extra.</p>"
       : "<p><strong>Where the listings come from.</strong> The public listing feed of Empire Flippers, a broker. This site is independent of it and is not paid for these links today. If that changes, this note will say so.</p>",
+    SELL,
   };
+  if (flippa) values.DISCLOSURE += FLIPPA_NOTE;
   const template = fs.readFileSync(path.join(HERE, "template.html"), "utf8"), pages = {};
   pages["index.html"] = template.replace(/\{\{([A-Z]+)\}\}/g, (_, k) => {
     if (!(k in values)) throw new Error("no value for " + k);
     return values[k];
   });
-  const shared = { style: template.match(/<style>([^]*?)<\/style>/)[1], disclosure: values.DISCLOSURE, date: values.DATE };
+  const shared = { style: template.match(/<style>([^]*?)<\/style>/)[1], disclosure: values.DISCLOSURE, date: values.DATE, sell: SELL };
   for (const g of GUIDES) pages[g.slug + "/index.html"] = guidePage(g, data, ref, shared);
   return pages;
 }
@@ -86,8 +104,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = path.join(OUT, "listings.json");
   const data = process.argv.includes("--offline") ? JSON.parse(fs.readFileSync(file, "utf8")) : await download();
   data.listings = data.listings.filter((d) => allowed(d.niches));
-  const { ref } = JSON.parse(fs.readFileSync(path.join(HERE, "config.json"), "utf8"));
-  const pages = render(data, ref);
+  const { ref, flippa = "" } = JSON.parse(fs.readFileSync(path.join(HERE, "config.json"), "utf8"));
+  const pages = render(data, ref, flippa);
   fs.writeFileSync(file, `{"updated":${JSON.stringify(data.updated)},"listings":[\n${data.listings.map((d) => JSON.stringify(d)).join(",\n")}\n]}\n`);
   for (const [name, html] of Object.entries(pages)) {
     fs.mkdirSync(path.dirname(path.join(OUT, name)), { recursive: true });

@@ -52,8 +52,8 @@ test("saved listings: filters keep only what fits, in order", () => {
   for (const d of data.listings) assert.ok(Math.abs(d.months.reduce((a, b) => a + b, 0) - d.profit) <= Math.max(20, d.profit * 0.02), "months do not add up for " + d.id);
 });
 test("every page matches the saved listings and config", () => {
-  const { ref } = JSON.parse(fs.readFileSync(new URL("config.json", import.meta.url)));
-  for (const [name, html] of Object.entries(render(data, ref)))
+  const { ref, flippa = "" } = JSON.parse(fs.readFileSync(new URL("config.json", import.meta.url)));
+  for (const [name, html] of Object.entries(render(data, ref, flippa)))
     assert.equal(fs.readFileSync(new URL("../../docs/buy-online-business/" + name, import.meta.url), "utf8"), html, name);
 });
 test("with a referral code: links carry it, are marked sponsored, and the page says we earn", () => {
@@ -84,4 +84,30 @@ test("kind pages put falling profit last, however cheap it looks", () => {
 test("every kind page is in the sitemap generator", () => {
   const src = fs.readFileSync(new URL("../../generate_site.py", import.meta.url), "utf8");
   for (const g of GUIDES) assert.ok(src.includes(`"buy-online-business/${g.slug}/"`), g.slug);
+});
+test("no Flippa link set: no Flippa box or Flippa note on any page", () => {
+  for (const [name, html] of Object.entries(render(data, "", ""))) assert.ok(!/flippa\.com|partnerlinks|id="sell"|from Flippa/.test(html), name);
+});
+test("with a Flippa link: every page has one sell box (EN + AR), sponsored links, and says we earn from Flippa", () => {
+  const link = "https://flippa.partnerlinks.io/ab12cd?x=1&y=2";
+  const pages = Object.entries(render(data, "", link));
+  assert.equal(pages.length, GUIDES.length + 1);
+  for (const [name, html] of pages) {
+    assert.equal((html.match(/id="sell"/g) || []).length, 1, name);
+    const links = html.match(/<a href="https:\/\/flippa\.partnerlinks\.io[^>]+>/g) || [];
+    assert.equal(links.length, 2, name);
+    assert.ok(links.every((a) => a.includes('rel="sponsored nofollow noopener"') && a.includes("x=1&#38;y=2")), name);
+    assert.ok(html.includes("We earn a commission from Flippa") && html.includes('lang="ar" dir="rtl"'), name);
+    assert.ok(html.includes("not paid for these links"), name + ": the Empire Flippers note must stay as it is");
+    assert.ok(html.indexOf('id="sell"') < html.indexOf("<footer"), name + ": box sits above the footer");
+    assert.ok(!/flippa/i.test(html.split("<style>")[0]), name + ": no Flippa name in title or meta");
+  }
+  const both = render(data, "?ref=abc", link)["index.html"];
+  assert.ok(both.includes("We earn a commission.") && both.includes("We earn a commission from Flippa"));
+});
+test("a Flippa link from anywhere else, or one that could add HTML, is refused", () => {
+  for (const bad of ["http://flippa.com/x", "https://flippa.com.evil.io/x", "https://evil.io/flippa.com/x", 'https://flippa.com/"><script>',
+    "https://notflippa.com/x", "javascript:alert(1)", "https://flippa.partnerlinks.io/a b"]) assert.throws(() => render(data, "", bad), bad);
+  for (const ok of ["https://flippa.com/?ref=1", "https://www.flippa.com/sell", "https://flippa.partnerlinks.io/abc", "https://partnerstack.com/x"])
+    assert.doesNotThrow(() => render(data, "", ok), ok);
 });

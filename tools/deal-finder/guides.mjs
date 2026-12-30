@@ -50,7 +50,7 @@ export function summary(g, rows) {
 export const nav = (prefix, current = "") => `<nav class="kinds" aria-label="Kinds of business">` + GUIDES.map((g) =>
   g.slug === current ? `<b>${F.esc(g.title)}</b>` : `<a href="${prefix}${g.slug}/">${F.esc(g.title)}</a>`).join("") + "</nav>";
 
-export function guidePage(g, data, ref, { style, disclosure, date }) {
+export function guidePage(g, data, ref, { style, disclosure, date, sell = "" }) {
   const rows = order(data.listings.filter(g.fits)), text = summary(g, rows);
   const url = `https://pele360.github.io/opportunity-radar/buy-online-business/${g.slug}/`;
   return `<!doctype html>
@@ -67,7 +67,7 @@ export function guidePage(g, data, ref, { style, disclosure, date }) {
 <header class="w"><h1>${F.esc(g.title)}</h1><p>${F.esc(text)}</p><p>Updated <time datetime="${data.updated}">${date}</time>. <a href="../">Filter all ${data.listings.length} businesses by budget and hours</a></p></header>
 <section class="w checks"><h2>What to check before you buy</h2><div class="three">${g.check.map(([h, p]) => `<div><h3>${F.esc(h)}</h3><p>${F.esc(p)}</p></div>`).join("")}</div></section>
 <section class="w one"><div class="bar"><strong>${rows.length > 30 ? `30 of ${rows.length}` : `All ${rows.length}`}</strong><span>Fastest payback first, falling profit last</span></div><ul id="list">${rows.slice(0, 30).map((d) => F.card(d, ref)).join("")}</ul></section>
-<section class="week"><div class="w"><h2>Other kinds of business</h2>${nav("../", g.slug)}</div></section>
+<section class="week"><div class="w"><h2>Other kinds of business</h2>${nav("../", g.slug)}</div></section>${sell}
 <footer class="w"><p><strong>How to read the numbers.</strong> Payback is the price divided by the last 12 reported months of profit, assuming profit stays the same. Figures come from the broker’s listing and have not been checked by this page. This is information, not financial advice.</p>${disclosure}<p>Made by <a href="../../">Pele360</a>.</p></footer>
 </body></html>
 `;
