@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-30",
   "tonight": "wrong-nebula/sculta",
   "items": [
     {
       "name": "walidboulanouar/freefall",
       "score": 90,
-      "stars": 43284,
-      "velocity": 4328.4,
+      "stars": 47363,
+      "velocity": 3157.5,
       "description": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
       "reasons": [
-        "explosive growth (4328 stars/day)",
+        "explosive growth (3158 stars/day)",
         "rich ecosystem angle (agent, mcp, claude, llm)",
         "very new (early-mover window)"
       ],
@@ -24,11 +24,11 @@
     {
       "name": "saadkamal/opensky",
       "score": 90,
-      "stars": 8322,
-      "velocity": 832.2,
+      "stars": 9840,
+      "velocity": 656.0,
       "description": "The best open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text with ChatGPT or Gemini Live, or run offline with Ollama and Whisper.",
       "reasons": [
-        "explosive growth (832 stars/day)",
+        "explosive growth (656 stars/day)",
         "rich ecosystem angle (agent, automation, assistant)",
         "very new (early-mover window)"
       ],
@@ -43,11 +43,11 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 90,
-      "stars": 52065,
-      "velocity": 676.2,
+      "stars": 58944,
+      "velocity": 718.8,
       "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
       "reasons": [
-        "explosive growth (676 stars/day)",
+        "explosive growth (719 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "no official site yet (gap for guides/tools)"
       ],
@@ -62,11 +62,11 @@
     {
       "name": "microsoft/FreeHand",
       "score": 90,
-      "stars": 14605,
-      "velocity": 384.3,
+      "stars": 15309,
+      "velocity": 356.0,
       "description": "The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word prompt, a context the model manages itsel",
       "reasons": [
-        "explosive growth (384 stars/day)",
+        "explosive growth (356 stars/day)",
         "rich ecosystem angle (agent, workflow, llm)",
         "very new (early-mover window)"
       ],
@@ -78,32 +78,32 @@
       "found_via": "Agent/MCP ecosystem"
     },
     {
-      "name": "patch-gg/pixelfx",
+      "name": "PopostAI/popost",
       "score": 90,
-      "stars": 14066,
-      "velocity": 251.2,
-      "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
+      "stars": 13477,
+      "velocity": 328.7,
+      "description": "Remake viral videos and image posts with AI agents. Turn links from 10+ platforms, including TikTok, Instagram, and YouTube, into editable projects. 200+ templates and support for 20+ agents including",
       "reasons": [
-        "explosive growth (251 stars/day)",
-        "rich ecosystem angle (agent, skill, claude, plugin)",
+        "explosive growth (329 stars/day)",
+        "rich ecosystem angle (agent, skill, claude, template)",
         "very new (early-mover window)"
       ],
       "ideas": [
         "Sell a $15-$39 asset/effect pack made with it",
         "Offer custom asset commissions on Fiverr using the tool",
-        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
+        "Offer a $500-$2,000 fixed-price 'speed up your hot path' audit using the tool (Upwork / X DMs)"
       ],
-      "url": "https://github.com/patch-gg/pixelfx",
+      "url": "https://github.com/PopostAI/popost",
       "found_via": "Agent/MCP ecosystem"
     },
     {
       "name": "wrong-nebula/sculta",
       "score": 85,
-      "stars": 37969,
-      "velocity": 1725.9,
+      "stars": 42203,
+      "velocity": 1563.1,
       "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
       "reasons": [
-        "explosive growth (1726 stars/day)",
+        "explosive growth (1563 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -117,33 +117,13 @@
       "found_via": "New repos, last 30 days"
     },
     {
-      "name": "the-shop/mitnc",
-      "score": 85,
-      "stars": 24519,
-      "velocity": 4903.8,
-      "description": "MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthropic, PBC",
-      "reasons": [
-        "explosive growth (4904 stars/day)",
-        "ecosystem angle (claude)",
-        "very new (early-mover window)",
-        "no official site yet (gap for guides/tools)"
-      ],
-      "ideas": [
-        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)",
-        "Offer $150-$500 'install + customize for your team' setup service",
-        "No official site: launch an SEO guide/docs site and capture search traffic"
-      ],
-      "url": "https://github.com/the-shop/mitnc",
-      "found_via": "New repos, last 30 days"
-    },
-    {
       "name": "erkamyaman/sleepytoken",
       "score": 85,
-      "stars": 2722,
-      "velocity": 160.1,
+      "stars": 2969,
+      "velocity": 141.4,
       "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
       "reasons": [
-        "very fast growth (160 stars/day)",
+        "very fast growth (141 stars/day)",
         "rich ecosystem angle (agent, claude, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -157,33 +137,13 @@
       "found_via": "AI repos, last 90 days"
     },
     {
-      "name": "heydamir/unslop",
-      "score": 85,
-      "stars": 33704,
-      "velocity": 601.9,
-      "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
-      "reasons": [
-        "explosive growth (602 stars/day)",
-        "ecosystem angle (skill, claude)",
-        "very new (early-mover window)",
-        "no official site yet (gap for guides/tools)"
-      ],
-      "ideas": [
-        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)",
-        "Offer $150-$500 'install + customize for your team' setup service",
-        "No official site: launch an SEO guide/docs site and capture search traffic"
-      ],
-      "url": "https://github.com/heydamir/unslop",
-      "found_via": "Agent/MCP ecosystem"
-    },
-    {
       "name": "deepseek-ai/dsh-superagent-prototype",
       "score": 85,
-      "stars": 25763,
-      "velocity": 468.4,
+      "stars": 25879,
+      "velocity": 431.3,
       "description": "Towards a More Autonomous Agent System",
       "reasons": [
-        "explosive growth (468 stars/day)",
+        "explosive growth (431 stars/day)",
         "ecosystem angle (agent)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -199,11 +159,11 @@
     {
       "name": "janestreet/agent_skills",
       "score": 85,
-      "stars": 21654,
-      "velocity": 424.6,
+      "stars": 22264,
+      "velocity": 397.6,
       "description": "Agent skills",
       "reasons": [
-        "explosive growth (425 stars/day)",
+        "explosive growth (398 stars/day)",
         "ecosystem angle (agent, skill)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -219,11 +179,11 @@
     {
       "name": "ccch1mneyyy/dsh-Go",
       "score": 80,
-      "stars": 76556,
-      "velocity": 1255.0,
+      "stars": 85414,
+      "velocity": 1294.2,
       "description": "dsh-go \u2014 DeepSeek Harness Claude Code Codex Antigravity\u7b49Agent\u88c5\u8fdb\u53e3\u888b\uff1a\u624b\u673a\u672c\u673a\u8fd0\u884c\uff0c\u4e5f\u80fd\u9065\u63a7\u4f60\u7684\u7535\u8111\u3002",
       "reasons": [
-        "explosive growth (1255 stars/day)",
+        "explosive growth (1294 stars/day)",
         "rich ecosystem angle (agent, claude, llm, plugin)"
       ],
       "ideas": [
@@ -233,6 +193,42 @@
       ],
       "url": "https://github.com/ccch1mneyyy/dsh-Go",
       "found_via": "Agent/MCP ecosystem"
+    },
+    {
+      "name": "patch-gg/pixelfx",
+      "score": 80,
+      "stars": 14592,
+      "velocity": 239.2,
+      "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
+      "reasons": [
+        "explosive growth (239 stars/day)",
+        "rich ecosystem angle (agent, skill, claude, plugin)"
+      ],
+      "ideas": [
+        "Sell a $15-$39 asset/effect pack made with it",
+        "Offer custom asset commissions on Fiverr using the tool",
+        "Sell a $19-$49 pack of ready-made skills/configs built on it (Gumroad)"
+      ],
+      "url": "https://github.com/patch-gg/pixelfx",
+      "found_via": "Agent/MCP ecosystem"
+    },
+    {
+      "name": "HKUDS/Game-Anything",
+      "score": 75,
+      "stars": 10054,
+      "velocity": 418.9,
+      "description": "Game-Anything: Play Games. Learn Anything",
+      "reasons": [
+        "explosive growth (419 stars/day)",
+        "ecosystem angle (agent, llm)",
+        "very new (early-mover window)"
+      ],
+      "ideas": [
+        "Sell a $29 'zero to working agent in 30 minutes' setup guide with tested configs",
+        "Offer $200-$1,000 done-for-you setup on a client's machine or server"
+      ],
+      "url": "https://github.com/HKUDS/Game-Anything",
+      "found_via": "New repos, last 30 days"
     }
   ]
 }

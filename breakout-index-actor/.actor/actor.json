@@ -1,0 +1,21 @@
+{
+  "actorSpecification": 1,
+  "name": "breakout-repos-index",
+  "title": "Breakout Repos Index: Fast-Rising GitHub Repos API + MCP",
+  "description": "Always-on index of fast-rising GitHub repositories, rescanned about every 5 hours since July 2026. Instant answers over HTTP or MCP: what is breaking out now, filtered by topic or language, with scores and stars per day over the last week. Pay per call.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "webServerSchema": "./openapi.json",
+  "webServerMcpPath": "/mcp",
+  "defaultMemoryMbytes": 256,
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 512,
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "dockerContextDir": ".."
+}

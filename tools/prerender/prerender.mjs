@@ -25,10 +25,10 @@ import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs");
 const PAGES = {
-  "llm-cost-calculator": ["preset", "perReq", "perDayCost", "perMonth", "perYear", "compare", "checked", "sources"],
+  "llm-cost-calculator": ["preset", "perReq", "perDayCost", "perMonth", "perYear", "nextNote", "compare", "checked", "sources"],
   "token-counter": ["compare", "checked", "sources"],
   "model-picker": ["pickName", "pickMonth", "pickK", "why", "alts", "table", "checked", "sources"],
-  "ai-chatbot-cost": ["preset", "perConv", "perMonth", "humanMonth", "share", "compare", "checked", "sources"],
+  "ai-chatbot-cost": ["preset", "perConv", "perMonth", "humanMonth", "share", "resMonth", "resApi", "resDiff", "compare", "checked", "sources"],
   "ai-content-cost": ["preset", "perPiece", "perMonth", "perYear", "wordsMonth", "compare", "checked", "sources"],
   "ai-translation-cost": ["preset", "per1k", "perMonth", "humanMonth", "share", "compare", "checked", "sources"],
   "ai-agent-cost": ["preset", "perTask", "perMonth", "humanMonth", "share", "largest", "compare", "checked", "sources"],

@@ -90,8 +90,9 @@ reached, so a long scanned PDF never costs more than you allowed.
 
 ## Limits
 
-- OCR quality depends on the scan. Arabic-Indic digits (٠-٩) in low-quality scans are the weakest point; Western
-  digits read reliably.
+- OCR quality depends on the scan. Arabic-Indic digits (٠-٩) are read by a dedicated model. In our test on 45
+  simulated Arabic scans (clean, fax and phone photo; not real customer documents) 96% of numbers were right.
+  Numbers it is unsure of are listed in `warnings`: check those against the scan before relying on them.
 - Complex multi-column layouts are read top to bottom; tables without borders in Arabic PDFs are detected from column
   alignment.
 - Password-protected PDFs are not supported.

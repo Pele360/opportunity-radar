@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output schema of the Breakout Repos Index Actor",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Breakout repos",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

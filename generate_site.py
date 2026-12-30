@@ -292,12 +292,7 @@ open("docs/sitemap.xml", "w").write(
     "<url><loc>" + esc(site_url) + "</loc><lastmod>" + now.date().isoformat() + "</lastmod><changefreq>hourly</changefreq></url>"
     + "".join("<url><loc>" + esc(site_url + t["url"]) + "</loc></url>" for t in tools if not t["url"].startswith("http"))
     + "<url><loc>" + esc(site_url) + "p/</loc></url>"
-    + "".join("<url><loc>" + esc(site_url + u) + "</loc></url>" for u in ("services/", "services/demo/", "services/arabic-policy-assistant/",
-                                                                                   # its own look, not a config.json "tool"; pages built by tools/ramadan-pack/build.mjs
-                                                                                   "ramadan-activity-pack/", "ramadan-activity-pack/fr/", "ramadan-activity-pack/de/",
-                                                                                   "ramadan-activity-pack/nl/", "ramadan-activity-pack/ar/",
-                                                                                   # its own look too ("Before It Closes" moving guides)
-                                                                                   "figma-sites-closing/"))
+    + "".join("<url><loc>" + esc(site_url + u) + "</loc></url>" for u in ("services/", "order/", "figma-sites-closing/", "buy-online-business/", "buy-online-business/amazon-businesses/", "buy-online-business/youtube-channels/", "buy-online-business/content-websites/", "buy-online-business/online-stores/", "buy-online-business/software-businesses/", "buy-online-business/under-100k/", "buy-online-business/five-hours-a-week/", "services/demo/", "services/arabic-policy-assistant/"))
     + "".join("<url><loc>" + esc(site_url + "p/" + slug(n) + "/") + "</loc><lastmod>" + esc(r["last_seen"])
               + "</lastmod></url>" for n, r in p_index.items())
     + "</urlset>"

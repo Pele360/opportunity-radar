@@ -19,9 +19,9 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../docs");
 const PAGES = {
   "ai-agent-cost": ["partner-n8n", "partner-make"],
-  "ai-chatbot-cost": ["partner-chatbase"],
+  "ai-chatbot-cost": ["partner-chatbase", "partner-tidio", "partner-manychat", "partner-botpress"],
   "ai-content-cost": ["partner-elevenlabs"],
-  "ai-translation-cost": ["partner-elevenlabs"],
+  "ai-translation-cost": ["partner-elevenlabs", "partner-immersive"],
 };
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 let fails = 0, checks = 0;
@@ -104,7 +104,7 @@ for (const [slug] of Object.entries(PAGES)) {
   const page = await browser.newPage();
   await page.goto(base + "ai-chatbot-cost/", { waitUntil: "load" });
   const own = await page.$eval('[data-offer="support-bot"] a[data-offer-link]', (a) => ({ rel: a.rel, href: a.href }));
-  ok(!own.rel.includes("sponsored") && own.href.includes("gumroad.com"), `own offer changed: ${JSON.stringify(own)}`);
+  ok(!own.rel.includes("sponsored") && own.href.includes("/order/?item=support-bot"), `own offer changed: ${JSON.stringify(own)}`);
   await page.close();
 }
 

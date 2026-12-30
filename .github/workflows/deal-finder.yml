@@ -1,0 +1,57 @@
+# Refreshes docs/buy-online-business/ once a day from the broker's public listings feed.
+# If the feed is down or looks wrong, the build fails and the last good page stays online
+# (the page itself warns visitors when its list is more than 3 days old).
+name: Deal finder
+on:
+  schedule:
+    # Two tries a day, because GitHub drops some scheduled runs.
+    - cron: "41 5 * * *"
+    - cron: "41 17 * * *"
+  push:
+    branches: [main]
+    paths: ["tools/deal-finder/**", "docs/buy-online-business/finder.js", ".github/workflows/deal-finder.yml"]
+  pull_request:
+    paths: ["tools/deal-finder/**", "docs/buy-online-business/**", ".github/workflows/deal-finder.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: node --test tools/deal-finder/test.mjs
+  refresh:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: scan # shares the scan's queue, so the two never push at the same moment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Fetch listings and rebuild the page
+        run: |
+          node tools/deal-finder/build.mjs
+          node --test tools/deal-finder/test.mjs
+      - name: Commit and publish
+        run: |
+          git config user.name "opportunity-radar-bot"
+          git config user.email "actions@github.com"
+          git add docs/buy-online-business
+          git diff --staged --quiet && exit 0
+          git commit -m "Deal finder: daily listings"
+          git pull --rebase
+          git push

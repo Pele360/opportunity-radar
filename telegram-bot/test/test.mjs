@@ -1,0 +1,294 @@
+// Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
+import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
+import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
+const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
+let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
+const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
+  if (q.url.startsWith("/file/")) return r.end(fileBytes);
+  const m = q.url.split("/").pop(), body = /^multipart\//.test(q.headers["content-type"] || "") ? { form: b } : b ? JSON.parse(b) : {}; calls.push([m, body]);
+  if (fail[m]) { r.statusCode = fail[m]; return r.end(JSON.stringify({ ok: false, error_code: fail[m], description: "test" })); }
+  if (body.text && body.text.length > 4096) { return r.end(JSON.stringify({ ok: false, error_code: 400, description: "too long" })); }
+  const res = { getMe: { id: 77, username: "test_bot" }, getUserProfilePhotos: { total_count: photos, photos: [] }, getFile: { file_path: "voice/x.ogg", file_size: 9 }, createInvoiceLink: "https://t.me/$inv", sendMessage: { message_id: ++mid } }[m] ?? true; r.end(JSON.stringify({ ok: true, result: res })); }); }).listen(0);
+const mf = new Miniflare({ modules: true, script: "export default{fetch(){return new Response('')}}", d1Databases: ["DB"] });
+const DB = await mf.getD1Database("DB"); let ai = async (m) => m.includes("whisper") ? { text: "hello world" } : { response: "RESULT" };
+const env = { BOT_TOKEN: "1:abc", TG_API: `http://localhost:${srv.address().port}`, DB, AI: { run: (...a) => ai(...a), toMarkdown: async () => [{ format: "markdown", data: "This is a contract with enough letters to be read." }] } };
+const sec = createHash("sha256").update("webhook:1:abc").digest("hex"); let uid = 1;
+const ctx = { waitUntil() {} };
+const send = async (up, s = sec) => { calls = []; const r = await bot.fetch(new Request("https://b.example/tg", { method: "POST", headers: { "x-telegram-bot-api-secret-token": s }, body: JSON.stringify({ update_id: uid++, ...up }) }), env, ctx); return r.status; };
+const from = (id, l = "en") => ({ id, is_bot: false, language_code: l, first_name: "x" }), chat = (id) => ({ id, type: "private" });
+const msg = (id, x, l) => send({ message: { message_id: 1, from: from(id, l), chat: chat(id), ...x } }), cb = (id, data, m = {}) => send({ callback_query: { id: "q", from: from(id), data, message: { message_id: 2, chat: chat(id), ...m } } });
+const said = (to) => calls.filter(([m, b]) => m === "sendMessage" && (!to || b.chat_id === to)).map(([, b]) => b.text).join("\n---\n"), user = (id) => DB.prepare("SELECT * FROM users WHERE id=?").bind(id).first();
+const quiet = console.error; const hush = async (f) => { console.error = () => {}; try { return await f(); } finally { console.error = quiet; } };
+
+// setup
+let r = await bot.fetch(new Request("https://b.example/"), env, ctx); ok((await r.text()).includes("t.me/test_bot"), "setup page"); const hook = calls.find((c) => c[0] === "setWebhook")[1];
+{ const up = calls.filter((c) => c[0] === "setMyProfilePhoto"), f = up[0]?.[1].form || "", ask = calls.find((c) => c[0] === "getUserProfilePhotos")?.[1];
+  ok(up.length === 1 && f.includes('"type":"static"') && f.includes('"photo":"attach://icon"') && /name="icon"; filename="icon.jpg"/.test(f) && /image\/jpeg/.test(f) && ask?.user_id === 77, "profile picture uploaded once, as a static JPEG");
+  const jpg = Buffer.from(ICON_JPG, "base64"); ok(jpg[0] === 0xff && jpg[1] === 0xd8 && jpg.at(-2) === 0xff && jpg.at(-1) === 0xd9 && jpg.length < 100000, "icon is a whole JPEG under 100 KB");
+  ok((await DB.prepare("SELECT v FROM kv WHERE k='photo'").first())?.v === "1", "picture remembered"); }
+ok(calls.filter((c) => c[0] === "setMyCommands" && c[1].scope.type === "all_group_chats" && c[1].commands[0].command === "text").length === 2, "group command menu, both languages");
+ok(hook.url === "https://b.example/tg" && hook.secret_token === sec && /^[\w-]{1,256}$/.test(sec), "webhook"); calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(!calls.length, "second visit changes nothing");
+calls = []; await bot.fetch(new Request("https://m.example/"), env, ctx); { const mb = calls.filter((c) => c[0] === "setChatMenuButton");
+  ok(mb.length === 1 && mb[0][1].menu_button.type === "web_app" && mb[0][1].menu_button.web_app.url === "https://m.example/app" && mb[0][1].menu_button.text === MENU_BUTTON && !("chat_id" in mb[0][1]), "menu button opens the Mini App for everyone"); }
+ok(MENU_BUTTON.length <= 20 && /Tools/.test(MENU_BUTTON) && /[\u0600-\u06FF]/.test(MENU_BUTTON), "menu button text short, English and Arabic");
+fail.setChatMenuButton = 400; calls = []; r = await hush(() => bot.fetch(new Request("https://n.example/"), env, ctx)); delete fail.setChatMenuButton;
+ok((await r.text()).includes("Your bot is live") && calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://n.example/tg"), "menu button refused → bot still goes live");
+ok(!calls.some((c) => c[0] === "setMyProfilePhoto" || c[0] === "getUserProfilePhotos"), "new address: picture not uploaded again");
+await DB.prepare("DELETE FROM kv WHERE k='photo'").run(); photos = 1; calls = []; await bot.fetch(new Request("https://p.example/"), env, ctx); photos = 0;
+ok(!calls.some((c) => c[0] === "setMyProfilePhoto") && (await DB.prepare("SELECT v FROM kv WHERE k='photo'").first())?.v === "own", "owner's own picture is never replaced");
+await DB.prepare("DELETE FROM kv WHERE k='photo'").run(); fail.setMyProfilePhoto = 400; calls = []; r = await hush(() => bot.fetch(new Request("https://q.example/"), env, ctx)); delete fail.setMyProfilePhoto;
+ok((await r.text()).includes("Your bot is live") && calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://q.example/tg") && !(await DB.prepare("SELECT v FROM kv WHERE k='photo'").first()), "picture refused → bot still goes live, tries again next setup");
+fail.getUserProfilePhotos = 500; calls = []; r = await hush(() => bot.fetch(new Request("https://s.example/"), env, ctx)); delete fail.getUserProfilePhotos;
+ok((await r.text()).includes("Your bot is live") && !calls.some((c) => c[0] === "setMyProfilePhoto"), "can't see the current picture → upload nothing");
+calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(calls.some((c) => c[0] === "setWebhook" && c[1].url === "https://b.example/tg") && calls.some((c) => c[0] === "setMyProfilePhoto"), "back on the test address; picture retried");
+ok((await send({ message: {} }, "wrong")) === 403, "wrong secret refused");
+// owner = first starter, only once
+await msg(1, { text: "/start" }); ok(said().includes("You are the owner"), "owner"); await msg(2, { text: "/start" }); ok(!said().includes("owner"), "second is not owner"); await msg(2, { text: "/stats" }); ok(!said().includes("📊"), "stats hidden"); await msg(1, { text: "/stats" }); ok(said().includes("total 2"), "stats");
+// Arabic user
+await msg(3, { text: "/start" }, "ar"); ok(said().includes("أهلًا"), "arabic"); ok((await user(3)).tz === 180, "arabic tz");
+// text → buttons → job, free limit
+await msg(2, { text: "hello text" }); ok(calls.at(-1)[1].reply_markup.inline_keyboard.flat().length === 5 && calls.at(-1)[1].reply_parameters, "buttons");
+let seen; ai = async (m, i) => { seen = i; return { response: "RESULT" }; };
+await cb(2, "j:sum", { text: "What should I do", reply_to_message: { text: "ORIGINAL" } }); ok(seen.messages[1].content === "ORIGINAL" && said().includes("RESULT"), "works on the original");
+await cb(2, "j:fix", { text: "TRANSCRIPT" }); ok(seen.messages[1].content === "TRANSCRIPT", "works on result text"); await cb(2, "j:en", { text: "x" }); ok((await user(2)).used === 3, "3 used"); await cb(2, "j:en", { text: "x" }); ok(said().includes("used your 3 free") && !said().includes("RESULT"), "limit");
+// the limit message carries the prices, the terms and the buy buttons (one tap to pay)
+{ const lim = calls.filter((c) => c[0] === "sendMessage").at(-1)[1], rows = lim.reply_markup.inline_keyboard.flat();
+  ok(rows[0].url === "https://t.me/$inv" && rows.some((b) => b.callback_data === "pack") && rows.some((b) => b.callback_data === "share") && lim.text.includes("250 Stars") && lim.text.includes("/terms"), "limit has buy buttons + terms");
+  ok(calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "limit pro link is the subscription"); }
+fail.createInvoiceLink = 500; await hush(() => cb(2, "j:en", { text: "x" })); delete fail.createInvoiceLink; ok(calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup.inline_keyboard.flat()[0].callback_data === "pro" && said().includes("used your 3 free"), "no Pro link → old Get more button");
+// t.me/<bot>?start=pro opens the prices
+await msg(2, { text: "/start pro" }); ok(said().includes("agree to the terms: /terms") && calls.some((c) => c[0] === "createInvoiceLink") && !said().includes("Send me a voice note"), "start=pro opens the offer");
+ok(ABOUT.en[0].includes("Arabic") && ABOUT.ar[0].includes("بالعربية"), "short description names Arabic"); ok(ABOUT.en[0].startsWith("AI assistant") && ABOUT.ar[0].startsWith("مساعد ذكي") && ABOUT.en[1].startsWith("An AI assistant") && ABOUT.ar[1].startsWith("مساعد ذكي"), "descriptions lead with AI assistant"); ok(/voice notes to text/.test(ABOUT.en[0]) && ABOUT.ar[0].includes("الرسائل الصوتية إلى نص"), "short description keeps voice-to-text as the first tool");
+// same update twice
+const dup = { update_id: 9000, message: { message_id: 1, from: from(4), chat: chat(4), text: "/start" } }; await send(dup); await send(dup); ok(!calls.length, "duplicate ignored");
+// failure gives the use back, model fallback, thinking stripped, new answer format
+await hush(async () => { ai = async () => { throw new Error("boom"); }; await cb(4, "j:sum", { text: "x" }); }); ok((await user(4)).used === 0 && said().includes("gave your use back"), "refund use");
+let tried = 0; ai = async () => { if (++tried < 2) throw new Error("x"); return { choices: [{ message: { content: "<think>no</think>FINE" } }] }; }; await cb(4, "j:sum", { text: "x" }); ok(said().includes("FINE") && !said().includes("think"), "fallback model");
+await hush(async () => { ai = async () => { throw new Error("4006: you have used up your daily free allocation of 10,000 neurons"); }; await cb(4, "j:sum", { text: "x" }); }); ok(said().includes("reached its limit") && (await user(4)).used === 1, "full message");
+// two at once never pass the limit
+ai = async () => ({ response: "RESULT" }); await msg(5, { text: "/start" }); await Promise.all([1, 2, 3, 4, 5, 6].map((i) => bot.fetch(new Request("https://b.example/tg", { method: "POST", headers: { "x-telegram-bot-api-secret-token": sec }, body: JSON.stringify({ update_id: 9100 + i, callback_query: { id: "q", from: from(5), data: "j:sum", message: { message_id: 2, chat: chat(5), text: "x" } } }) }), env, ctx))); ok((await user(5)).used === 3, "parallel limit");
+// payments
+const pre = async (payload, amt, cur = "XTR") => { await send({ pre_checkout_query: { id: "p", from: from(5), currency: cur, total_amount: amt, invoice_payload: payload } }); return calls.at(-1)[1].ok; };
+ok(await pre("pro", 250) && await pre("pack:40", 100) && !(await pre("pro", 1)) && !(await pre("pack:9999", 100)) && !(await pre("pro", 250, "USD")), "price check");
+const pay = (id, charge, payload, amt, x = {}) => msg(id, { successful_payment: { currency: "XTR", total_amount: amt, invoice_payload: payload, telegram_payment_charge_id: charge, ...x } });
+await pay(5, "c1", "pack:40", 100); ok((await user(5)).credits === 40 && said(1).includes("/refund 5 c1"), "pack paid, owner told"); await pay(5, "c1", "pack:40", 100); ok((await user(5)).credits === 40, "repeat notice ignored");
+await cb(5, "j:sum", { text: "x" }); ok((await user(5)).credits === 39, "credit used after free");
+const exp = Math.floor(Date.now() / 1000) + 2592000; await pay(5, "c2", "pro", 250, { is_recurring: true, is_first_recurring: true, subscription_expiration_date: exp }); ok((await user(5)).pro_until === exp && said(5).includes("Pro is on"), "pro"); await cb(5, "j:sum", { text: "x" }); ok((await user(5)).credits === 39, "pro spares credits");
+await msg(5, { text: "/account" }); ok(said().includes("Left today: 36"), "account " + said());
+await DB.prepare("UPDATE users SET used=40, credits=0 WHERE id=5").run(); await cb(5, "j:sum", { text: "x" }); { const m = calls.filter((c) => c[0] === "sendMessage").at(-1)[1], b = m.reply_markup.inline_keyboard.flat(); ok(said().includes("Pro limit") && !b.some((x) => x.url) && b[0].callback_data === "pack" && !m.text.includes("250 Stars") && m.text.includes("/terms") && (await user(5)).used === 40, "Pro limit offers extra uses only"); } await DB.prepare("UPDATE users SET used=4, credits=39 WHERE id=5").run();
+await msg(2, { text: "/refund 5 c2" }); ok(!calls.some((c) => c[0] === "refundStarPayment"), "only owner refunds"); await msg(1, { text: "/refund 5 c2" }); ok((await user(5)).pro_until === 0 && said(5).includes("refunded"), "refund"); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c2" } }); await msg(5, { refunded_payment: { telegram_payment_charge_id: "c1" } }); ok((await user(5)).credits === 0, "refund removes uses, never below 0");
+await cb(5, "pro"); ok(calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "subscription link"); await cb(5, "pack"); ok(calls.at(-1)[1].prices[0].amount === 100, "pack invoice");
+// Pro for a year: one payment of 2,000 Stars (passes the 1,000-Star withdrawal minimum alone), never sold on top of running Pro
+{ ok(yearSave({ yearStars: 2000, proStars: 250 }) === 33, "year saving 33%");
+  ok(await pre("year", 2000) && !(await pre("year", 250)) && !(await pre("year", 2000, "USD")), "year price check");
+  await cb(5, "pro"); const links = calls.filter((c) => c[0] === "createInvoiceLink").map((c) => c[1]), y = links.find((l) => l.payload === "year"), m5 = calls.find((c) => c[0] === "sendMessage")[1], urls = m5.reply_markup.inline_keyboard.flat().filter((b) => b.url);
+  ok(y && y.prices[0].amount === 2000 && y.currency === "XTR" && !("subscription_period" in y) && links[0].subscription_period === 2592000, "year invoice: one payment, no renewal; the monthly link stays first");
+  ok(urls.length === 2 && m5.reply_markup.inline_keyboard[1][0].text.includes("2000 Stars once (33% less)") && m5.text.includes("Pro for a year") && m5.text.includes("/terms"), "offer shows the year button and line " + m5.text);
+  const t0 = Math.floor(Date.now() / 1000); await pay(5, "cy1", "year", 2000); const u5 = await user(5);
+  ok(Math.abs(u5.pro_until - (t0 + 365 * 86400)) < 10 && said(5).includes("Pro is on") && said(1).includes("2000 Stars (Pro for a year)") && said(1).includes("/refund 5 cy1"), "year paid: 365 days, owner told");
+  ok((await DB.prepare("SELECT kind FROM payments WHERE charge='cy1'").first()).kind === "year", "payment kind year");
+  await send({ pre_checkout_query: { id: "p", from: from(5), currency: "XTR", total_amount: 2000, invoice_payload: "year" } }); const a1 = calls.at(-1)[1];
+  ok(a1.ok === false && a1.error_message.includes("already have Pro until"), "no year on top of running Pro: " + a1.error_message);
+  ok(await pre("pack:40", 100), "a Pro user can still buy extra uses");
+  await cb(5, "pro"); ok(!calls.some((c) => c[0] === "createInvoiceLink" && c[1].payload === "year") && !said(5).includes("Pro for a year"), "no year offered to a Pro user");
+  await msg(1, { text: "/refund 5 cy1" }); ok((await user(5)).pro_until === 0, "year refund ends Pro");
+  const left = t0 + 10 * 86400; await DB.prepare("UPDATE users SET pro_until=? WHERE id=5").bind(left).run(); await pay(5, "cy2", "year", 2000);
+  ok(Math.abs((await user(5)).pro_until - (left + 365 * 86400)) < 10, "a year bought in a race is added after the Pro days left"); await msg(1, { text: "/refund 5 cy2" }); await DB.prepare("UPDATE users SET pro_until=0 WHERE id=5").run();
+  ok(T.ar.offer({ pro: 40, packUses: 40, yearStars: 2000 }, true).includes("برو لسنة") && !T.ar.offer({ pro: 40, packUses: 40 }, false).includes("برو لسنة") && T.ar.yearBusy("2027-01-01").includes("2027-01-01") && T.ar.b.buyYear(2000, 33).includes("33"), "year texts in Arabic"); }
+{ const db = env.DB; env.DB = { prepare: (q) => db.prepare(q), batch: async () => { throw new Error("db"); } }; const s = await hush(() => pay(5, "c9", "pack:40", 100)); env.DB = db; ok(s === 500, "failed payment write asks Telegram to retry"); const s2 = await pay(5, "c9", "pack:40", 100); ok(s2 === 200 && (await user(5)).credits === 40, "retry works"); }
+// owner numbers: money in USD and what can be withdrawn; terms before buying; who gives payment help
+ok(usd(250) === "3.25" && usd(1000) === "13.00", "usd");
+await msg(1, { text: "/stats" }); ok(said(1).includes("total 100 (about USD 1.30)") && said(1).includes("Older than 21 days: 0 of the 1,000"), "stats money " + said(1));
+await DB.prepare("UPDATE payments SET at=at-22*86400 WHERE charge='c9'").run(); await DB.prepare("UPDATE payments SET at=at-22*86400 WHERE charge='c1'").run(); await msg(1, { text: "/stats" }); ok(said(1).includes("Older than 21 days: 100 of"), "ripe Stars, refunded ones left out");
+await cb(5, "pro"); ok(said(5).includes("agree to the terms: /terms") && calls.find((c) => c[0] === "sendMessage")[1].reply_markup, "terms shown with the buy buttons"); ok(T.ar.offer({ pro: 40, packUses: 40 }).includes("/terms"), "terms ar");
+await msg(5, { text: "/paysupport" }); ok(said(5).includes("@BotSupport can't help"), "support notice"); ok(T.ar.support.includes("@BotSupport"), "support notice ar");
+// voice
+ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: prose(120) }) : { response: "POINTS" }; await msg(6, { voice: { file_id: "f", duration: 60, file_size: 9 } }); ok(seen.audio === Buffer.from("OggS fake").toString("base64") && said().includes("POINTS") && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup, "voice"); ok((await user(6)).used === 1, "voice 1 use");
+await msg(6, { voice: { file_id: "f", duration: 400 } }); ok(said().includes("up to 3 minutes"), "long is paid"); await msg(6, { voice: { file_id: "f", duration: 1000 } }); ok(said().includes("longer than 15"), "too long"); await DB.prepare("UPDATE users SET credits=10 WHERE id=6").run(); await msg(6, { voice: { file_id: "f", duration: 400 } }); ok((await user(6)).credits === 7, "3 uses for 400 s");
+ai = async () => ({ text: " " }); await msg(6, { voice: { file_id: "f", duration: 5 } }); ok(said().includes("couldn't find any words") && (await user(6)).used === 1, "silence is free");
+// documents, quiz
+ai = async () => ({ response: "POINTS" }); await msg(7, { document: { file_id: "d", file_name: "a.pdf", file_size: 9 } }); ok(said().includes("POINTS"), "pdf"); await msg(7, { document: { file_id: "d", file_name: "a.exe" } }); ok(said().includes("can't read this one"), "exe"); await msg(7, { document: { file_id: "d", file_name: "a.pdf", file_size: 2e7 } }); ok(said().includes("too big"), "big");
+ai = async () => ({ response: 'Sure: [{"q":"Q1","options":["a","b"],"answer":1},{"q":"bad","options":["a"],"answer":0}]' }); await cb(7, "j:quiz", { text: "long ".repeat(40) }); const poll = calls.filter((c) => c[0] === "sendPoll"); ok(poll.length === 1 && poll[0][1].correct_option_id === 1, "quiz"); await cb(7, "j:quiz", { text: "tiny" }); ok(said().includes("bit more text"), "short quiz");
+ok(!parseQuiz('[{"q":"x","options":["a","a"],"answer":0},{"q":"x","options":["a","b"],"answer":5}]').length && !parseQuiz("none").length, "bad quiz refused");
+// day budget: free stops first, payers go on, then everyone
+await DB.prepare("UPDATE stats SET n=6500 WHERE k='units'").run(); ai = async () => ({ response: "RESULT" }); await msg(8, { text: "/start" }); await cb(8, "j:sum", { text: "x" }); ok(said().includes("free service is full"), "free full"); await DB.prepare("UPDATE users SET credits=2 WHERE id=8").run(); await cb(8, "j:sum", { text: "x" }); ok(said().includes("RESULT") && (await user(8)).credits === 1 && (await user(8)).used === 0, "paid goes on");
+await DB.prepare("UPDATE stats SET n=9600 WHERE k='units'").run(); await cb(8, "j:sum", { text: "x" }); ok(said(8).includes("limit for today") && (await user(8)).credits === 1 && said(1).includes("AI limit"), "all full, owner told"); await cb(8, "j:sum", { text: "x" }); ok(!said(1), "told once"); await DB.prepare("UPDATE stats SET n=0 WHERE k='units'").run();
+// invitations
+await msg(20, { text: "/start r2" }); ok((await user(20)).credits === 5 && (await user(2)).credits === 5 && said(2).includes("friend joined"), "invite"); await msg(20, { text: "/start r2" }); ok((await user(2)).credits === 5, "invite counts once"); await msg(21, { text: "/start r21" }); ok((await user(21)).credits === 0, "not yourself"); await msg(22, { text: "/start r99999" }); ok((await user(22)).credits === 0, "unknown inviter");
+await cb(20, "j:sum", { text: "x" }); await msg(20, { text: "/forget" }); ok((await user(20)) !== null && said().includes("/forget yes"), "forget asks"); await msg(20, { text: "/forget yes" }); ok((await user(20)) === null, "forgotten"); await msg(20, { text: "/start r2" }); ok((await user(20)).credits === 0 && (await user(20)).used === 1, "forget can't be used to get more");
+// support
+await msg(2, { text: "/paysupport it is broken" }); ok(said(1).includes("#2") && said(2).includes("Sent"), "support in"); await msg(1, { text: "fixed", reply_to_message: { text: "💬 Support #2\nit is broken" } }); ok(said(2).includes("fixed"), "support out"); await msg(3, { text: "x", reply_to_message: { text: "💬 Support #2\nz" } }); ok(!said(2), "only owner answers");
+// reminders
+const t0 = Date.UTC(2026, 11, 27, 12, 0) / 1000; ok(parseReminder("20m Call", 0, t0).due === t0 + 1200 && parseReminder("20m Call", 0, t0).text === "Call", "20m"); ok(parseReminder("18:30 Med", 180, t0).due === t0 + 3.5 * 3600, "18:30 at +3"); ok(parseReminder("14:00 Med", 180, t0).due === t0 + 23 * 3600, "past → tomorrow"); ok(parseReminder("daily 08:00 Plan", 0, t0).daily === 1 && parseReminder("٢٠ د اتصل بالبنك", 0, t0)?.due === t0 + 1200, "daily, arabic"); ok(!parseReminder("25:00 x", 0, t0) && !parseReminder("hello", 0, t0) && !parseReminder("0m x", 0, t0), "bad ones"); ok(parseReminder("٢٠ د اتصل بالبنك", 0, t0).text === "اتصل بالبنك", "arabic text " + parseReminder("٢٠ د اتصل بالبنك", 0, t0).text);
+ok(parseTz("+3") === 180 && parseTz("-5:30") === -330 && parseTz("+15") === null && tzText(-330) === "-5:30" && tzText(180) === "+3", "tz");
+for (let i = 0; i < 4; i++) await msg(2, { text: `/remind 1${i}m R${i}` }); ok(said().includes("3 reminders"), "3 max"); await DB.prepare("UPDATE reminders SET due=1 WHERE text='R0'").run(); await DB.prepare("UPDATE reminders SET due=?, daily=1 WHERE text='R1'").bind(Math.floor(Date.now() / 1000) - 86400 * 3).run();
+const cron = async (h, m) => { calls = []; await bot.scheduled({ scheduledTime: Date.UTC(2026, 11, 27, h, m) }, env); }; await cron(1, 0); ok(said(2).includes("Reminder: R0") && said(2).split("R1").length === 2, "sent once each"); await cron(1, 1); ok(!said(2), "not again"); ok((await DB.prepare("SELECT due FROM reminders WHERE text='R1'").first()).due > Date.now() / 1000, "daily moves on");
+await msg(3, { text: "/reminders" }); const rid = (await DB.prepare("SELECT id FROM reminders WHERE text='R2'").first()).id; await cb(3, "d:" + rid); ok(await DB.prepare("SELECT 1 FROM reminders WHERE id=?").bind(rid).first(), "can't delete others'"); await cb(2, "d:" + rid); ok(!(await DB.prepare("SELECT 1 FROM reminders WHERE id=?").bind(rid).first()), "delete own");
+// channel
+const mem = (id, status) => send({ my_chat_member: { chat: { id: -100, type: "channel", title: "C" }, from: from(id), new_chat_member: { status, can_post_messages: true } } }); await mem(2, "administrator"); await cron(16, 5); ok(!calls.some((c) => c[1].chat_id === -100), "only the owner's channel"); await mem(1, "administrator"); await DB.prepare("DELETE FROM kv WHERE k='posted'").run(); await cron(16, 6); ok(said(-100).includes("t.me/test_bot"), "tip posted"); await cron(16, 7); ok(!said(-100), "one a day");
+// recordings sent as files (WhatsApp voice notes shared to Telegram, phone memos, MP3s): the length is read from the file itself.
+// Lengths below were measured by ffprobe when test/audio was made with ffmpeg (an independent reader).
+{ const A = (f) => readFileSync(new URL("./audio/" + f, import.meta.url)), want = { "PTT-20261229-WA0003.opus": 7.31, "vorbis.ogg": 12, "New Recording 4.m4a": 9.6, "cbr.mp3": 11.05, "vbr.mp3": 14.26, "memo.wav": 2.5 };
+  for (const [f, sec] of Object.entries(want)) ok(Math.abs(audioSeconds(A(f)) - sec) <= 1, `length of ${f}: ${audioSeconds(A(f))} vs ffprobe ${sec}`);
+  ok([Buffer.from("garbage bytes"), Buffer.alloc(0), Buffer.from("OggS"), Buffer.from("RIFF\0\0\0\0WAVE"), A("cbr.mp3").subarray(0, 3), Buffer.from("....ftyp....")].every((b) => audioSeconds(b) === null), "unreadable or cut files → no length, no guess");
+  const wav = Buffer.from(A("memo.wav")); wav.writeUInt32LE(0x7fffffff, wav.indexOf("data", 12, "latin1") + 4); ok(Math.abs(audioSeconds(wav) - 2.5) <= 1, "WAV that claims more data than it has is measured by what it has");
+  const ogg = (sec) => { const b = Buffer.alloc(80); b.write("OggS", 0, "latin1"); b.write("OpusHead", 28, "latin1"); b.writeUInt16LE(312, 38); b.write("OggS", 50, "latin1"); b.writeBigUInt64LE(BigInt(sec * 48000 + 312), 56); return b; };
+  ok(audioSeconds(ogg(240)) === 240 && audioSeconds(ogg(1000)) === 1000, "Opus length = last granule minus pre-skip");
+  ok(isAudioDoc({ file_name: "PTT-20261229-WA0003.opus" }) && isAudioDoc({ file_name: "x", mime_type: "audio/mpeg" }) && !isAudioDoc({ file_name: "a.pdf", mime_type: "audio/mpeg" }) && !isAudioDoc({ file_name: "a.pdf" }) && !isAudioDoc(undefined), "which documents are recordings");
+  const doc = (f, x = {}) => ({ document: { file_id: "ad", file_name: f, file_size: 9, ...x } });
+  ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: "shared words" }) : { response: "POINTS" };
+  fileBytes = A("PTT-20261229-WA0003.opus"); await msg(190, doc("PTT-20261229-WA0003.opus", { mime_type: "audio/ogg" }));
+  ok(seen.audio === fileBytes.toString("base64") && said().includes("shared words") && (await user(190)).used === 1 && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_markup, "WhatsApp voice note shared as a file → transcript with buttons, 1 use");
+  ok(calls.filter((c) => c[0] === "getFile").length === 1, "the file is downloaded once");
+  fileBytes = A("New Recording 4.m4a"); seen = null; await msg(190, doc("New Recording 4.m4a", { mime_type: "audio/x-m4a" })); ok(seen && said().includes("shared words") && (await user(190)).used === 2, "phone voice memo (M4A)");
+  fileBytes = Buffer.from("not really audio"); seen = null; await msg(190, doc("song.mp3")); ok(said().includes("couldn't read how long") && !seen && (await user(190)).used === 2, "unreadable recording → told, nothing taken, no AI");
+  fileBytes = ogg(1000); seen = null; await msg(190, doc("long.opus")); ok(said().includes("longer than 15") && !seen && (await user(190)).used === 2, "recording over 15 min refused before any AI");
+  fileBytes = ogg(240); seen = null; await msg(190, doc("talk.ogg")); ok(said().includes("up to 3 minutes") && !seen && (await user(190)).used === 2, "4-minute file is paid, like a 4-minute voice note");
+  await DB.prepare("UPDATE users SET credits=5 WHERE id=190").run(); await msg(190, doc("talk.ogg")); ok(seen && (await user(190)).credits === 3, "paid uses: 2 for 240 s, same rule as voice notes");
+  await msg(190, doc("big.mp3", { file_size: 2e7 })); ok(said().includes("too big") && !calls.some((c) => c[0] === "getFile"), "big recording refused before download");
+  fail.getFile = 500; await hush(() => msg(190, doc("x.opus"))); delete fail.getFile; ok(said().includes("gave your use back") || said().includes("didn't work"), "download fails → polite failure");
+  await msg(190, doc("a.exe")); ok(said().includes("MP3, M4A") , "unsupported file names the recording formats");
+  fileBytes = Buffer.from("not audio"); await msg(191, doc("song.mp3"), "ar"); ok(said().includes("لم أستطع معرفة مدة") && !(await user(191)).used, "arabic: unreadable recording");
+  // groups: /text in reply to a recording sent as a file
+  const G = { id: -8, type: "supergroup", title: "G2" }, gmsg = (id, x) => send({ message: { message_id: 51, from: from(id), chat: G, ...x } });
+  fileBytes = A("cbr.mp3"); seen = null; await gmsg(192, { text: "/text", reply_to_message: { message_id: 46, from: from(193), chat: G, ...doc("voice.mp3") } });
+  ok(seen && said(-8) === "shared words" && calls.filter((c) => c[0] === "sendMessage").at(-1)[1].reply_parameters.message_id === 46 && (await user(192)).used === 1, "group: /text under an MP3 file");
+  fileBytes = Buffer.from("junk"); await gmsg(192, { text: "/text", reply_to_message: { message_id: 47, from: from(193), chat: G, ...doc("voice.mp3") } }); ok(said(-8).includes("couldn't read how long") && (await user(192)).used === 1, "group: unreadable file, nothing taken");
+  await gmsg(192, { text: "/text", reply_to_message: { message_id: 48, from: from(193), chat: G, ...doc("report.pdf") } }); ok(said(-8).includes("Reply to a voice note"), "group: a PDF is not a recording");
+  fileBytes = Buffer.from("OggS fake"); }
+// groups: reply /text to a voice note; uses come from the person who asked; no invoices in the group
+{ const G = { id: -7, type: "supergroup", title: "G" }, gmsg = (id, x, l) => send({ message: { message_id: 50, from: from(id, l), chat: G, ...x } });
+  const voice = (d = 30) => ({ message_id: 44, from: from(41), chat: G, voice: { file_id: "gv", duration: d, file_size: 9 } }), last = () => calls.filter((c) => c[0] === "sendMessage").at(-1)?.[1];
+  ai = async (m, i) => m.includes("whisper") ? (seen = i, { text: "group words" }) : { response: "POINTS" };
+  await gmsg(40, { text: "/text", reply_to_message: voice() }); ok(said(-7) === "group words" && last().reply_parameters.message_id === 44 && (await user(40)).used === 1 && calls.some((c) => c[0] === "sendChatAction"), "group transcript under the voice note");
+  ok(!calls.some((c) => c[0] === "sendMessage" && c[1].chat_id === 40), "nothing sent privately");
+  await gmsg(40, { text: "/text@test_bot", reply_to_message: voice() }); ok(said(-7) === "group words" && (await user(40)).used === 2, "/text@bot works");
+  await gmsg(40, { text: "/text@other_bot", reply_to_message: voice() }); ok(!calls.length, "command for another bot ignored");
+  await gmsg(40, { text: "/text" }); ok(said(-7).includes("/text@test_bot") && (await user(40)).used === 2, "no voice → how to");
+  await gmsg(40, { text: "/text", reply_to_message: { message_id: 45, from: from(41), chat: G, text: "plain" } }); ok(said(-7).includes("Reply to a voice note"), "text message → how to");
+  await gmsg(40, { text: "/text", reply_to_message: voice(400) }); ok(said(-7).includes("up to 3 minutes") && last().reply_markup.inline_keyboard[0][0].url === "https://t.me/test_bot?start=pro", "long voice in group points to the bot");
+  await gmsg(40, { text: "/t", reply_to_message: voice() }); await gmsg(40, { text: "/text", reply_to_message: voice() }); { const b = last(); ok(said(-7).includes("used your 3 free") && b.reply_markup.inline_keyboard.flat().length === 1 && b.reply_markup.inline_keyboard[0][0].url.endsWith("?start=pro") && !calls.some((c) => ["createInvoiceLink", "sendInvoice"].includes(c[0])) && (await user(40)).used === 3, "group limit links to the bot, no invoice"); }
+  await DB.prepare("UPDATE users SET credits=3 WHERE id=40").run(); await gmsg(40, { text: "/text", reply_to_message: voice(400) }); ok((await user(40)).credits === 0 && said(-7) === "group words", "paid uses work in groups, 3 for 400 s");
+  ai = async (m) => m.includes("whisper") ? { text: prose(300) } : { response: "POINTS" }; await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).startsWith("📝 Summary\nPOINTS") && said(-7).includes("🎙 Transcript\nw0 w1 w2"), "long voice: summary + transcript in one reply");
+  ai = async () => ({ text: "" }); await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).includes("couldn't find any words") && (await user(42)).used === 1 && last().reply_parameters, "silence is free in groups too");
+  await hush(async () => { ai = async () => { throw new Error("boom"); }; await gmsg(42, { text: "/text", reply_to_message: voice() }); }); ok(said(-7).includes("gave your use back") && (await user(42)).used === 1, "failure gives the use back in groups");
+  ai = async (m) => m.includes("whisper") ? { text: "نص" } : { response: "R" }; await gmsg(43, { text: "/text", reply_to_message: voice() }, "ar"); ok(said(-7) === "نص", "arabic speaker in group"); await gmsg(43, { text: "/text" }, "ar"); ok(said(-7).includes("رُدّ على رسالة صوتية"), "arabic how to");
+  const add = (was, is, l = "en") => send({ my_chat_member: { chat: G, from: from(40, l), old_chat_member: { status: was }, new_chat_member: { status: is } } });
+  await add("left", "member"); ok(said(-7).includes("/text@test_bot") && said(-7).includes("3 free uses"), "hello when added to a group"); await add("member", "administrator"); ok(!calls.length, "no hello when promoted"); await add("member", "left"); ok(!calls.length, "no hello when removed"); await add("kicked", "member", "ar"); ok(said(-7).includes("أهلًا"), "arabic hello");
+  await send({ callback_query: { id: "q", from: from(40), data: "pack", message: { message_id: 2, chat: G } } }); ok(!calls.some((c) => c[0] === "sendInvoice"), "no invoice from a group button");
+  // a person seen first in a group can't become the owner; the first private chat does
+  const own = (await DB.prepare("SELECT v FROM kv WHERE k='owner'").first()).v; await DB.prepare("DELETE FROM kv WHERE k='owner'").run();
+  await gmsg(60, { text: "/text" }); ok(!(await DB.prepare("SELECT v FROM kv WHERE k='owner'").first()), "group user is not the owner");
+  await msg(60, { text: "/start" }); ok((await DB.prepare("SELECT v FROM kv WHERE k='owner'").first()).v === "60", "first private chat is the owner, even if seen in a group first");
+  await DB.prepare("UPDATE kv SET v=? WHERE k='owner'").bind(own).run(); ai = async (m) => m.includes("whisper") ? { text: "hello world" } : { response: "RESULT" }; }
+ok(T.en.privacy.includes("In a group") && T.ar.privacy.includes("المجموعات"), "privacy names groups"); for (const l of ["en", "ar"]) ok(GROUP_COMMANDS[l].every(([c, d]) => /^[a-z]{1,32}$/.test(c) && d.length <= 256), "group command limits " + l);
+// groups ignored, long text split, texts complete
+await send({ message: { message_id: 1, from: from(2), chat: { id: -5, type: "supergroup" }, text: "hi" } }); ok(!calls.length, "groups ignored"); ok(split("word ".repeat(3000)).every((x) => x.length <= 3900) && split("😀".repeat(3000)).every((x) => !/[\ud800-\udbff]$/.test(x)), "split");
+ok(JSON.stringify(Object.keys(T.en)) === JSON.stringify(Object.keys(T.ar)) && JSON.stringify(Object.keys(T.en.b)) === JSON.stringify(Object.keys(T.ar.b)), "same texts in both languages"); for (const l of ["en", "ar"]) { ok(ABOUT[l][0].length <= 120 && ABOUT[l][1].length <= 512 && COMMANDS[l].every(([c, d]) => /^[a-z]{1,32}$/.test(c) && d.length <= 256), "Telegram text limits " + l); ok(T[l].proTitle.length <= 32 && T[l].packTitle({ packUses: 40 }).length <= 32, "invoice title"); for (const c of COMMANDS[l]) { await msg(30, { text: "/" + c[0] }); ok(calls.some((x) => x[0] === "sendMessage"), "/" + c[0]); } } ok(POSTS.length === 10, "posts");
+// Mini App (/app): Telegram-signed initData only, same invoices as the chat, no secrets in the page
+{ const sign = (fields, token = "1:abc") => { const p = new URLSearchParams(fields), check = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join("\n");
+    p.set("hash", createHmac("sha256", createHmac("sha256", "WebAppData").update(token).digest()).update(check).digest("hex")); return p.toString(); };
+  const t1 = Math.floor(Date.now() / 1000), good = (id, l = "en", at = t1) => sign({ auth_date: String(at), query_id: "AAA", user: JSON.stringify({ id, first_name: "x", language_code: l }) });
+  ok((await checkInit("1:abc", good(70)))?.id === 70, "signed initData accepted");
+  ok(!(await checkInit("1:abc", good(70).replace(/hash=[0-9a-f]+/, "hash=" + "0".repeat(64)))) && !(await checkInit("9:zzz", good(70))) && !(await checkInit("1:abc", good(70, "en", t1 - 2 * 86400))) && !(await checkInit("1:abc", "user=%7B%22id%22%3A1%7D")) && !(await checkInit("1:abc", null)), "bad, other-bot, old or unsigned initData refused");
+  ok(!(await checkInit("1:abc", good(70).replace("AAA", "AAB"))), "changed field refused");
+  const app = async (path, body) => { calls = []; const r = await bot.fetch(new Request("https://b.example" + path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), env, ctx); return [r.status, r.headers.get("content-type"), await r.text()]; };
+  const [st, ct, html] = await app("/app"); ok(st === 200 && ct.includes("text/html") && html.includes("telegram-web-app.js") && html.includes(JSON.stringify(APP.en.title)) && html.includes("250 Stars every 30 days") && html.includes("كل 30 يومًا") && html.includes("2000 Stars once · 33% less") && html.includes("برو لسنة") && html.includes('buy("year")'), "app page, both languages, prices filled in");
+  ok(!html.includes("1:abc") && !html.includes("eval(") && !html.includes("innerHTML") && !/\$\{/.test(html), "page has no token, no eval, no innerHTML, no unfilled template");
+  ok(html.includes(JSON.stringify(T.en.terms).slice(1, 40)), "terms readable before buying in the app");
+  let [s1, , b1] = await app("/app/me", { init: good(70, "ar") }); let me = JSON.parse(b1); ok(s1 === 200 && me.lang === "ar" && me.left === 3 && me.all === 3 && me.credits === 0 && me.pro === "" && me.invite === "https://t.me/test_bot?start=r70" && me.bot === "test_bot", "app/me " + b1);
+  ok((await user(70)).lang === "ar" && !(await DB.prepare("SELECT 1 FROM kv WHERE k='owner' AND v='70'").first()), "app makes the user, never the owner");
+  ok((await app("/app/me", { init: "auth_date=1&hash=" + "a".repeat(64) }))[0] === 401 && (await app("/app/me", {}))[0] === 401 && (await app("/app/buy", { init: "x", item: "pack" }))[0] === 401, "unsigned calls refused");
+  let [s2, , b2] = await app("/app/buy", { init: good(70), item: "pack" }); const inv = calls.find((c) => c[0] === "createInvoiceLink")?.[1]; ok(s2 === 200 && JSON.parse(b2).link === "https://t.me/$inv" && inv.payload === "pack:40" && inv.prices[0].amount === 100 && inv.currency === "XTR", "app pack invoice = chat pack invoice");
+  [s2, , b2] = await app("/app/buy", { init: good(70), item: "pro" }); ok(JSON.parse(b2).link && calls.find((c) => c[0] === "createInvoiceLink")[1].subscription_period === 2592000, "app pro invoice is the subscription");
+  [s2, , b2] = await app("/app/buy", { init: good(70), item: "year" }); { const y = calls.find((c) => c[0] === "createInvoiceLink")[1]; ok(JSON.parse(b2).link && y.payload === "year" && y.prices[0].amount === 2000 && !("subscription_period" in y), "app year invoice = chat year invoice"); }
+  ok((await app("/app/buy", { init: good(70), item: "gold" }))[0] === 400, "unknown item refused");
+  fail.createInvoiceLink = 500; [s2, , b2] = await hush(() => app("/app/buy", { init: good(70), item: "pack" })); delete fail.createInvoiceLink; ok(s2 === 200 && JSON.parse(b2).link === null, "no link → page says use /pro");
+  await DB.prepare("UPDATE users SET pro_until=?, credits=7, day=?, used=5 WHERE id=70").bind(t1 + 86400 * 10, new Date().toISOString().slice(0, 10)).run();
+  me = JSON.parse((await app("/app/me", { init: good(70) }))[2]); ok(me.pro && me.left === 35 && me.all === 40 && me.credits === 7, "app shows Pro and uses left");
+  ok((await app("/app/buy", { init: good(70), item: "pro" }))[0] === 400, "Pro user is not sold Pro again");
+  ok((await app("/app/buy", { init: good(70), item: "year" }))[0] === 400, "Pro user is not sold a year");
+  await msg(70, { text: "/start" }); ok(calls.find((c) => c[0] === "sendMessage")[1].reply_markup.inline_keyboard.flat().some((b) => b.web_app?.url === "https://b.example/app"), "Start shows the app button");
+  { const e2 = { ...env, BOT_TOKEN: "" }; const r = await bot.fetch(new Request("https://b.example/app/me", { method: "POST", body: "{}" }), e2, ctx); ok(r.status === 503, "no token → app API waits for setup"); }
+  ok(JSON.stringify(Object.keys(APP.en)) === JSON.stringify(Object.keys(APP.ar)) && APP.en.tools.length === APP.ar.tools.length, "app texts in both languages");
+  ok(APP.ar.tools.every(([, a, b]) => [a, b].every((x) => !x.includes("/") || /^[^/]*(\u2066\/[^\u2069]+\u2069[^/]*)+$/.test(x))), "Arabic app: every /command is isolated, so it reads in the order it is typed"); }
+// link tags: t.me/<bot>?start=s_<tag> records which directory or ad brought a new user; the owner report shows users and Stars per tag
+ok(srcTag("s_tapps") === "tapps" && srcTag("s_AD-1") === "ad-1" && srcTag("s_") === null && srcTag("s_" + "x".repeat(21)) === null && srcTag("s_a b") === null && srcTag("pro") === null && srcTag("r5") === null && srcTag("s_<b>") === null, "tag rules");
+{ const src = async (id) => (await DB.prepare("SELECT src FROM sources WHERE user=?").bind(id).first())?.src ?? null;
+  await msg(90, { text: "/start s_tapps" }); ok(said().includes("Send me a voice note") && (await src(90)) === "tapps", "tagged start: normal welcome, tag saved");
+  await msg(90, { text: "/start s_allbots" }); ok((await src(90)) === "tapps", "first link counts, later ones change nothing");
+  await msg(91, { text: "/start s_tapps" }); await msg(92, { text: "/start s_ad1" }, "ar"); ok(said().includes("أهلًا") && (await src(92)) === "ad1", "tag works in Arabic too");
+  await msg(5, { text: "/start s_late" }); ok((await src(5)) === null, "people who already use the bot are never tagged");
+  await msg(93, { text: "/start s_bad tag" }); ok((await src(93)) === null && said().includes("Send me a voice note"), "bad tag ignored, welcome still shown");
+  await pay(91, "c90", "pack:40", 100); await pay(92, "c91", "pack:40", 100); await pay(92, "c92", "pack:40", 100); await msg(1, { text: "/refund 92 c92" });
+  await msg(1, { text: "/stats" }); const st = said(1);
+  ok(st.includes("Links (all time): tapps 2 users, 100 Stars · ad1 1 user, 100 Stars"), "report: users and Stars per link, refunds left out, ties → more users first " + st);
+  await pay(92, "c93", "pro", 250); await msg(1, { text: "/stats" }); ok(said(1).includes("Links (all time): ad1 1 user, 350 Stars · tapps"), "more Stars goes first " + said(1));
+  await msg(90, { text: "/forget" }); ok((await src(90)) === null, "/forget deletes the tag"); await msg(1, { text: "/stats" }); ok(said(1).includes("tapps 1 user, 100 Stars"), "forgotten user leaves the count");
+  ok(T.en.privacy.includes("link you first came from") && T.ar.privacy.includes("وسم الرابط"), "privacy names the tag, both languages"); }
+// Whisper repeat loops are cut; normal speech and short repeats are kept
+{ const loop = "Welcome to the clinic. " + "Thank you for watching. ".repeat(30) + "Bye.";
+  ok(unloop(loop) === "Welcome to the clinic. Thank you for watching. Bye.", "a sentence repeated 30 times is kept once: " + unloop(loop));
+  ok(unloop("شكرا " + "اشتركوا في القناة ".repeat(12) + "مع السلامة") === "شكرا اشتركوا في القناة مع السلامة", "Arabic loop cut");
+  ok(unloop("no ".repeat(20).trim()) === "no" && unloop("ok ok ok ok ok ok ok") === "ok ok ok ok ok ok ok", "one word: 20 times cut, 7 times kept");
+  const keep = ["yes yes yes, I said yes.", "Line one.\nLine two.", "very very very very good", "we will, we will, we will rock you", prose(400), "", "مرحبا  بك"];
+  ok(keep.every((x) => unloop(x) === x), "normal speech and short repeats are returned exactly as they came (spacing too)");
+  ok(unloop("a b ".repeat(5) + "c") === "a b ".repeat(5) + "c" && unloop("a b ".repeat(6) + "c") === "a b c", "two words: 5 times kept, 6 cut");
+  ok(unloop("... ".repeat(50) + "end") === "... ".repeat(50) + "end", "punctuation alone is never treated as a loop");
+  const big = ("x ".repeat(5000)).trim(), t0 = Date.now(); ok(unloop(big) === "x" && Date.now() - t0 < 500, "a 5,000-word loop is cut fast");
+  ai = async (m) => m.includes("whisper") ? { text: "Hello doctor. " + "Thanks for watching! ".repeat(25) } : { response: "POINTS" };
+  await DB.prepare("UPDATE users SET credits=10 WHERE id=6").run(); await msg(6, { voice: { file_id: "f", duration: 20, file_size: 9 } });
+  ok(said().includes("Hello doctor. Thanks for watching!") && !said().includes("watching! Thanks"), "the bot sends the cut transcript " + said());
+  calls = []; await msg(6, { voice: { file_id: "f", duration: 600, file_size: 12 * 1024 * 1024 } }); const u6 = await user(6);
+  ok(said().includes("Telegram voice note") && said().includes("10 MB") && !calls.some((c) => c[0] === "getFile"), "big voice: how to send it smaller, nothing downloaded");
+  await msg(6, { document: { file_id: "a", file_name: "PTT-20261229-WA0001.opus", file_size: 11 * 1024 * 1024 } }); ok(said().includes("WhatsApp voice note") && (await user(6)).used === u6.used && (await user(6)).credits === u6.credits, "big recording file: told, nothing taken");
+  await msg(6, { document: { file_id: "a", file_name: "report.pdf", file_size: 11 * 1024 * 1024 } }); ok(said() === T.en.big, "big PDF keeps the plain size message");
+  ok(T.ar.bigAudio.includes("10 ميجابايت") && T.ar.bigAudio.includes("واتساب") && T.en.bigAudio.length < 400 && T.ar.bigAudio.length < 400, "Arabic size text, both short"); }
+{ // videos: the bot says it can't read them yet, points to what works, takes nothing and downloads nothing
+  ok(isVideoDoc({ file_name: "clip.mp4", mime_type: "video/mp4" }) && isVideoDoc({ file_name: "IMG_0042.MOV" }) && isVideoDoc({ file_name: "x", mime_type: "video/quicktime" }) && !isVideoDoc({ file_name: "memo.m4a", mime_type: "audio/mp4" }) && !isVideoDoc({ file_name: "a.pdf" }) && !isVideoDoc(undefined) && isAudioDoc({ file_name: "memo.m4a", mime_type: "audio/mp4" }), "which documents are videos");
+  const u0 = await user(6);
+  calls = []; await msg(6, { video: { file_id: "v", duration: 40, file_size: 3000000, mime_type: "video/mp4" } }); ok(said() === T.en.video && !calls.some((c) => c[0] === "getFile"), "a video: told what works, nothing downloaded");
+  calls = []; await msg(6, { document: { file_id: "v", file_name: "lecture.mp4", mime_type: "video/mp4", file_size: 3000000 } }); ok(said() === T.en.video && !calls.some((c) => c[0] === "getFile"), "a video sent as a file: same answer");
+  const u1 = await user(6); ok(u1.used === u0.used && u1.credits === u0.credits, "videos take no uses");
+  const G = { id: -9, type: "supergroup", title: "G3" }, last = () => calls.filter((c) => c[0] === "sendMessage").at(-1)?.[1];
+  calls = []; await send({ message: { message_id: 61, from: from(6), chat: G, text: "/text", reply_to_message: { message_id: 60, from: from(7), chat: G, video: { file_id: "v", duration: 30, file_size: 2000000 } } } });
+  ok(said(-9) === T.en.video && last().reply_parameters.message_id === 60 && !calls.some((c) => c[0] === "getFile"), "group /text on a video: answered under the video, nothing downloaded");
+  ok(T.en.video.includes("Round video") && T.ar.video.includes("الدائرية") && T.en.video.length < 300 && T.ar.video.length < 300, "video text names what works, both short"); }
+// guest mode: "@bot" in reply to a voice note in a chat the bot is not in; one answer via answerGuestQuery, nothing sent to that chat
+{ await DB.prepare("UPDATE kv SET v='1' WHERE k='ready'").run(); calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx);
+  const st = calls.find((c) => c[0] === "setMySettings")?.[1], wh = calls.find((c) => c[0] === "setWebhook")?.[1];
+  ok(st?.supports_guest_queries === true && wh?.allowed_updates.includes("guest_message"), "older live bot re-runs setup once: guest mode on, guest updates asked for");
+  calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(!calls.length, "after the upgrade a visit changes nothing again");
+  await DB.prepare("UPDATE kv SET v='1' WHERE k='ready'").run(); fail.setMySettings = 400; calls = []; r = await hush(() => bot.fetch(new Request("https://b.example/"), env, ctx)); delete fail.setMySettings;
+  ok((await r.text()).includes("Your bot is live") && calls.some((c) => c[0] === "setWebhook"), "guest mode refused (older API) → bot still goes live");
+  const PC = { id: 301, type: "private" }, ans = () => calls.filter((c) => c[0] === "answerGuestQuery"), body = () => ans().at(-1)?.[1], txt = () => body()?.result.input_message_content.message_text;
+  const vn = (x = {}) => ({ message_id: 4, from: from(301), chat: PC, voice: { file_id: "gv", duration: 20, file_size: 5000 }, ...x });
+  const guest = (id, x, l, q = "g" + uid) => send({ guest_message: { message_id: 5, guest_query_id: q, from: from(id, l), chat: PC, text: "@test_bot", ...x } });
+  ai = async (m) => m.includes("whisper") ? { text: "guest words" } : { response: "SUM" };
+  await guest(300, { reply_to_message: vn() }, "en", "gq1");
+  ok(ans().length === 1 && body().guest_query_id === "gq1" && body().result.type === "article" && txt() === "guest words" && (await user(300)).used === 1, "guest: voice note written out in that chat, 1 use from the caller");
+  ok(!calls.some((c) => c[0] === "sendMessage" || c[0] === "sendChatAction"), "guest: nothing sent to the chat id itself");
+  ok((await DB.prepare("SELECT src FROM sources WHERE user=300").first())?.src === "guest", "guest: new user tagged 'guest' for the owner report");
+  await guest(300, {}); ok(txt() === T.en.guestHelp("test_bot") && (await user(300)).used === 1, "guest: no reply → how to, nothing taken");
+  await guest(300, { reply_to_message: { message_id: 6, from: from(301), chat: PC, text: "short" } }); ok(txt() === T.en.guestHelp("test_bot") && (await user(300)).used === 1, "guest: short text → how to, nothing taken");
+  seen = null; ai = async (m, i) => { seen = i; return { response: "POINTS" }; };
+  await guest(300, { reply_to_message: { message_id: 7, from: from(301), chat: PC, text: prose(40) } }); ok(txt() === "POINTS" && seen.messages[0].content.startsWith("Summarize") && (await user(300)).used === 2, "guest: long text → summary");
+  await guest(300, { text: "@test_bot ترجم", reply_to_message: { message_id: 8, from: from(301), chat: PC, text: "هذا نص عربي طويل ".repeat(10) } }); ok(seen.messages[0].content.startsWith("Translate the text into natural English") && (await user(300)).used === 3, "guest: 'ترجم' on Arabic → English");
+  await guest(300, { reply_to_message: vn() }); { const b = body(); ok(txt() === T.en.gLimit({ free: 3 }) && b.result.reply_markup.inline_keyboard[0][0].url === "https://t.me/test_bot?start=pro" && !calls.some((c) => ["createInvoiceLink", "sendInvoice", "getFile"].includes(c[0])) && (await user(300)).used === 3, "guest: out of uses → one Open the bot link, no invoice, nothing downloaded"); }
+  await DB.prepare("UPDATE users SET credits=2 WHERE id=300").run(); ai = async (m) => m.includes("whisper") ? { text: "paid words" } : { response: "R" };
+  await guest(300, { reply_to_message: vn() }); ok(txt() === "paid words" && (await user(300)).credits === 1, "guest: paid uses work");
+  fail.answerGuestQuery = 400; await hush(() => guest(300, { reply_to_message: vn() })); delete fail.answerGuestQuery; ok((await user(300)).credits === 1, "guest: answer refused by Telegram → use given back");
+  await hush(async () => { ai = async () => { throw new Error("boom"); }; await guest(300, { reply_to_message: vn() }); }); ok(txt() === T.en.failed && (await user(300)).credits === 1, "guest: failure → use given back");
+  ai = async () => ({ text: "" }); await guest(300, { reply_to_message: vn() }); ok(txt() === T.en.empty && (await user(300)).credits === 1, "guest: silence is free");
+  ai = async (m) => m.includes("whisper") ? { text: prose(1500) } : { response: "LONGSUM" }; await DB.prepare("UPDATE users SET credits=5 WHERE id=300").run();
+  await guest(300, { reply_to_message: vn() }); ok(txt().length <= GUEST_MAX && txt().startsWith("📝 Summary\nLONGSUM") && txt().endsWith(T.en.guestMore("test_bot")) && (await user(300)).credits === 4, "guest: long transcript cut to one message, says where to get all of it");
+  calls = []; await guest(300, { reply_to_message: { message_id: 9, from: from(301), chat: PC, video: { file_id: "v", duration: 30, file_size: 2000000 } } }); ok(txt() === T.en.video && !calls.some((c) => c[0] === "getFile") && (await user(300)).credits === 4, "guest: video → what works, nothing taken");
+  await guest(300, { reply_to_message: vn({ voice: { file_id: "gv", duration: 1000, file_size: 9000 } }) }); ok(txt() === T.en.long(15) && body().result.reply_markup && (await user(300)).credits === 4, "guest: over 15 minutes → nothing taken");
+  await guest(302, {}, "ar"); ok(txt() === T.ar.guestHelp("test_bot") && txt().includes("ترجم"), "guest: Arabic caller gets Arabic");
+  calls = []; await send({ guest_message: { message_id: 5, guest_query_id: "gb", from: { id: 303, is_bot: true, first_name: "b" }, chat: PC, text: "@test_bot", reply_to_message: vn() } }); ok(!calls.length && !(await user(303)), "guest: other bots ignored");
+  calls = []; await send({ guest_message: { message_id: 5, from: from(304), chat: PC, text: "@test_bot", reply_to_message: vn() } }); ok(!calls.length, "guest: no query id → nothing");
+  ok(guestCut("short", "x") === "short" && guestCut("a ".repeat(4000), T.ar.guestMore("b")).length <= GUEST_MAX, "guestCut keeps short text, cuts long text under the limit");
+  for (const l of ["en", "ar"]) ok(T[l].guestHelp("test_bot").includes("@test_bot") && T[l].guestHelp("x").length < 300 && T[l].guestMore("x").length < 160, `guest texts short (${l})`);
+  ok(T.en.privacy.includes("mention the bot in any other chat") && T.ar.privacy.includes("تذكر البوت في أي محادثة أخرى"), "privacy text names guest answers, both languages"); }
+await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

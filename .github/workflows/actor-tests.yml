@@ -11,6 +11,9 @@ on:
     branches: [main]
     paths:
       - "ab-test-actor/**"
+      - "breakout-index-actor/**"
+      - "breakout_history.py"
+      - "docs/api/breakout-history.json"
       - "apify-actor/**"
       - "arabic-text-actor/**"
       - "doc-reader-actor/**"
@@ -32,6 +35,9 @@ on:
     branches: [main]
     paths:
       - "ab-test-actor/**"
+      - "breakout-index-actor/**"
+      - "breakout_history.py"
+      - "docs/api/breakout-history.json"
       - "apify-actor/**"
       - "arabic-text-actor/**"
       - "doc-reader-actor/**"
@@ -59,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        actor: [ab-test-actor, apify-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor, llm-prices-index-actor, tafqit-actor, xirr-calculator-actor, zatca-qr-actor]
+        actor: [ab-test-actor, apify-actor, breakout-index-actor, arabic-text-actor, doc-reader-actor, hijri-date-actor, llm-prices-actor, llm-prices-index-actor, tafqit-actor, xirr-calculator-actor, zatca-qr-actor]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -113,6 +119,30 @@ jobs:
           python3 -m src
           n=$(find "$APIFY_LOCAL_STORAGE_DIR/datasets/default" -name '*.json' ! -name '__metadata__.json' | wc -l)
           echo "dataset items: $n"; test "$n" = 3
+      # Same end-to-end check for the Breakout Repos Index, reading the history file from this checkout.
+      - name: Server and normal run, end to end (Breakout Repos Index)
+        if: matrix.actor == 'breakout-index-actor'
+        working-directory: ${{ matrix.actor }}
+        run: |
+          export APIFY_LOCAL_STORAGE_DIR="$RUNNER_TEMP/storage" BREAKOUT_HISTORY_FILE="$GITHUB_WORKSPACE/docs/api/breakout-history.json"
+          APIFY_META_ORIGIN=STANDBY ACTOR_WEB_SERVER_PORT=4322 python3 -m src > "$RUNNER_TEMP/server.log" 2>&1 &
+          pid=$!
+          for i in $(seq 1 40); do curl -sf localhost:4322/health | grep -q '"ok"' && break; sleep 1; done
+          check() { python3 -c "import json,sys; d=json.load(sys.stdin); ok=eval(sys.argv[1]); print(sys.argv[1], '->', ok); sys.exit(0 if ok else 1)" "$1"; }
+          curl -sf localhost:4322/health | check "d['status']=='ok' and d['reposTracked']>0"
+          curl -sf 'localhost:4322/breakouts?seenWithinDays=400&maxResults=3' | check "d['count']==3 and d['results'][0]['rank']==1"
+          name=$(curl -sf 'localhost:4322/breakouts?seenWithinDays=400&maxResults=1' | python3 -c "import json,sys; print(json.load(sys.stdin)['results'][0]['repo'])")
+          curl -sf "localhost:4322/repo?name=$name" | check "len(d['result']['history'])>=1"
+          curl -sf -X POST localhost:4322/mcp -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"find_breakout_repos","arguments":{"seenWithinDays":400,"maxResults":2}}}' \
+            | check "d['result']['structuredContent']['count']==2"
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'localhost:4322/breakouts?bogus=1')" = 400
+          kill $pid; cat "$RUNNER_TEMP/server.log"
+          mkdir -p "$APIFY_LOCAL_STORAGE_DIR/key_value_stores/default"
+          echo '{"seenWithinDays":400,"maxResults":4}' > "$APIFY_LOCAL_STORAGE_DIR/key_value_stores/default/INPUT.json"
+          python3 -m src
+          n=$(find "$APIFY_LOCAL_STORAGE_DIR/datasets/default" -name '*.json' ! -name '__metadata__.json' | wc -l)
+          echo "dataset items: $n"; test "$n" = 4
       # The free browser page docs/zatca-qr/ ports this Actor's logic to JavaScript: check both agree
       # (vectors made by the Python code) and that a QR drawn by the page scans back to its payload.
       - name: Browser page matches the Actor (ZATCA QR)

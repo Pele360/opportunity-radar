@@ -13,6 +13,15 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
+try:
+    from .arabic_numbers import find_numbers, repaint
+    from .ocr_layout import (Word, apply_numbers, assemble, parse_tsv, prefer_arabic, suspicious,
+                             unsure_numbers)
+except ImportError:  # imported as a plain module (tests)
+    from arabic_numbers import find_numbers, repaint
+    from ocr_layout import (Word, apply_numbers, assemble, parse_tsv, prefer_arabic, suspicious,
+                            unsure_numbers)
+
 ARABIC_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
 LATIN_RE = re.compile(r"[A-Za-z]")
 PRESENTATION_RE = re.compile(r"[\uFB50-\uFDFF\uFE70-\uFEFF]")
@@ -169,26 +178,27 @@ def md_table(rows: list[list]) -> str:
 LOW_CONFIDENCE = 75.0
 
 
-def _tesseract(img, languages: str) -> tuple[str, float, list[tuple[str, float]]]:
-    """Text, mean word confidence, and each line's (text, mean confidence)."""
+def _tesseract(img, languages: str) -> tuple[list[Word], list[tuple[int, int, int, int]]]:
+    """Words in reading order, and the box of each text line."""
     import pytesseract
-    txt, tsv = pytesseract.run_and_get_multiple_output(img, extensions=["txt", "tsv"], lang=languages)
-    confs: list[float] = []
-    lines: dict[tuple, list[tuple[str, float]]] = {}
-    for row in tsv.splitlines()[1:]:
-        cols = row.split("\t")
-        if len(cols) < 12 or not cols[11].strip():
-            continue
-        try:
-            c = float(cols[10])
-        except ValueError:
-            continue
-        if c < 0:
-            continue
-        confs.append(c)
-        lines.setdefault((cols[1], cols[2], cols[3], cols[4]), []).append((cols[11].strip(), c))
-    line_list = [(" ".join(w for w, _ in ws), sum(c for _, c in ws) / len(ws)) for ws in lines.values()]
-    return txt, (sum(confs) / len(confs) if confs else 0.0), line_list
+    words, lines = parse_tsv(pytesseract.image_to_data(img, lang=languages))
+    for w in words:
+        w.text = BIDI_CONTROLS_RE.sub("", w.text)
+    return [w for w in words if w.text], lines
+
+
+def _confidence(words: list[Word]) -> float:
+    return sum(w.conf for w in words) / len(words) if words else 0.0
+
+
+def _line_list(words: list[Word], known: list[tuple[int, int, int, int]]) -> list[tuple[str, float]]:
+    """Each line's text and confidence; 0 for lines that `known` boxes already cover."""
+    lines: dict[tuple, list[Word]] = {}
+    for w in words:
+        lines.setdefault(w.line, []).append(w)
+    return [(" ".join(w.text for w in ws),
+             0.0 if 2 * sum(_covered(w.box, known) for w in ws) > len(ws) else _confidence(ws))
+            for ws in lines.values()]
 
 
 WORD_RE = re.compile(r"\w{2,}")
@@ -234,39 +244,108 @@ def _add_missed_lines(text: str, extra: list[tuple[str, float]]) -> str:
     return "\n".join(out)
 
 
-def ocr_image(img, languages: str) -> str:
-    """OCR a page. A noisy or blurry scan gets a second, cleaned-up pass; the more
-    confident reading wins. Clean pages are read once (cleaning can erase Arabic dots).
+def even_lighting(img):
+    """Grayscale page with shadows and uneven light divided out.
+
+    Tesseract can find no text at all in a photo that is darker on one side. The divisor is
+    kept above half of the page's own white, so dark banners with light text survive."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    gray = img.convert("L")
+    small = gray.resize((max(1, gray.width // 16), max(1, gray.height // 16)), Image.BOX)
+    light = small.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(3))
+    light = np.asarray(light.resize(gray.size, Image.BILINEAR)).astype(np.float32)
+    light = np.maximum(light, max(np.percentile(light, 90) / 2, 1))
+    return Image.fromarray((np.asarray(gray) / light * 255).clip(0, 255).astype(np.uint8))
+
+
+@dataclass
+class OcrPage:
+    text: str
+    tables: list[str]
+    unsure: list[str]  # numbers worth checking against the scan
+
+
+def ocr_image(img, languages: str) -> OcrPage:
+    """OCR a page and return its Markdown, the tables in it and any doubtful numbers.
+
+    A noisy or blurry scan gets a second, cleaned-up pass; the more confident reading wins.
+    Clean pages skip it (cleaning can erase Arabic dots). In Arabic pages the numbers are
+    read by a dedicated network, because Tesseract does not know the digits ٠-٩.
     A reduced copy is also read to catch very large text such as titles."""
     from PIL import ImageFilter, ImageOps
     # Coloured headings (e.g. a blue Arabic title) can drop out of Tesseract's own
     # thresholding. A contrast-stretched grayscale copy keeps more of them.
-    gray = ImageOps.autocontrast(img.convert("L"))
-    text, conf, _ = _tesseract(gray, languages)
-    if conf < LOW_CONFIDENCE:
-        cleaned = ImageOps.autocontrast(img.convert("L").filter(ImageFilter.MedianFilter(5)))
-        text2, conf2, _ = _tesseract(cleaned, languages)
-        if conf2 > conf:
-            text = text2
-    # Tesseract 5.5 finds no text block at all for glyphs that are too tall in pixels
-    # (a 300 dpi title); the same title is read cleanly at 40% size.
-    small = gray.resize((max(1, int(gray.width * LARGE_TEXT_SCALE)),
-                         max(1, int(gray.height * LARGE_TEXT_SCALE))))
-    _, _, small_lines = _tesseract(small, languages)
-    return normalize_text(_add_missed_lines(text, small_lines))
+    gray = even_lighting(img)
+    page = ImageOps.autocontrast(gray)
+    words, lines = _tesseract(page, languages)
+    if _confidence(words) < LOW_CONFIDENCE:
+        cleaned = ImageOps.autocontrast(gray.filter(ImageFilter.MedianFilter(5)))
+        words2, lines2 = _tesseract(cleaned, languages)
+        if _confidence(words2) > _confidence(words):
+            page, words, lines = cleaned, words2, lines2
+    # Tesseract can skip a line at full size, above all very tall text (a 300 dpi title),
+    # and still read it cleanly at 40% size. Those lines are merged in at the end.
+    reduced, reduced_lines = _reduced_reading(page, languages)
+    unsure: list[str] = []
+    # Persian and Urdu write 4, 5 and 6 differently, so the number reader is Arabic only.
+    langs = set(languages.split("+"))
+    if "ara" in langs and not langs & {"fas", "urd"}:
+        skipped = [b for b in reduced_lines if not _covered(b, lines)]
+        numbers = find_numbers(page, lines)
+        skipped_numbers = find_numbers(page, skipped)
+        if numbers or skipped_numbers:
+            page = repaint(page, numbers + skipped_numbers)
+            words, lines = _tesseract(page, languages)
+        if skipped_numbers:
+            reduced = apply_numbers(_reduced_reading(page, languages)[0], skipped_numbers)
+        words = apply_numbers(words, numbers + [n for n in skipped_numbers if _covered(n.box, lines)])
+        if len(langs) > 1 and any(ARABIC_RE.search(w.text) for w in words) and suspicious(words):
+            words = prefer_arabic(words, _tesseract(page, "ara")[0])
+        unsure = unsure_numbers(words)
+    text, tables = assemble(words, md_table)
+    # lines already read at full size only serve as anchors for the ones that were skipped
+    text = _add_missed_lines(text, _line_list(reduced, lines))
+    return OcrPage(normalize_text(text), tables, unsure)
 
 
-def ocr_bytes(data: bytes, languages: str) -> str:
+def _reduced_reading(page, languages: str):
+    """The page read at 40% size, with boxes in full-size coordinates."""
+    small = page.resize((max(1, int(page.width * LARGE_TEXT_SCALE)),
+                         max(1, int(page.height * LARGE_TEXT_SCALE))))
+    words, lines = _tesseract(small, languages)
+
+    def full(box):
+        return tuple(round(v / LARGE_TEXT_SCALE) for v in box)
+
+    for w in words:
+        w.box = full(w.box)
+    return words, [full(b) for b in lines]
+
+
+def _covered(box, lines) -> bool:
+    """Whether the middle of a box lies inside one of the text lines."""
+    mid = (box[1] + box[3]) / 2
+    return any(l[1] < mid < l[3] and l[0] < box[2] and box[0] < l[2] for l in lines)
+
+
+def ocr_bytes(data: bytes, languages: str) -> OcrPage:
     from PIL import Image, ImageOps
     img = Image.open(io.BytesIO(data))
     img = ImageOps.exif_transpose(img)
     if img.mode not in ("RGB", "L"):
         img = img.convert("RGB")
-    # small screenshots read better when enlarged
-    if max(img.size) < 1500:
-        scale = 1500 / max(img.size)
-        img = img.resize((int(img.width * scale), int(img.height * scale)))
+    # small screenshots read better when enlarged; a slight enlargement would only blur them
+    scale = 1500 / max(img.size)
+    if scale >= 1.2:
+        img = img.resize((int(img.width * scale), int(img.height * scale)), Image.LANCZOS)
     return ocr_image(img, languages)
+
+
+def _warn_unsure(res: Result, unsure: list[str], page_no: int) -> None:
+    if unsure:
+        shown = ", ".join(unsure[:10]) + (" ..." if len(unsure) > 10 else "")
+        res.warnings.append(f"Page {page_no}: check these scanned numbers, the reading is uncertain: {shown}")
 
 
 # ---------- converters ----------
@@ -310,11 +389,16 @@ def convert_pdf(data: bytes, ocr_mode: str, languages: str, max_pages: int,
             pix = page.get_pixmap(dpi=300)
             from PIL import Image
             img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-            ocr_text = ocr_image(img, languages)
+            read = ocr_image(img, languages)
+            ocr_text = read.text
+            _warn_unsure(res, read.unsure, i + 1)
             res.ocr_page_count += 1
             # keep embedded tables if OCR replaced the text
             if tables and ocr_mode == "auto":
                 ocr_text = ocr_text + "\n\n" + "\n\n".join(tables)
+                res.table_count += len(tables)
+            else:
+                res.table_count += len(read.tables)
             md = ocr_text
         else:
             res.table_count += len(tables)
@@ -349,7 +433,8 @@ def ligature_fixes(page) -> dict[str, str]:
             chars = [c for s in l.get("spans", []) for c in s.get("chars", [])]
             word: list[dict] = []
             for c in chars + [{"c": " ", "bbox": (0, 0, 0, 0)}]:
-                if c["c"].isspace():
+                # PDFs often omit the space between a word and a number or English text
+                if c["c"].isspace() or c["c"].isdigit() or LATIN_RE.match(c["c"]):
                     if word:
                         _fix_word(word, fixes)
                     word = []
@@ -407,6 +492,51 @@ def poppler_page_markdown(path: str, page_no: int) -> tuple[str, list[str]]:
     return layout_to_markdown(out.stdout.decode("utf-8", "replace"))
 
 
+# Poppler wraps left-to-right runs inside a right-to-left line in LRE ... PDF marks and
+# writes each run as it looks on the page, so punctuation at its edges is misplaced:
+# "الفقرة 1: حققت" comes out as "الفقرة <LRE> :1<PDF>حققت".
+LTR_RUN_RE = re.compile("\u202a([^\u202a-\u202e]*)\u202c")
+RUN_EDGES_RE = re.compile(r"^([\s.,:;!?،؛؟()\[\]{}]*)(.*?)([\s.,:;!?،؛؟()\[\]{}]*)$", re.S)
+OPENING = str.maketrans(")]}", "([{")
+CLOSING = str.maketrans("([{", ")]}")
+VISUAL_PERCENT_RE = re.compile(r"^([%٪])([0-9٠-٩][0-9٠-٩.,٬٫]*)(-?)$")
+
+
+def _face_core(edge: str, toward, away) -> str:
+    """Brackets touching the core enclose it; those past a space belong to the other side.
+
+    PDFs differ on whether a mirrored bracket is stored as drawn or as typed, so the
+    direction is set from its position. `edge` is ordered from the core outwards.
+    """
+    n = next((i for i, c in enumerate(edge) if c.isspace()), len(edge))
+    return edge[:n].translate(toward) + edge[n:].translate(away)
+
+
+def _logical_run(m: re.Match) -> str:
+    run = m.group(1)
+    lead, core, tail = RUN_EDGES_RE.match(run).groups()
+    if not core:
+        return run[::-1]
+    # %8.5 and %5- are how 8.5% and -5% are drawn inside Arabic text
+    core = VISUAL_PERCENT_RE.sub(r"\3\2\1", core)
+    if tail.strip() and not tail[0].isspace() and tail[0] not in "()[]{}":
+        # Punctuation directly after the run ("Acme Inc.") was laid out left to right
+        # already. When it belongs to the Arabic before the run, a space comes first.
+        before, after = run[:len(run) - len(run.lstrip())], run[len(run.rstrip()):]
+        return after + lead.strip() + core + tail.strip() + before
+    return (_face_core(tail, OPENING, CLOSING)[::-1] + core
+            + _face_core(lead[::-1], CLOSING, OPENING))
+
+
+def fix_ltr_runs(line: str) -> str:
+    """Put punctuation around numbers and English words in an Arabic line in reading order."""
+    body = line.strip()
+    # Lines with wide gaps may be table rows, whose column spacing must not move.
+    if not body.startswith("\u202b") or COL_GAP_RE.search(BIDI_CONTROLS_RE.sub("", body).strip()):
+        return line
+    return LTR_RUN_RE.sub(_logical_run, body)
+
+
 def layout_to_markdown(text: str) -> tuple[str, list[str]]:
     """Turn column-aligned text into paragraphs plus Markdown tables.
 
@@ -414,7 +544,8 @@ def layout_to_markdown(text: str) -> tuple[str, list[str]]:
     allowing single blank lines between rows, becomes a table.
     """
     text = text.replace("\f", "")
-    lines = [l.rstrip() for l in text.split("\n")]
+    lines = [fix_ltr_runs(l.rstrip()) for l in text.split("\n")]
+
     def blank(l: str) -> bool:
         return not BIDI_CONTROLS_RE.sub("", l).strip()
 
@@ -660,7 +791,10 @@ def convert(data: bytes, file_name: str = "", content_type: str = "", *, ocr_mod
         if ocr_budget is not None and ocr_budget < 1:
             res.warnings.append("OCR budget reached; image not read.")
             return res
-        res.markdown = ocr_bytes(data, languages)
+        read = ocr_bytes(data, languages)
+        res.markdown = read.text
+        res.table_count = len(read.tables)
+        _warn_unsure(res, read.unsure, 1)
         res.ocr_page_count = 1
         res.pages.append({"page": 1, "markdown": res.markdown, "ocr": True})
         return res

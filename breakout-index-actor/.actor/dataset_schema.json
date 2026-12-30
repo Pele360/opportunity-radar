@@ -1,0 +1,34 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "rank": { "type": "integer" },
+      "repo": { "type": "string", "description": "owner/name" },
+      "url": { "type": "string" },
+      "description": { "type": ["string", "null"] },
+      "language": { "type": ["string", "null"] },
+      "topics": { "type": "array" },
+      "hasHomepage": { "type": ["boolean", "null"] },
+      "createdAt": { "type": ["string", "null"] },
+      "score": { "type": "integer", "description": "Breakout score at the latest scan, 0-100." },
+      "stars": { "type": "integer" },
+      "starsPerDay": { "type": ["number", "null"], "description": "Stars divided by days since the repo was created." },
+      "recentStarsPerDay": { "type": ["number", "null"], "description": "Stars gained per day over about the last 7 days of scans; null with only one scan." },
+      "whyItScored": { "type": "array" },
+      "firstSeen": { "type": "string" },
+      "lastSeen": { "type": "string" },
+      "scansSeen": { "type": "integer" },
+      "inLatestScan": { "type": "boolean" }
+    },
+    "required": ["rank", "repo", "url", "score", "stars"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": { "fields": ["rank", "repo", "score", "stars", "starsPerDay", "recentStarsPerDay", "language", "firstSeen", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}
