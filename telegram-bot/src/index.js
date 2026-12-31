@@ -5,7 +5,7 @@ import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON, LANGS, lan
 import { ICON_JPG } from "./icon.js";
 
 // Raise SETUP_V when setup() gains a step: a bot already live then runs setup once more on the next visit of its page.
-const SETUP_V = "3"; // 3: Portuguese command menu and descriptions (31 Dec 2026)
+const SETUP_V = "4"; // 3: Portuguese command menu and descriptions; 4: Indonesian (both 31 Dec 2026)
 const DAY = 86400, MONTH = 2592000, YEAR = 365 * 86400, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
 const now = () => Math.floor(Date.now() / 1000);
@@ -154,6 +154,7 @@ const JOBS = {
   en: ["Translate the text into natural English. Keep names and numbers.", 2200],
   ar: ["Translate the text into natural Modern Standard Arabic. Keep names and numbers.", 2200],
   pt: ["Translate the text into natural Brazilian Portuguese. Keep names and numbers.", 2200],
+  id: ["Translate the text into natural Indonesian (Bahasa Indonesia). Keep names and numbers.", 2200],
 };
 export function parseQuiz(raw) {
   const a = raw.indexOf("["), b = raw.lastIndexOf("]"); if (a < 0 || b < a) return [];
@@ -212,11 +213,12 @@ async function run(env, u, chat, n, need, work, freeOk = true, g = null) {
   } finally { if (note) await tg(env, "deleteMessage", { chat_id: chat, message_id: note.message_id }).catch(() => {}); }
 }
 const userError = (text) => Object.assign(new Error("user"), { userText: text });
-// Portuguese speakers get both "To Portuguese" and "To English": most of what they get is in Portuguese or English,
+// Portuguese and Indonesian speakers get both "To <their language>" and "To English": most of what they get is in Portuguese or English,
 // and telling the two apart from a few words is guesswork. Everyone else gets one button, Arabic ⇄ English.
 const actions = (t, text) => {
   const arabic = /[\u0600-\u06FF]/.test(text);
-  if (t === T.pt) return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: t.b.pt, callback_data: "j:pt" }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }, { text: t.b.en, callback_data: "j:en" }]]);
+  const own = t === T.pt ? "pt" : t === T.id ? "id" : null;
+  if (own) return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: t.b[own], callback_data: "j:" + own }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }, { text: t.b.en, callback_data: "j:en" }]]);
   return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: arabic ? t.b.en : t.b.ar, callback_data: arabic ? "j:en" : "j:ar" }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }]]);
 };
 
@@ -312,11 +314,17 @@ async function onGroup(env, m) {
 // The chat id in a guest message may belong to someone else's chat with the bot, so nothing is ever sent to m.chat.
 export const GUEST_MAX = 3900;
 export function guestCut(text, more) { const s = String(text); return s.length <= GUEST_MAX ? s : s.slice(0, GUEST_MAX - more.length - 3).trimEnd() + "…\n\n" + more; }
-const wantsTranslate = (s) => /translat|ترجم|tradu/i.test(s || "");
+const wantsTranslate = (s) => /translat|ترجم|tradu|terjemah/i.test(s || "");
 // A few very common Portuguese words and letters. Only used to pick the target when a Portuguese speaker asks for a
 // translation in guest mode, where there is no button: Portuguese text → English, anything else → Portuguese.
 export const looksPt = (s) => /[ãõç]|(?<!\p{L})(não|você|para|com|uma|isso|está|também|obrigad[oa])(?!\p{L})/iu.test(s || "");
-export const guestTarget = (lang, s) => /[\u0600-\u06FF]/.test(s) ? (lang === "pt" ? "pt" : "en") : lang === "pt" ? (looksPt(s) ? "en" : "pt") : "ar";
+// The same for Indonesian: very common words only (Indonesian has no special letters).
+export const looksId = (s) => /(?<!\p{L})(yang|tidak|nggak|enggak|aku|kamu|saya|sudah|belum|bisa|dengan|untuk|besok|terima kasih|tolong|sekarang)(?!\p{L})/iu.test(s || "");
+const OWN_GUESS = { pt: looksPt, id: looksId };
+// Arabic text → the reader's own language (English for en/ar readers); their own language → English; anything else →
+// their language (Arabic for en/ar readers).
+export const guestTarget = (lang, s) => { const g = OWN_GUESS[lang];
+  return /[\u0600-\u06FF]/.test(s) ? (g ? lang : "en") : g ? (g(s) ? "en" : lang) : "ar"; };
 async function onGuest(env, m) {
   const q = m.guest_query_id; if (!q || !m.from || m.from.is_bot) return;
   const u = await ensureUser(env, m.from, null, "guest"), t = T[u.lang], name = await getKv(env, "username");
@@ -644,7 +652,7 @@ button.alt{background:var(--card);color:var(--tx)}.small{font-size:14px;color:va
 <script>
 const TX=${safeJson(appTexts(c))};
 const fill=(s,a,b)=>s.replace("{a}",a).replace("{b}",b),$=(i)=>document.getElementById(i),tgw=window.Telegram&&Telegram.WebApp,init=tgw&&tgw.initData;
-const lc=String((tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&tgw.initDataUnsafe.user.language_code)||"").toLowerCase();let L=lc.startsWith("ar")?"ar":lc.startsWith("pt")?"pt":"en";
+const lc=String((tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&tgw.initDataUnsafe.user.language_code)||"").toLowerCase();let L=lc.startsWith("ar")?"ar":lc.startsWith("pt")?"pt":lc.startsWith("id")?"id":"en";
 function lang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}
 async function api(p,b){const r=await fetch("/app/"+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init,...b})});if(!r.ok)throw new Error(r.status);return r.json();}
 function tools(){const ul=$("tools");ul.textContent="";for(const[i,a,b]of TX[L].tools){const li=document.createElement("li"),s=document.createElement("span"),d=document.createElement("div"),t=document.createElement("b"),h=document.createElement("small");s.className="ico";s.textContent=i;t.textContent=a;h.textContent=b;d.append(t,h);li.append(s,d);ul.append(li);}}

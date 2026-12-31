@@ -1,6 +1,6 @@
 # Pocket tools: a paid Telegram bot
 
-One bot, six tools: voice note to text and summary (also recordings sent as files: MP3, M4A, OGG/OPUS, WAV, so a WhatsApp voice note shared into Telegram works too; the bot reads the length from the file and charges the same as a voice note of that length), document summary, translation, writing help, quizzes from notes, reminders. English, Arabic and Brazilian Portuguese (picked from each person's Telegram language; /lang changes it; Portuguese speakers get "To Portuguese" and "To English" buttons). People pay with Telegram Stars inside the chat.
+One bot, six tools: voice note to text and summary (also recordings sent as files: MP3, M4A, OGG/OPUS, WAV, so a WhatsApp voice note shared into Telegram works too; the bot reads the length from the file and charges the same as a voice note of that length), document summary, translation, writing help, quizzes from notes, reminders. English, Arabic, Brazilian Portuguese and Indonesian (picked from each person's Telegram language; /lang changes it, or `/lang id`; Portuguese and Indonesian speakers get "To <their language>" and "To English" buttons; Indonesian texts give reset times in UTC and Jakarta time). People pay with Telegram Stars inside the chat.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Pele360/opportunity-radar/tree/main/telegram-bot)
 
@@ -16,7 +16,7 @@ The bot has a small Mini App at `https://<your worker>.workers.dev/app`: the six
 The bot sets this up by itself in every private chat: a `Tools · الأدوات` button beside the message box opens the page (commands still show when people type `/`). The steps below only add the Apps tab.
 
 1. @BotFather → `/mybots` → your bot → Bot Settings → Configure Mini App → Enable, then send the `/app` address above. (If the words differ, look for "Mini App".)
-2. Optional: in the same place, add the three pictures in [`preview/`](preview/) as media previews (`app-en.png`, `app-ar.png`, `app-pt.png`: English, Arabic, Portuguese).
+2. Optional: in the same place, add the four pictures in [`preview/`](preview/) as media previews (`app-en.png`, `app-ar.png`, `app-pt.png`, `app-id.png`: English, Arabic, Portuguese, Indonesian).
 
 The page only trusts the data Telegram signs (initData, checked with the bot token on the Worker) and sells the same three invoices as the chat (Pro for 30 days, Pro for a year, extra uses), after showing the terms.
 
@@ -53,4 +53,4 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 Telegram ID, counts, payments, language, time zone, the tag of the first tracked link a person used, and pending reminders. Never messages, recordings or files.
 
 Tests: `npm i && npm test` (real D1 database, stand-in Telegram and AI). The AI answers themselves are only tested once the bot is live.
-The Mini App page in a real browser (needs Playwright with Chromium): `node test/app-browser.mjs` (English, Arabic and Portuguese, 390 and 320 px, buy buttons open the same invoices as the chat). `--preview` redraws the three pictures in `preview/` after a text change.
+The Mini App page in a real browser (needs Playwright with Chromium): `node test/app-browser.mjs` (English, Arabic, Portuguese and Indonesian, 390 and 320 px, buy buttons open the same invoices as the chat). `--preview` redraws the four pictures in `preview/` after a text change.
