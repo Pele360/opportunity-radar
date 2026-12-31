@@ -157,7 +157,7 @@ export const POSTS = [
 export const APP = {
   en: {
     title: "Your tools", outside: "Open this page from the bot in Telegram.", wait: "Loading…", failed: "Couldn't load. Close this page and open it again.",
-    free: (left, all) => `Free plan · ${left} of ${all} uses left today`, pro: (d, left) => `Pro until ${d} · ${left} uses left today`, credits: (n) => `Extra uses: ${n}`,
+    free: (left, all) => `Free plan · uses left today: ${left} of ${all}`, pro: (d, left) => `Pro until ${d} · uses left today: ${left}`, credits: (n) => `Extra uses: ${n}`,
     tools: [["🎙", "Voice note → text and summary", "Send or forward it in the chat"], ["📄", "PDF, Word or Excel → summary", "Send the file in the chat"], ["🌍", "Translate Arabic ⇄ English", "Send the text, then tap the button"], ["✍️", "Fix or polish your writing", "Send the text, then tap the button"], ["🧠", "Notes → quiz", "Send a few sentences, then tap Quiz me"], ["⏰", "Reminders", "/remind 20m Call the bank"], ["👥", "In groups", "Reply /text to a voice note"]],
     buyPro: (c) => `⭐ Pro: ${c.proStars} Stars every 30 days · ${en(c.pro, "use")} a day`, buyYear: (c, p) => `📅 Pro for a year: ${c.yearStars} Stars once · ${p}% less · no renewal`, buyPack: (c) => `➕ ${en(c.packUses, "extra use")} for ${c.packStars} Stars · no renewal`,
     agree: "By buying you agree to the terms:", termsBtn: "Read the terms", invite: "🎁 Invite a friend: you both get 5 uses", chat: "💬 Open the chat",
@@ -173,7 +173,7 @@ export const APP = {
   },
   pt: {
     title: "Suas ferramentas", outside: "Abra esta página pelo bot no Telegram.", wait: "Carregando…", failed: "Não foi possível carregar. Feche esta página e abra de novo.",
-    free: (left, all) => `Plano grátis · restam ${left} de ${all} usos hoje`, pro: (d, left) => `Pro até ${d} · restam ${left} usos hoje`, credits: (n) => `Usos extras: ${n}`,
+    free: (left, all) => `Plano grátis · usos restantes hoje: ${left} de ${all}`, pro: (d, left) => `Pro até ${d} · usos restantes hoje: ${left}`, credits: (n) => `Usos extras: ${n}`,
     tools: [["🎙", "Áudio → texto e resumo", "Mande ou encaminhe na conversa"], ["📄", "PDF, Word ou Excel → resumo", "Mande o arquivo na conversa"], ["🌍", "Traduzir para português ou inglês", "Mande o texto e toque no botão"], ["✍️", "Corrigir ou melhorar seu texto", "Mande o texto e toque no botão"], ["🧠", "Anotações → quiz", "Mande algumas frases e toque em Me teste"], ["⏰", "Lembretes", "/remind 20m Ligar para o banco"], ["👥", "Em grupos", "Responda /text a um áudio"]],
     buyPro: (c) => `⭐ Pro: ${c.proStars} Stars a cada 30 dias · ${pn(c.pro, "uso", "usos")} por dia`, buyYear: (c, p) => `📅 Pro por um ano: ${c.yearStars} Stars uma vez · ${p}% a menos · sem renovação`, buyPack: (c) => `➕ ${pn(c.packUses, "uso extra", "usos extras")} por ${c.packStars} Stars · sem renovação`,
     agree: "Ao comprar você aceita os termos:", termsBtn: "Ler os termos", invite: "🎁 Convide um amigo: vocês dois ganham 5 usos", chat: "💬 Abrir a conversa",

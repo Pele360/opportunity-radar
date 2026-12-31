@@ -1,6 +1,6 @@
 // Runs the Mini App page (/app) in a real browser against the real Worker code. node test/app-browser.mjs
 // Needs Playwright with Chromium (not a dependency of the bot, so Cloudflare's install stays small). Skips if it is missing.
-// node test/app-browser.mjs --preview also rewrites the two pictures in preview/.
+// node test/app-browser.mjs --preview also rewrites the three pictures in preview/.
 // Telegram's script is replaced by a stand-in that hands the page signed initData, like Telegram does.
 import http from "node:http"; import { createHmac } from "node:crypto"; import { Miniflare } from "miniflare";
 import bot from "../src/index.js"; import { APP } from "../src/text.js";
@@ -72,8 +72,8 @@ await DB.prepare("UPDATE users SET pro_until=? WHERE id=501").bind(Math.floor(Da
 // narrow phone (320px), Portuguese (the longest button texts): still no sideways scroll
 { const { page } = await open({ id: 505, first_name: "x", language_code: "pt-br" }, 320); const s = await read(page); ok(!s.wide && s.lang === "pt" && s.buy.every((b) => b.includes("Stars")), "pt: no sideways scroll at 320px"); await page.close(); }
 
-// --preview: rewrite preview/app-en.png and app-ar.png (BotFather media previews) from the real page: 2 of 3 uses left, 5 extra uses
-if (process.argv.includes("--preview")) for (const [id, l] of [[601, "en"], [602, "ar"]]) {
+// --preview: rewrite preview/app-en.png, app-ar.png and app-pt.png (BotFather media previews) from the real page: 2 of 3 uses left, 5 extra uses
+if (process.argv.includes("--preview")) for (const [id, l] of [[601, "en"], [602, "ar"], [603, "pt"]]) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   await page.route("https://telegram.org/js/telegram-web-app.js", (rt) => rt.fulfill({ contentType: "text/javascript", body: stub({ id, first_name: "x", language_code: l }) }));
   await page.goto(base + "/app"); await page.waitForSelector("#tools li");
