@@ -38,6 +38,14 @@ async function say(env, chat, text, extra = {}) {
   return last;
 }
 const kb = (rows) => ({ reply_markup: { inline_keyboard: rows } });
+// A note meant for one person in a group (out of uses, too long, how to use /text, "that didn't work") goes as an
+// ephemeral message (Bot API 10.2+): only that person sees it, so the group is not filled with the bot's notices and
+// admins have less reason to remove it. Transcripts stay normal messages, for the whole group. If Telegram refuses the
+// ephemeral form, the note goes into the group as a normal reply, as before; 403 (bot removed) is not retried.
+async function sayOnly(env, chat, user, text, extra = {}) {
+  try { return await tg(env, "sendMessage", { chat_id: chat, text: split(text)[0], link_preview_options: { is_disabled: true }, ephemeral_message_parameters: { receiver_user_id: user }, ...extra }); }
+  catch (e) { if (e instanceof TgError && e.code === 403) throw e; console.error("ephemeral note", e?.message); return say(env, chat, text, extra); }
+}
 
 // ---------- storage ----------
 const SCHEMA = [
@@ -182,22 +190,24 @@ async function transcribe(env, bytes, seconds) {
 }
 
 // Runs one paid or free job: checks room, takes the uses, gives them back if anything fails.
-// In a group (g = { reply: message id }) it answers as a reply, and a "limit reached" message only links to the bot,
+// In a group (g = { reply: message id, user: who asked }) it answers as a reply, its notes go to that person only
+// (sayOnly), and a "limit reached" message only links to the bot,
 // because invoices and buttons belong in the private chat.
 async function run(env, u, chat, n, need, work, freeOk = true, g = null) {
   const t = T[u.lang], c = cfg(env), pro = u.pro_until > now();
   const freeRoom = await room(env, true, need);
   const re = g ? { reply_parameters: { message_id: g.reply, allow_sending_without_reply: true } } : {};
-  if (!(await room(env, false, need))) { await ownerNote(env, "full", "The bot reached today's AI limit. If this happens often, move Cloudflare Workers to the paid plan and raise AI_UNITS_PER_DAY."); return say(env, chat, t.full, re); }
+  const note1 = (text, x = {}) => g ? sayOnly(env, chat, g.user, text, { ...re, ...x }) : say(env, chat, text, { ...re, ...x });
+  if (!(await room(env, false, need))) { await ownerNote(env, "full", "The bot reached today's AI limit. If this happens often, move Cloudflare Workers to the paid plan and raise AI_UNITS_PER_DAY."); return note1(t.full); }
   const ticket = await take(env, u, n, !pro && (!freeOk || !freeRoom));
-  if (!ticket && g) return say(env, chat, pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.gLimit(c), { ...re, ...kb([[{ text: t.b.open, url: `https://t.me/${await getKv(env, "username")}?start=pro` }]]) });
+  if (!ticket && g) return note1(pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.gLimit(c), { ...kb([[{ text: t.b.open, url: `https://t.me/${await getKv(env, "username")}?start=pro` }]]) });
   // The prices and buy buttons come with the "limit reached" message itself: one tap to pay, terms named first.
   if (!ticket) return say(env, chat, `${pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.limit(c)}\n\n${t.buyLine(c, !pro)}`, await buyKb(env, u, !pro));
   let note; if (g) await tg(env, "sendChatAction", { chat_id: chat, action: "typing" }).catch(() => {}); else try { note = await tg(env, "sendMessage", { chat_id: chat, text: t.working }); } catch {}
   try { await work(); await count(env, "uses", n); }
   catch (e) {
     await giveBack(env, u, ticket);
-    if (!(e instanceof TgError && e.code === 403)) { if (!e.userText) console.error("job failed", e?.message); await say(env, chat, e instanceof BotFull ? t.full : e.userText || t.failed, re); }
+    if (!(e instanceof TgError && e.code === 403)) { if (!e.userText) console.error("job failed", e?.message); await note1(e instanceof BotFull ? t.full : e.userText || t.failed); }
   } finally { if (note) await tg(env, "deleteMessage", { chat_id: chat, message_id: note.message_id }).catch(() => {}); }
 }
 const userError = (text) => Object.assign(new Error("user"), { userText: text });
@@ -275,20 +285,21 @@ async function onGroup(env, m) {
   const name = await getKv(env, "username"); if (cmd[2] && cmd[2].toLowerCase() !== String(name).toLowerCase()) return; // meant for another bot
   const u = await ensureUser(env, m.from), t = T[u.lang], chat = m.chat.id, src = m.reply_to_message, d = src && isAudioDoc(src.document) ? src.document : null, v = src && (src.voice || src.audio || src.video_note || d);
   const re = { reply_parameters: { message_id: v ? src.message_id : m.message_id, allow_sending_without_reply: true } };
-  if (!v && src && (src.video || isVideoDoc(src.document))) return say(env, chat, t.video, { reply_parameters: { message_id: src.message_id, allow_sending_without_reply: true } });
-  if (!v) return say(env, chat, t.gHelp(name), re);
-  if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.bigAudio, re);
-  let bytes = null; if (d) { try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return say(env, chat, t.failed, re); } }
+  const only = (text, x = re) => sayOnly(env, chat, m.from.id, text, x); // notes for the person who asked; transcripts below stay public
+  if (!v && src && (src.video || isVideoDoc(src.document))) return only(t.video, { reply_parameters: { message_id: src.message_id, allow_sending_without_reply: true } });
+  if (!v) return only(t.gHelp(name));
+  if ((v.file_size || 0) > MAX_FILE) return only(t.bigAudio);
+  let bytes = null; if (d) { try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return only(t.failed); } }
   const sec = d ? audioSeconds(bytes) : v.duration || 0;
-  if (d && !sec) return say(env, chat, t.noLen, re);
-  if (sec > 900) return say(env, chat, t.long(15), re);
+  if (d && !sec) return only(t.noLen);
+  if (sec > 900) return only(t.long(15));
   const n = Math.max(1, Math.ceil(sec / 180));
   await run(env, u, chat, n, (sec / 60) * 47 + 40, async () => {
     const text = await transcribe(env, bytes || await download(env, v.file_id), sec);
     if (!text) throw userError(t.empty);
     const summary = text.length > 1200 ? await ask(env, ...one("sum", text)).catch(() => "") : "";
     await say(env, chat, summary ? `${t.summary}\n${summary}\n\n${t.transcript}\n${text}` : text, re);
-  }, sec <= 180, { reply: re.reply_parameters.message_id });
+  }, sec <= 180, { reply: re.reply_parameters.message_id, user: m.from.id });
 }
 // Guest mode: someone writes "@bot" in reply to a voice note (or a long text) in any chat the bot is not in, even a
 // private chat between two people. Telegram allows ONE answer there (answerGuestQuery, an inline result), so there is no

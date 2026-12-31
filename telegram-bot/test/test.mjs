@@ -3,11 +3,12 @@ import http from "node:http"; import { createHash } from "node:crypto"; import {
 import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, arN, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
-let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
+let calls = [], fail = {}, failEph = 0, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
   if (q.url.startsWith("/file/")) return r.end(fileBytes);
   const m = q.url.split("/").pop(), body = /^multipart\//.test(q.headers["content-type"] || "") ? { form: b } : b ? JSON.parse(b) : {}; calls.push([m, body]);
   if (fail[m]) { r.statusCode = fail[m]; return r.end(JSON.stringify({ ok: false, error_code: fail[m], description: "test" })); }
+  if (failEph && body.ephemeral_message_parameters) { r.statusCode = failEph; return r.end(JSON.stringify({ ok: false, error_code: failEph, description: "test" })); }
   if (body.text && body.text.length > 4096) { return r.end(JSON.stringify({ ok: false, error_code: 400, description: "too long" })); }
   const res = { getMe: { id: 77, username: "test_bot" }, getUserProfilePhotos: { total_count: photos, photos: [] }, getFile: { file_path: "voice/x.ogg", file_size: 9 }, createInvoiceLink: "https://t.me/$inv", sendMessage: { message_id: ++mid } }[m] ?? true; r.end(JSON.stringify({ ok: true, result: res })); }); }).listen(0);
 const mf = new Miniflare({ modules: true, script: "export default{fetch(){return new Response('')}}", d1Databases: ["DB"] });
@@ -175,6 +176,20 @@ const mem = (id, status) => send({ my_chat_member: { chat: { id: -100, type: "ch
   ai = async () => ({ text: "" }); await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).includes("couldn't find any words") && (await user(42)).used === 1 && last().reply_parameters, "silence is free in groups too");
   await hush(async () => { ai = async () => { throw new Error("boom"); }; await gmsg(42, { text: "/text", reply_to_message: voice() }); }); ok(said(-7).includes("gave your use back") && (await user(42)).used === 1, "failure gives the use back in groups");
   ai = async (m) => m.includes("whisper") ? { text: "نص" } : { response: "R" }; await gmsg(43, { text: "/text", reply_to_message: voice() }, "ar"); ok(said(-7) === "نص", "arabic speaker in group"); await gmsg(43, { text: "/text" }, "ar"); ok(said(-7).includes("رُدّ على رسالة صوتية"), "arabic how to");
+  // notes for one person go as ephemeral messages (Bot API 10.2+); transcripts stay public; refused → normal reply
+  const eph = (b) => b?.ephemeral_message_parameters?.receiver_user_id;
+  ai = async (m) => m.includes("whisper") ? { text: "group words" } : { response: "POINTS" };
+  await gmsg(44, { text: "/text", reply_to_message: voice() }); ok(said(-7) === "group words" && !("ephemeral_message_parameters" in last()), "transcript is for the whole group");
+  await gmsg(44, { text: "/text" }); ok(eph(last()) === 44 && last().chat_id === -7 && last().text.includes("/text@test_bot") && last().reply_parameters.message_id === 50, "how-to only for the person who asked");
+  await gmsg(40, { text: "/text", reply_to_message: voice() }); { const b = last(); ok(eph(b) === 40 && b.text.includes("used your 3 free") && b.reply_markup.inline_keyboard[0][0].url.endsWith("?start=pro") && b.reply_parameters.message_id === 44, "out of uses: only that person sees it, with the bot link"); }
+  await gmsg(44, { text: "/text", reply_to_message: voice(400) }); ok(eph(last()) === 44 && last().text.includes("up to 3 minutes"), "too long for free: only that person");
+  await gmsg(44, { text: "/text", reply_to_message: voice(1000) }); ok(eph(last()) === 44 && said(-7).includes("longer than 15"), "over 15 minutes: only that person");
+  await gmsg(44, { text: "/text", reply_to_message: { message_id: 49, from: from(41), chat: G, video: { file_id: "v", duration: 9, file_size: 9 } } }); ok(eph(last()) === 44 && last().reply_parameters.message_id === 49 && said(-7) === T.en.video, "video note: only that person, under the video");
+  ai = async () => ({ text: "" }); await gmsg(44, { text: "/text", reply_to_message: voice() }); ok(eph(last()) === 44 && said(-7).includes("couldn't find any words") && (await user(44)).used === 1, "silence note: only that person, free");
+  await hush(async () => { ai = async () => { throw new Error("boom"); }; await gmsg(44, { text: "/text", reply_to_message: voice() }); }); ok(eph(last()) === 44 && said(-7).includes("gave your use back") && (await user(44)).used === 1, "failure note: only that person");
+  failEph = 400; await hush(() => gmsg(40, { text: "/text", reply_to_message: voice() })); { const s = calls.filter((c) => c[0] === "sendMessage"); ok(s.length === 2 && eph(s[0][1]) === 40 && !s[1][1].ephemeral_message_parameters && s[1][1].chat_id === -7 && s[1][1].text.includes("used your 3 free") && s[1][1].reply_markup && s[1][1].reply_parameters.message_id === 44, "ephemeral refused → normal reply in the group, as before"); }
+  failEph = 403; await hush(() => gmsg(40, { text: "/text", reply_to_message: voice() })); ok(calls.filter((c) => c[0] === "sendMessage").length === 1, "bot removed (403) → no second try"); failEph = 0;
+  ai = async (m) => m.includes("whisper") ? { text: "group words" } : { response: "POINTS" };
   const add = (was, is, l = "en") => send({ my_chat_member: { chat: G, from: from(40, l), old_chat_member: { status: was }, new_chat_member: { status: is } } });
   await add("left", "member"); ok(said(-7).includes("/text@test_bot") && said(-7).includes("3 free uses"), "hello when added to a group"); await add("member", "administrator"); ok(!calls.length, "no hello when promoted"); await add("member", "left"); ok(!calls.length, "no hello when removed"); await add("kicked", "member", "ar"); ok(said(-7).includes("أهلًا"), "arabic hello");
   await send({ callback_query: { id: "q", from: from(40), data: "pack", message: { message_id: 2, chat: G } } }); ok(!calls.some((c) => c[0] === "sendInvoice"), "no invoice from a group button");
