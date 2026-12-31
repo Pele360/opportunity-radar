@@ -16,9 +16,9 @@ The bot has a small Mini App at `https://<your worker>.workers.dev/app`: the six
 The bot sets this up by itself in every private chat: a `Tools · الأدوات` button beside the message box opens the page (commands still show when people type `/`). The steps below only add the Apps tab.
 
 1. @BotFather → `/mybots` → your bot → Bot Settings → Configure Mini App → Enable, then send the `/app` address above. (If the words differ, look for "Mini App".)
-2. Optional: in the same place, add the two pictures in [`preview/`](preview/) as media previews (English and Arabic).
+2. Optional: in the same place, add the three pictures in [`preview/`](preview/) as media previews (`app-en.png`, `app-ar.png`, `app-pt.png`: English, Arabic, Portuguese).
 
-The page only trusts the data Telegram signs (initData, checked with the bot token on the Worker) and sells the same two invoices as the chat, after showing the terms.
+The page only trusts the data Telegram signs (initData, checked with the bot token on the Worker) and sells the same three invoices as the chat (Pro for 30 days, Pro for a year, extra uses), after showing the terms.
 
 ## Prices (change them in `wrangler.jsonc`)
 Free: 3 uses a day. Pro: 250 Stars every 30 days, 40 uses a day. Pro for a year: 2,000 Stars in one payment, no renewal (33% less than 12 months; offered only to people without Pro, so nobody pays for a year on top of a running monthly renewal). Extra: 40 uses for 100 Stars.
@@ -53,4 +53,4 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 Telegram ID, counts, payments, language, time zone, the tag of the first tracked link a person used, and pending reminders. Never messages, recordings or files.
 
 Tests: `npm i && npm test` (real D1 database, stand-in Telegram and AI). The AI answers themselves are only tested once the bot is live.
-The Mini App page in a real browser (needs Playwright with Chromium): `node test/app-browser.mjs` (EN + AR, 390 and 320 px, buy buttons open the same invoices as the chat). `--preview` redraws the two pictures in `preview/` after a text change.
+The Mini App page in a real browser (needs Playwright with Chromium): `node test/app-browser.mjs` (English, Arabic and Portuguese, 390 and 320 px, buy buttons open the same invoices as the chat). `--preview` redraws the three pictures in `preview/` after a text change.
