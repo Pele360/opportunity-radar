@@ -1,7 +1,7 @@
 // Pocket tools for Telegram: six small paid tools in one bot, paid with Telegram Stars.
 // Runs on Cloudflare Workers + D1 + Workers AI. The only secret is BOT_TOKEN.
 import { Buffer } from "node:buffer";
-import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON, LANGS, langOf, tzOf } from "./text.js";
+import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON, LANGS, LANG_NAMES, langFrom, langOf, tzOf } from "./text.js";
 import { ICON_JPG } from "./icon.js";
 
 // Raise SETUP_V when setup() gains a step: a bot already live then runs setup once more on the next visit of its page.
@@ -212,6 +212,9 @@ async function run(env, u, chat, n, need, work, freeOk = true, g = null) {
     if (!(e instanceof TgError && e.code === 403)) { if (!e.userText) console.error("job failed", e?.message); await note1(e instanceof BotFull ? t.full : e.userText || t.failed); }
   } finally { if (note) await tg(env, "deleteMessage", { chat_id: chat, message_id: note.message_id }).catch(() => {}); }
 }
+// The language picker: two rows of two, each name in its own language, the current one ticked.
+const langKb = (cur) => kb(LANGS.filter((_, i) => i % 2 === 0).map((_, i) => LANGS.slice(2 * i, 2 * i + 2)).map((r) => r.map((l) => ({ text: (l === cur ? "✓ " : "") + LANG_NAMES[l], callback_data: "l:" + l }))));
+const setLang = async (env, u, chat, l) => { await env.DB.prepare("UPDATE users SET lang=? WHERE id=?").bind(l, u.id).run(); return say(env, chat, T[l].lang); };
 const userError = (text) => Object.assign(new Error("user"), { userText: text });
 // Portuguese and Indonesian speakers get both "To <their language>" and "To English": most of what they get is in Portuguese or English,
 // and telling the two apart from a few words is guesswork. Everyone else gets one button, Arabic ⇄ English.
@@ -542,7 +545,8 @@ async function onMessage(env, m) {
       case "remind": return addReminder(env, u, chat, arg);
       case "reminders": { const { results } = await env.DB.prepare("SELECT * FROM reminders WHERE user=? ORDER BY due LIMIT 50").bind(u.id).all(); return results.length ? say(env, chat, t.remindDel, kb(results.map((r) => [{ text: `🗑 ${at(r.due, u.tz)}${r.daily ? " ↻" : ""} ${r.text}`.slice(0, 60), callback_data: "d:" + r.id }]))) : say(env, chat, t.remindNone + "\n\n" + t.remindHelp); }
       case "tz": { const z = parseTz(latin(arg)); if (z === null) return say(env, chat, t.tzBad); await env.DB.prepare("UPDATE users SET tz=? WHERE id=?").bind(z, u.id).run(); return say(env, chat, t.tzOk(tzText(z))); }
-      case "lang": { const want = arg.toLowerCase().slice(0, 2), l = LANGS.includes(want) ? want : LANGS[(LANGS.indexOf(u.lang) + 1) % LANGS.length]; /* /lang pt, or the next one */ await env.DB.prepare("UPDATE users SET lang=? WHERE id=?").bind(l, u.id).run(); return say(env, chat, T[l].lang); }
+      case "lang": { const l = langFrom(arg); /* /lang pt, /lang Indonesia, /lang عربي; anything else → the four buttons */
+        if (!l) return say(env, chat, t.langPick, langKb(u.lang)); return setLang(env, u, chat, l); }
       case "terms": return say(env, chat, t.terms);
       case "privacy": return say(env, chat, t.privacy);
       case "paysupport": case "support": if (!arg) return say(env, chat, t.support); await ownerNote(env, null, `💬 Support #${u.id}\n${arg.slice(0, 1500)}\n\nReply to this message to answer.`); return say(env, chat, t.supportOk);
@@ -568,6 +572,7 @@ async function onButton(env, q) {
   if (d === "pro") return offer(env, u, chat);
   if (d === "pack") return tg(env, "sendInvoice", { chat_id: chat, title: t.packTitle(c), description: t.packDesc, payload: "pack:" + c.packUses, currency: "XTR", prices: [{ label: t.packTitle(c), amount: c.packStars }] });
   if (d === "share") return say(env, chat, t.share(`https://t.me/${await getKv(env, "username")}?start=r${u.id}`));
+  if (d.startsWith("l:")) return LANGS.includes(d.slice(2)) ? setLang(env, u, chat, d.slice(2)) : undefined;
   if (d.startsWith("d:")) { await env.DB.prepare("DELETE FROM reminders WHERE id=? AND user=?").bind(Number(d.slice(2)) || 0, u.id).run(); return say(env, chat, t.deleted); }
   // "What should I do with this?" is a reply to the person's text; every other message with buttons is the text itself.
   if (d.startsWith("j:")) return onJob(env, u, chat, d.slice(2), q.message.reply_to_message ? q.message.reply_to_message.text : q.message.text);

@@ -1,6 +1,6 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { looksPt, looksId, guestTarget, split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { LANGS, langOf, tzOf, T, arN, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+import bot, { looksPt, looksId, guestTarget, split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { LANGS, LANG_NAMES, langFrom, langOf, tzOf, T, arN, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
 let calls = [], fail = {}, failEph = 0, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
@@ -345,11 +345,22 @@ ok(srcTag("s_tapps") === "tapps" && srcTag("s_AD-1") === "ad-1" && srcTag("s_") 
   await msg(401, { text: "some text" }); ok(!calls.at(-1)[1].reply_markup.inline_keyboard.flat().some((b) => b.callback_data === "j:pt"), "English speakers keep the old buttons");
   ai = async (m, i) => { seen = i; return { response: "RESULT" }; };
   await cb(400, "j:pt", { text: "Hello" }); ok(/Brazilian Portuguese/.test(seen.messages[0].content) && seen.messages[1].content === "Hello" && said().includes("RESULT"), "to Portuguese job");
-  await msg(400, { text: "/lang" }); ok(said() === T.id.lang && (await user(400)).lang === "id", "/lang moves on: Portuguese → Indonesian");
-  await msg(400, { text: "/lang" }); ok(said() === T.en.lang && (await user(400)).lang === "en", "/lang: Indonesian → English");
-  await msg(400, { text: "/lang" }); ok((await user(400)).lang === "ar", "/lang: English → Arabic");
-  await msg(400, { text: "/lang pt" }); ok(said() === T.pt.lang && (await user(400)).lang === "pt", "/lang pt sets Portuguese at once");
-  await msg(400, { text: "/lang xx" }); ok((await user(400)).lang === "id", "/lang with an unknown code moves on (Portuguese → Indonesian)"); await msg(400, { text: "/lang pt" });
+  // /lang (31 Dec 2026, 18:3x): no code → four buttons, each name in its own language, the current one ticked; names work too
+  await msg(400, { text: "/lang" }); { const m = calls.at(-1)[1], kbd = m.reply_markup?.inline_keyboard || [];
+    ok(m.text === T.pt.langPick && kbd.length === 2 && kbd.every((r) => r.length === 2) && kbd.flat().map((b) => b.callback_data).join() === "l:en,l:ar,l:pt,l:id" && kbd.flat().map((b) => b.text).join() === "English,العربية,✓ Português,Indonesia" && (await user(400)).lang === "pt", "/lang alone: picker in four languages, Portuguese ticked, nothing changed"); }
+  await cb(400, "l:id"); ok(said() === T.id.lang && (await user(400)).lang === "id", "picker button sets Indonesian");
+  await cb(400, "l:xx"); ok(!calls.some((x) => x[0] === "sendMessage") && (await user(400)).lang === "id", "unknown picker button does nothing");
+  await msg(400, { text: "/lang" }); ok(calls.at(-1)[1].text === T.id.langPick && calls.at(-1)[1].reply_markup.inline_keyboard.flat().find((b) => b.callback_data === "l:id").text === "✓ Indonesia", "picker in Indonesian, Indonesia ticked");
+  await msg(400, { text: "/lang xx" }); ok(calls.at(-1)[1].text === T.id.langPick && (await user(400)).lang === "id", "/lang with an unknown word shows the picker, changes nothing");
+  await msg(400, { text: "/lang English" }); ok(said() === T.en.lang && (await user(400)).lang === "en", "/lang English");
+  await msg(400, { text: "/lang عربي" }); ok((await user(400)).lang === "ar", "/lang عربي");
+  await msg(400, { text: "/lang Indonesia" }); ok((await user(400)).lang === "id", "/lang Indonesia (was: jumped to the next language)");
+  await msg(400, { text: "/lang português" }); ok((await user(400)).lang === "pt", "/lang português");
+  await msg(400, { text: "/lang pt-BR" }); ok((await user(400)).lang === "pt", "/lang pt-BR");
+  ok(langFrom("PORTUGUÊS") === "pt" && langFrom("inglês") === "en" && langFrom("Inggris") === "en" && langFrom("Bahasa  Indonesia") === "id" && langFrom("in") === "id" && langFrom("الإندونيسية") === "id" && langFrom("الإنجليزية") === "en" && langFrom("árabe") === "ar" && langFrom("البرتغالية") === "pt" && langFrom("en_US") === "en"
+    && langFrom("") === null && langFrom("es") === null && langFrom("french") === null && langFrom("english please") === null, "language names and codes in every bot language");
+  ok(LANGS.every((l) => LANG_NAMES[l] && typeof T[l].langPick === "string" && T[l].langPick.length > 3), "every language has a name and a picker line");
+  await msg(400, { text: "/lang pt" });
   ok(looksPt("Olá, você está bem?") && looksPt("não sei") && !looksPt("Hello, how are you?") && !looksPt("") , "Portuguese guess");
   ok(guestTarget("pt", "Você vem amanhã?") === "en" && guestTarget("pt", "See you tomorrow") === "pt" && guestTarget("pt", "مرحبا") === "pt" && guestTarget("en", "مرحبا") === "en" && guestTarget("ar", "hello") === "ar" && guestTarget("en", "hello") === "ar", "guest translation target per language");
   const PC = { id: 402, type: "private" }, long = (x) => ({ message_id: 7, from: from(403), chat: PC, text: x.repeat(12) });

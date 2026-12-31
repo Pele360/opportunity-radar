@@ -18,6 +18,19 @@ export const langOf = (code) => { const c = String(code || "").toLowerCase(); re
 // First guess at the time zone, in minutes (people fix it with /tz): Arabic → Riyadh +3, Brazilian Portuguese → Brasília −3,
 // Indonesian → Jakarta +7 (WIB, where most Indonesians live).
 export const tzOf = (code) => { const c = String(code || "").toLowerCase(); return c.startsWith("ar") ? 180 : c === "pt-br" ? -180 : c.startsWith("id") ? 420 : 0; };
+// /lang takes a code ("pt", "pt-br", "id") or a language's name in any of the bot's languages ("Indonesia", "português",
+// "عربي"); accents and Arabic hamza/harakat are ignored. Anything else → null, and the bot shows the four buttons.
+export const LANG_NAMES = { en: "English", ar: "العربية", pt: "Português", id: "Indonesia" };
+const NAMES = {
+  en: ["english", "ingles", "inggris", "انجليزي", "الانجليزية", "انجليزية"],
+  ar: ["arabic", "arabe", "arab", "عربي", "العربية", "عربية"],
+  pt: ["portuguese", "portugues", "portugis", "brasil", "brazil", "برتغالي", "البرتغالية", "برتغالية"],
+  id: ["in", "indonesian", "indonesia", "indonesio", "bahasa", "bahasa indonesia", "اندونيسي", "الاندونيسية", "اندونيسية"],
+};
+const plain = (s) => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/\u0640/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+export const langFrom = (arg) => { const a = plain(arg); if (!a) return null;
+  const code = /^([a-z]{2})(?:[-_][a-z]{2,4})?$/.exec(a)?.[1]; if (code && LANGS.includes(code)) return code;
+  for (const l of LANGS) if (NAMES[l].includes(a)) return l; return null; };
 export const T = {
   en: {
     hello: (c, b) => `Hi! Send me a voice note, a document or some text, and I'll do the work.\n\n🎙 Voice note → text and summary\n📄 PDF, Word or Excel → summary\n🌍 Translate\n✍️ Fix or polish your writing\n🧠 Turn notes into a quiz\n⏰ Reminders\n\nYou get ${en(c.free, "free use")} a day.${b ? `\n\n💬 In any chat, even with a friend: reply to a voice note with @${b} and I'll write it out right there.` : ""}`,
@@ -50,7 +63,7 @@ export const T = {
     guestHelp: (b) => `In any chat, reply to a voice note (or a long message) with @${b} and I'll write it out right there. Add "translate" to translate a message instead of summing it up.`,
     guestMore: (b) => `(Cut here: Telegram allows one message. Send the recording to @${b} for all of it.)`,
     gLimit: (c) => `You've used your ${en(c.free, "free use")} for today. Open the bot to get more, or try again after 00:00 UTC.`,
-    forgot: "Your data is deleted. Payment records are kept.", forgetPro: "Deleting your data also removes your Pro and extra uses. To go ahead, send: /forget yes", lang: "Language set to English.",
+    forgot: "Your data is deleted. Payment records are kept.", forgetPro: "Deleting your data also removes your Pro and extra uses. To go ahead, send: /forget yes", lang: "Language set to English.", langPick: "Choose a language:",
   },
   ar: {
     hello: (c, b) => `أهلًا! أرسل رسالة صوتية أو ملفًا أو نصًا، وأنا أتولى الباقي.\n\n🎙 رسالة صوتية ← نص وملخص\n📄 PDF أو Word أو Excel ← ملخص\n🌍 ترجمة\n✍️ تصحيح الكتابة وتحسينها\n🧠 تحويل الملاحظات إلى اختبار\n⏰ تذكيرات\n\nلك ${au(c.free)} مجانًا كل يوم.${b ? `\n\n💬 في أي محادثة، حتى مع صديق: رُدّ على رسالة صوتية بكتابة @${b} وسأكتبها لك في المكان نفسه.` : ""}`,
@@ -83,7 +96,7 @@ export const T = {
     guestHelp: (b) => `في أي محادثة، رُدّ على رسالة صوتية (أو رسالة طويلة) بكتابة @${b} وسأكتبها لك في المكان نفسه. أضف كلمة "ترجم" لترجمة الرسالة بدل تلخيصها.`,
     guestMore: (b) => `(توقف النص هنا: يسمح تيليجرام برسالة واحدة. أرسل التسجيل إلى @${b} لتحصل عليه كاملًا.)`,
     gLimit: (c) => `انتهت استخداماتك المجانية اليوم (${c.free}). افتح البوت للحصول على المزيد، أو حاول بعد الساعة 00:00 بتوقيت UTC.`,
-    forgot: "حُذفت بياناتك. يبقى سجل المدفوعات فقط.", forgetPro: "حذف بياناتك يلغي برو والاستخدامات الإضافية أيضًا. للمتابعة أرسل: /forget yes", lang: "تم ضبط اللغة على العربية.",
+    forgot: "حُذفت بياناتك. يبقى سجل المدفوعات فقط.", forgetPro: "حذف بياناتك يلغي برو والاستخدامات الإضافية أيضًا. للمتابعة أرسل: /forget yes", lang: "تم ضبط اللغة على العربية.", langPick: "اختر اللغة:",
   },
   // Brazilian Portuguese (31 Dec 2026): Telegram itself transcribes only 2 voice notes a week on the free plan
   // (tecnoblog.net), and Brazilian guides for Telegram voice-to-text are many (studio repo PRICING_RESEARCH.md).
@@ -118,7 +131,7 @@ export const T = {
     guestHelp: (b) => `Em qualquer conversa, responda a um áudio (ou a uma mensagem longa) com @${b} e eu escrevo ali mesmo. Acrescente "traduzir" para traduzir a mensagem em vez de resumir.`,
     guestMore: (b) => `(Cortado aqui: o Telegram permite uma mensagem. Mande a gravação para @${b} para ter tudo.)`,
     gLimit: (c) => `Você já usou ${pn(c.free, "uso grátis", "usos grátis")} de hoje. Abra o bot para ter mais, ou tente de novo depois das 00:00 UTC.`,
-    forgot: "Seus dados foram apagados. Os registros de pagamento ficam.", forgetPro: "Apagar seus dados também remove seu Pro e seus usos extras. Para continuar, mande: /forget yes", lang: "Idioma: português.",
+    forgot: "Seus dados foram apagados. Os registros de pagamento ficam.", forgetPro: "Apagar seus dados também remove seu Pro e seus usos extras. Para continuar, mande: /forget yes", lang: "Idioma: português.", langPick: "Escolha o idioma:",
   },
   // Indonesian (31 Dec 2026, evening): Telegram's free plan transcribes only a few voice notes, and Indonesian guides
   // for Telegram voice-to-text are many (transkriptor.com/id, screenapp.io/id, vomo.ai/id; studio repo PRICING_RESEARCH.md).
@@ -154,7 +167,7 @@ export const T = {
     guestHelp: (b) => `Di chat mana pun, balas voice note (atau pesan panjang) dengan @${b} dan aku tuliskan di situ juga. Tambahkan "terjemahkan" untuk menerjemahkan pesannya, bukan meringkas.`,
     guestMore: (b) => `(Terpotong di sini: Telegram hanya mengizinkan satu pesan. Kirim rekamannya ke @${b} untuk versi lengkap.)`,
     gLimit: (c) => `Jatah ${c.free} kali pakai gratis hari ini sudah habis. Buka bot untuk tambahan, atau coba lagi setelah pukul 00:00 UTC (07:00 WIB).`,
-    forgot: "Datamu sudah dihapus. Catatan pembayaran tetap disimpan.", forgetPro: "Menghapus datamu juga menghapus Pro dan kali pakai tambahanmu. Untuk lanjut, kirim: /forget yes", lang: "Bahasa: Indonesia.",
+    forgot: "Datamu sudah dihapus. Catatan pembayaran tetap disimpan.", forgetPro: "Menghapus datamu juga menghapus Pro dan kali pakai tambahanmu. Untuk lanjut, kirim: /forget yes", lang: "Bahasa: Indonesia.", langPick: "Pilih bahasa:",
   },
 };
 export const COMMANDS = {
