@@ -1,11 +1,11 @@
 // Pocket tools for Telegram: six small paid tools in one bot, paid with Telegram Stars.
 // Runs on Cloudflare Workers + D1 + Workers AI. The only secret is BOT_TOKEN.
 import { Buffer } from "node:buffer";
-import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON } from "./text.js";
+import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON, LANGS, langOf, tzOf } from "./text.js";
 import { ICON_JPG } from "./icon.js";
 
 // Raise SETUP_V when setup() gains a step: a bot already live then runs setup once more on the next visit of its page.
-const SETUP_V = "2";
+const SETUP_V = "3"; // 3: Portuguese command menu and descriptions (31 Dec 2026)
 const DAY = 86400, MONTH = 2592000, YEAR = 365 * 86400, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
 const now = () => Math.floor(Date.now() / 1000);
@@ -90,8 +90,8 @@ async function setup(env, origin) {
   await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
   const me = await tg(env, "getMe"), url = origin + "/tg";
   await tg(env, "setWebhook", { url, secret_token: await secretFor(env), allowed_updates: ["message", "callback_query", "pre_checkout_query", "my_chat_member", "guest_message"], max_connections: 20 });
-  for (const l of ["en", "ar"]) {
-    const code = l === "ar" ? { language_code: "ar" } : {};
+  for (const l of LANGS) {
+    const code = l === "en" ? {} : { language_code: l };
     await tg(env, "setMyCommands", { commands: COMMANDS[l].map(([command, description]) => ({ command, description })), scope: { type: "all_private_chats" }, ...code });
     await tg(env, "setMyCommands", { commands: GROUP_COMMANDS[l].map(([command, description]) => ({ command, description })), scope: { type: "all_group_chats" }, ...code });
     await tg(env, "setMyShortDescription", { short_description: ABOUT[l][0], ...code });
@@ -153,6 +153,7 @@ const JOBS = {
   formal: ["Rewrite the text as a clear, polite, formal message. Keep every fact, name and number. " + SAME, 1800],
   en: ["Translate the text into natural English. Keep names and numbers.", 2200],
   ar: ["Translate the text into natural Modern Standard Arabic. Keep names and numbers.", 2200],
+  pt: ["Translate the text into natural Brazilian Portuguese. Keep names and numbers.", 2200],
 };
 export function parseQuiz(raw) {
   const a = raw.indexOf("["), b = raw.lastIndexOf("]"); if (a < 0 || b < a) return [];
@@ -211,8 +212,11 @@ async function run(env, u, chat, n, need, work, freeOk = true, g = null) {
   } finally { if (note) await tg(env, "deleteMessage", { chat_id: chat, message_id: note.message_id }).catch(() => {}); }
 }
 const userError = (text) => Object.assign(new Error("user"), { userText: text });
+// Portuguese speakers get both "To Portuguese" and "To English": most of what they get is in Portuguese or English,
+// and telling the two apart from a few words is guesswork. Everyone else gets one button, Arabic ⇄ English.
 const actions = (t, text) => {
   const arabic = /[\u0600-\u06FF]/.test(text);
+  if (t === T.pt) return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: t.b.pt, callback_data: "j:pt" }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }, { text: t.b.en, callback_data: "j:en" }]]);
   return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: arabic ? t.b.en : t.b.ar, callback_data: arabic ? "j:en" : "j:ar" }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }]]);
 };
 
@@ -308,7 +312,11 @@ async function onGroup(env, m) {
 // The chat id in a guest message may belong to someone else's chat with the bot, so nothing is ever sent to m.chat.
 export const GUEST_MAX = 3900;
 export function guestCut(text, more) { const s = String(text); return s.length <= GUEST_MAX ? s : s.slice(0, GUEST_MAX - more.length - 3).trimEnd() + "…\n\n" + more; }
-const wantsTranslate = (s) => /translat|ترجم/i.test(s || "");
+const wantsTranslate = (s) => /translat|ترجم|tradu/i.test(s || "");
+// A few very common Portuguese words and letters. Only used to pick the target when a Portuguese speaker asks for a
+// translation in guest mode, where there is no button: Portuguese text → English, anything else → Portuguese.
+export const looksPt = (s) => /[ãõç]|(?<!\p{L})(não|você|para|com|uma|isso|está|também|obrigad[oa])(?!\p{L})/iu.test(s || "");
+export const guestTarget = (lang, s) => /[\u0600-\u06FF]/.test(s) ? (lang === "pt" ? "pt" : "en") : lang === "pt" ? (looksPt(s) ? "en" : "pt") : "ar";
 async function onGuest(env, m) {
   const q = m.guest_query_id; if (!q || !m.from || m.from.is_bot) return;
   const u = await ensureUser(env, m.from, null, "guest"), t = T[u.lang], name = await getKv(env, "username");
@@ -320,7 +328,7 @@ async function onGuest(env, m) {
   if (!v) {
     if (src && (src.video || isVideoDoc(src.document))) return reply(t.video);
     if (words.length < 120) return reply(t.guestHelp(name));
-    const job = wantsTranslate(m.text) ? (/[\u0600-\u06FF]/.test(words) ? "en" : "ar") : "sum";
+    const job = wantsTranslate(m.text) ? guestTarget(u.lang, words) : "sum";
     return guestJob(env, u, 1, 70, true, () => ask(env, ...one(job, words)), reply, open);
   }
   if ((v.file_size || 0) > MAX_FILE) return reply(t.bigAudio);
@@ -349,7 +357,7 @@ async function guestJob(env, u, n, need, freeOk, work, reply, open) {
 async function onGroupMember(env, m) {
   const was = m.old_chat_member?.status, is = m.new_chat_member?.status, inNow = ["member", "administrator"].includes(is);
   if (!inNow || ["member", "administrator", "creator"].includes(was) || !m.from) return; // only when the bot is first added
-  const lang = (m.from.language_code || "").startsWith("ar") ? "ar" : "en";
+  const lang = langOf(m.from.language_code);
   await say(env, m.chat.id, T[lang].gHello(await getKv(env, "username"), cfg(env))).catch((e) => console.error("group hello", e.message));
 }
 
@@ -484,8 +492,8 @@ async function sendReminders(env) {
 // ---------- messages ----------
 async function ensureUser(env, from, ref, src) {
   let u = await getUser(env, from.id); if (u) return u;
-  const lang = (from.language_code || "").startsWith("ar") ? "ar" : "en";
-  const r = await env.DB.prepare("INSERT INTO users(id,lang,tz,created) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(from.id, lang, lang === "ar" ? 180 : 0, now()).run();
+  const lang = langOf(from.language_code);
+  const r = await env.DB.prepare("INSERT INTO users(id,lang,tz,created) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(from.id, lang, tzOf(from.language_code), now()).run();
   if (r.meta.changes) {
     await count(env, "new");
     if (src) await env.DB.prepare("INSERT INTO sources(user,src) VALUES(?,?) ON CONFLICT(user) DO NOTHING").bind(from.id, src).run();
@@ -526,7 +534,7 @@ async function onMessage(env, m) {
       case "remind": return addReminder(env, u, chat, arg);
       case "reminders": { const { results } = await env.DB.prepare("SELECT * FROM reminders WHERE user=? ORDER BY due LIMIT 50").bind(u.id).all(); return results.length ? say(env, chat, t.remindDel, kb(results.map((r) => [{ text: `🗑 ${at(r.due, u.tz)}${r.daily ? " ↻" : ""} ${r.text}`.slice(0, 60), callback_data: "d:" + r.id }]))) : say(env, chat, t.remindNone + "\n\n" + t.remindHelp); }
       case "tz": { const z = parseTz(latin(arg)); if (z === null) return say(env, chat, t.tzBad); await env.DB.prepare("UPDATE users SET tz=? WHERE id=?").bind(z, u.id).run(); return say(env, chat, t.tzOk(tzText(z))); }
-      case "lang": { const l = u.lang === "ar" ? "en" : "ar"; await env.DB.prepare("UPDATE users SET lang=? WHERE id=?").bind(l, u.id).run(); return say(env, chat, T[l].lang); }
+      case "lang": { const want = arg.toLowerCase().slice(0, 2), l = LANGS.includes(want) ? want : LANGS[(LANGS.indexOf(u.lang) + 1) % LANGS.length]; /* /lang pt, or the next one */ await env.DB.prepare("UPDATE users SET lang=? WHERE id=?").bind(l, u.id).run(); return say(env, chat, T[l].lang); }
       case "terms": return say(env, chat, t.terms);
       case "privacy": return say(env, chat, t.privacy);
       case "paysupport": case "support": if (!arg) return say(env, chat, t.support); await ownerNote(env, null, `💬 Support #${u.id}\n${arg.slice(0, 1500)}\n\nReply to this message to answer.`); return say(env, chat, t.supportOk);
@@ -621,7 +629,7 @@ async function appApi(req, env, kind) {
 // Static page; texts come from text.js, and the script writes them with textContent only.
 const safeJson = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 // Sentences with numbers are filled in here with {a} and {b} markers, so the page needs no code from text.js.
-const appTexts = (c) => Object.fromEntries(["en", "ar"].map((l) => { const a = APP[l];
+const appTexts = (c) => Object.fromEntries(LANGS.map((l) => { const a = APP[l];
   return [l, { ...a, free: a.free("{a}", "{b}"), pro: a.pro("{a}", "{b}"), credits: a.credits("{a}"), buyPro: a.buyPro(c), buyYear: a.buyYear(c, yearSave(c)), buyPack: a.buyPack(c), terms: T[l].terms, privacy: T[l].privacy }]; }));
 export function appPage(c) {
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Pocket tools</title>
@@ -636,7 +644,7 @@ button.alt{background:var(--card);color:var(--tx)}.small{font-size:14px;color:va
 <script>
 const TX=${safeJson(appTexts(c))};
 const fill=(s,a,b)=>s.replace("{a}",a).replace("{b}",b),$=(i)=>document.getElementById(i),tgw=window.Telegram&&Telegram.WebApp,init=tgw&&tgw.initData;
-let L=(tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&String(tgw.initDataUnsafe.user.language_code||"").startsWith("ar"))?"ar":"en";
+const lc=String((tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&tgw.initDataUnsafe.user.language_code)||"").toLowerCase();let L=lc.startsWith("ar")?"ar":lc.startsWith("pt")?"pt":"en";
 function lang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}
 async function api(p,b){const r=await fetch("/app/"+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init,...b})});if(!r.ok)throw new Error(r.status);return r.json();}
 function tools(){const ul=$("tools");ul.textContent="";for(const[i,a,b]of TX[L].tools){const li=document.createElement("li"),s=document.createElement("span"),d=document.createElement("div"),t=document.createElement("b"),h=document.createElement("small");s.className="ico";s.textContent=i;t.textContent=a;h.textContent=b;d.append(t,h);li.append(s,d);ul.append(li);}}

@@ -1,6 +1,6 @@
 # Pocket tools: a paid Telegram bot
 
-One bot, six tools: voice note to text and summary (also recordings sent as files: MP3, M4A, OGG/OPUS, WAV, so a WhatsApp voice note shared into Telegram works too; the bot reads the length from the file and charges the same as a voice note of that length), document summary, translation, writing help, quizzes from notes, reminders. English and Arabic. People pay with Telegram Stars inside the chat.
+One bot, six tools: voice note to text and summary (also recordings sent as files: MP3, M4A, OGG/OPUS, WAV, so a WhatsApp voice note shared into Telegram works too; the bot reads the length from the file and charges the same as a voice note of that length), document summary, translation, writing help, quizzes from notes, reminders. English, Arabic and Brazilian Portuguese (picked from each person's Telegram language; /lang changes it; Portuguese speakers get "To Portuguese" and "To English" buttons). People pay with Telegram Stars inside the chat.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Pele360/opportunity-radar/tree/main/telegram-bot)
 
