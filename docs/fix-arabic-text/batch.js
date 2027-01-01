@@ -1,5 +1,5 @@
 // Card 4 of the free "Fix garbled Arabic text" page: fix many files at once and download one ZIP
-// (fixed files as UTF-8 with BOM + fix-report.csv). Free: 3 files per batch; Pele360 Pro: 500.
+// (fixed files as UTF-8 with BOM + fix-report.csv). Free: 3 files per batch; Sanadium Pro: 500.
 // Each file gets exactly what cards 2 and 3 give for one file (same functions), so the free single-file
 // cards stay free and unlimited. Runs on the visitor's device; nothing is uploaded.
 // Pure parts (names, checks, batch, report) are tested in Node: node tools/fix-arabic-text/batch-test.mjs
@@ -88,7 +88,7 @@
         limited = true; counts.skipped++;
         row.status = "not processed";
         row.note = limit === PRO_LIMIT ? "Pro fixes up to " + fmt(PRO_LIMIT) + " files per batch: run the rest as a new batch."
-          : "The free version fixes " + FREE_LIMIT + " files per batch (Pele360 Pro: " + fmt(PRO_LIMIT) + "). Each file also works one at a time in card 2 or 3.";
+          : "The free version fixes " + FREE_LIMIT + " files per batch (Sanadium Pro: " + fmt(PRO_LIMIT) + "). Each file also works one at a time in card 2 or 3.";
         rows.push(row); return;
       }
       if (total + file.bytes.length > MAX_TOTAL_BYTES) {
@@ -138,7 +138,7 @@
     var picked = [];
     function limitText() {
       $("batchLimit").textContent = isPro() ? "Pro is on: up to " + fmt(PRO_LIMIT) + " files per batch."
-        : "Free: " + FREE_LIMIT + " files per batch. Pele360 Pro: up to " + fmt(PRO_LIMIT) + ". One file at a time in cards 2 and 3 is always free.";
+        : "Free: " + FREE_LIMIT + " files per batch. Sanadium Pro: up to " + fmt(PRO_LIMIT) + ". One file at a time in cards 2 and 3 is always free.";
     }
     function syncOrder() { $("batchOrderWrap").hidden = $("batchMode").value !== "pdf"; }
     $("batchFiles").addEventListener("change", function () {
@@ -169,7 +169,7 @@
           fmt(c.fixed) + " repaired · " + fmt(c.same) + " re-saved without repairs" + (c.error ? " · " + fmt(c.error) + " could not be read" : "") +
           (c.skipped ? " · " + fmt(c.skipped) + " not processed" : "") + ". fix-report.csv in the ZIP lists every file.</p>";
         if (res.limited) h += "<p class='pro-bad'>" + esc(isPro() ? "Pro fixes up to " + fmt(PRO_LIMIT) + " files per batch. Run the rest as a new batch."
-          : "The free version fixes " + FREE_LIMIT + " files per batch. Pele360 Pro fixes up to " + fmt(PRO_LIMIT) + " (see below), or fix the others one at a time in card 2 or 3.") + "</p>";
+          : "The free version fixes " + FREE_LIMIT + " files per batch. Sanadium Pro fixes up to " + fmt(PRO_LIMIT) + " (see below), or fix the others one at a time in card 2 or 3.") + "</p>";
         h += "<div class='tablewrap'><table><thead><tr><th>File</th><th>Result</th><th>Notes</th></tr></thead><tbody>" +
           res.rows.slice(0, 50).map(function (r) {
             return "<tr><td dir='auto'>" + esc(r.file) + "</td><td>" + esc(r.status) + (r.readAs ? " <span class='muted'>(read as " + esc(r.readAs) + ")</span>" : "") +

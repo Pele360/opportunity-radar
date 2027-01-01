@@ -35,7 +35,7 @@ for (const f of walk(DOCS)) {
   const html = fs.readFileSync(f, "utf8");
   for (const m of html.matchAll(/data-offer="([^"]+)"/g)) ok(keys.has(m[1]), `${path.relative(DOCS, f)} uses unknown offer "${m[1]}"`);
   for (const m of html.matchAll(/<div class="card" data-offer="([^"]+)" data-partner hidden>([\s\S]*?)<\/div>/g)) {
-    ok(/pays Pele360 a commission/.test(m[2]), `${path.relative(DOCS, f)} partner card ${m[1]} lacks the commission notice`);
+    ok(/pays Sanadium a commission/.test(m[2]), `${path.relative(DOCS, f)} partner card ${m[1]} lacks the commission notice`);
     ok(m[1].startsWith("partner-"), `${path.relative(DOCS, f)} partner card key ${m[1]} must start with partner-`);
   }
   if (/data-partner/.test(html)) ok(html.includes('src="../offers.js"'), `${path.relative(DOCS, f)} has partner cards but does not load offers.js`);

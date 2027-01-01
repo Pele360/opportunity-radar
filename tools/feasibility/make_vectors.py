@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make vectors.json: results LibreOffice calculates in the Pele360 Excel feasibility model for made-up inputs.
+"""Make vectors.json: results LibreOffice calculates in the Sanadium Excel feasibility model for made-up inputs.
 
   python3 make_vectors.py <folder with "Saudi Feasibility Model.xlsx" and layout.json> <recalc.py of the xlsx skill>
 

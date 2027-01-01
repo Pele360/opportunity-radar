@@ -1,4 +1,4 @@
-// Tests the Pele360 Pro license logic used by the web tools (docs/assets/pro-core.js).
+// Tests the Sanadium Pro license logic used by the web tools (docs/assets/pro-core.js).
 //   node tools/pro/test.mjs
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";

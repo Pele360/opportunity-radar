@@ -1,6 +1,6 @@
 // Read many Saudi e-invoices at once: invoice photos, screenshots or PDFs → one Excel file of the QR data
 // (seller, VAT number, date, total, VAT), with checks, a per-seller sheet and a summary sheet.
-// Free: 10 invoices (files or PDF pages) per batch. Pele360 Pro: 500. Everything runs in the browser.
+// Free: 10 invoices (files or PDF pages) per batch. Sanadium Pro: 500. Everything runs in the browser.
 // QR reading: jsQR.js (Apache-2.0). PDF pages: pdf.js 3.11.174 (Apache-2.0, pdf.min.js + pdf.worker.min.js),
 // loaded with isEvalSupported:false (the fix for CVE-2024-4367 on this version), only when a PDF is picked.
 // Pure parts (payload → row, duplicate check, exact sums, sheets, XLSX bytes) are tested in Node:
@@ -252,7 +252,7 @@
       if (bad.length) h += "<ul class='zq-warn'>" + bad.map(function (r) { return "<li>" + esc(r.file) + (r.page ? " p." + r.page : "") + ": " + esc(r.error) + "</li>"; }).join("") + "</ul>";
       if (fails.length) h += "<p class='zq-status zq-bad'>Could not open: " + esc(fails.slice(0, 10).join(", ")) + "</p>";
       if (skipped) h += "<p class='pro-bad'>" + skipped + " more invoice" + (skipped === 1 ? "" : "s") + " not read: " +
-        (isPro() ? "Pro reads up to " + PRO_LIMIT + " per batch. Pick the rest as a second batch." : "the free version reads " + FREE_LIMIT + " per batch. Pick the rest as another batch, or Pele360 Pro reads up to " + PRO_LIMIT + " at once (see below).") + "</p>";
+        (isPro() ? "Pro reads up to " + PRO_LIMIT + " per batch. Pick the rest as a second batch." : "the free version reads " + FREE_LIMIT + " per batch. Pick the rest as another batch, or Sanadium Pro reads up to " + PRO_LIMIT + " at once (see below).") + "</p>";
       h += "<p class='muted'>The Excel file has 3 sheets: every invoice (with its status and things to check), totals by seller, and a summary.</p>";
       out.innerHTML = h;
     });
@@ -263,7 +263,7 @@
     $("scanFiles").addEventListener("change", function () { if (this.files && this.files.length) run(this.files); this.value = ""; });
     function limitText() {
       $("scanLimit").textContent = isPro() ? "Pro is on: up to " + PRO_LIMIT + " invoices per batch." :
-        "Free: " + FREE_LIMIT + " invoices (files or PDF pages) per batch. Pele360 Pro: up to " + PRO_LIMIT + ".";
+        "Free: " + FREE_LIMIT + " invoices (files or PDF pages) per batch. Sanadium Pro: up to " + PRO_LIMIT + ".";
     }
     if (window.Pele360Pro) {
       window.Pele360Pro.mount($("scanPro"), { feature: "Pro here: read up to " + PRO_LIMIT + " invoices into one Excel file instead of " + FREE_LIMIT + "." });

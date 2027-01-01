@@ -89,7 +89,7 @@ Invoice #1042 – المبلغ: 1,250.00 ريال</div><p class="muted">7 garble
     <div><label for="batchMode">Repair · نوع الإصلاح</label><select id="batchMode"><option value="garbled" selected>Garbled encoding (Ø§Ù„ / ط§ظ„ / ÇáÚÑ), like card 2</option><option value="pdf">Text copied from a PDF (reversed / broken letters), like card 3</option></select></div>
     <div id="batchOrderWrap" hidden><label for="batchOrder">Order · ترتيب النص</label><select id="batchOrder"><option value="auto" selected>Detect automatically (per file)</option><option value="letters">Letters of each line are backwards</option><option value="words">Words of each line are backwards</option><option value="keep">Order is right, fix letters and marks only</option></select></div>
   </div>
-  <p class="muted" id="batchLimit">Free: 3 files per batch. Pele360 Pro: up to 500. One file at a time in cards 2 and 3 is always free.</p>
+  <p class="muted" id="batchLimit">Free: 3 files per batch. Sanadium Pro: up to 500. One file at a time in cards 2 and 3 is always free.</p>
   <div class="fx-row"><button id="batchGo" type="button" disabled>Fix all and download ZIP</button></div>
   <div id="batchOut"></div>
   <div id="batchPro"></div>
@@ -115,7 +115,7 @@ Invoice #1042 – المبلغ: 1,250.00 ريال</div><p class="muted">7 garble
     <li><b>Excel, saving:</b> choose <i>CSV UTF-8 (Comma delimited)</i>, not plain <i>CSV (Comma delimited)</i>. On a non-Arabic Windows PC the plain CSV option writes Arabic as <code>?</code> and the letters are lost.</li>
     <li><b>Databases and code:</b> store and send text as UTF-8 end to end (MySQL: <code>utf8mb4</code> on the column <i>and</i> the connection), and add a BOM to CSV files meant for Excel.</li>
   </ul>
-  <p>Your text and files are never sent anywhere or kept. If you turn on Pele360 Pro, only the license key is sent, to Gumroad, to check it.</p>
+  <p>Your text and files are never sent anywhere or kept. If you turn on Sanadium Pro, only the license key is sent, to Gumroad, to check it.</p>
   <p>Cleaning the repaired text for search, deduplication or AI? Remove diacritics and unify letter forms with <a href="../remove-tashkeel/">Remove Tashkeel</a>.</p>
   <p id="actorCta">Need the text out of whole PDF, Word, Excel or PowerPoint files, in the right right-to-left order, for AI tools or search? <a href="https://apify.com/pele360/arabic-english-document-to-markdown">Document to Markdown on the Apify Store</a> turns them into clean Markdown with tables kept (pay per document, billed by Apify).</p>
   <p class="ar" lang="ar" dir="rtl">لاستخراج النص من ملفات PDF وWord وExcel وPowerPoint كاملة بترتيب عربي صحيح، استخدم <a href="https://apify.com/pele360/arabic-english-document-to-markdown">Document to Markdown على متجر Apify</a> (الدفع حسب كل ملف، عبر Apify).</p>
