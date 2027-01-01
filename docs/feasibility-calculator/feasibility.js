@@ -1,5 +1,5 @@
 // Free feasibility calculator (5 years, 3 scenarios). Runs in the browser; nothing is sent anywhere.
-// model() uses the same rules as the Pele360 Excel model. tools/feasibility/vectors.json holds results that
+// model() uses the same rules as the Sanadium Excel model. tools/feasibility/vectors.json holds results that
 // LibreOffice calculated from that workbook, and test.mjs checks that this file gives the same numbers.
 (function (root) {
   "use strict";

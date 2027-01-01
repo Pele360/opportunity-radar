@@ -1,9 +1,9 @@
-// Pele360 Pro for the free web tools: one Gumroad license key unlocks the Pro parts of every tool.
+// Sanadium Pro for the free web tools: one Gumroad license key unlocks the Pro parts of every tool.
 // Needs pro-core.js first. Stores { key, verifiedAt, email } in localStorage under "pele360.pro".
 // Nothing but the license key is ever sent, and only to Gumroad's license check.
 (function () {
   "use strict";
-  // ===== OWNER: fill both after creating the ONE "Pele360 Pro" product on Gumroad (license keys on). =====
+  // ===== OWNER: fill both after creating the ONE "Sanadium Pro" product on Gumroad (license keys on). =====
   // Use the same product ID in chrome-extension/pro.js (GUMROAD_PRODUCT_ID) so one key works everywhere.
   // While PRODUCT_ID is empty, Pro is "not on sale yet": the free parts keep working and nothing is sent.
   var PRODUCT_ID = "";
@@ -61,7 +61,7 @@
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function render() {
       var s = state(), lic = load();
-      var h = "<b>Pele360 Pro</b> <span class='muted'>· one key for every tool on this site</span>";
+      var h = "<b>Sanadium Pro</b> <span class='muted'>· one key for every tool on this site</span>";
       if (opts.feature) h += "<p>" + opts.feature + "</p>";
       if (s.pro) {
         h += "<p class='pro-ok'>✓ Pro is on in this browser" + (lic && lic.email ? " (" + esc(lic.email) + ")" : "") + ".</p>" +
@@ -72,7 +72,7 @@
         h += (s.reason ? "<p class='pro-bad'>" + esc(s.reason) + "</p>" : "") +
           "<div class='pro-row'><input type='text' data-pro='key' placeholder='License key from your Gumroad receipt' autocomplete='off' spellcheck='false' aria-label='License key'>" +
           "<button type='button' data-pro='on'>Activate</button></div>" +
-          "<p class='muted'>No key yet? <a href='" + esc(PRODUCT_URL) + "' target='_blank' rel='noopener'>Get Pele360 Pro</a>. Your key is checked with Gumroad and stays in this browser; nothing else is sent.</p>" +
+          "<p class='muted'>No key yet? <a href='" + esc(PRODUCT_URL) + "' target='_blank' rel='noopener'>Get Sanadium Pro</a>. Your key is checked with Gumroad and stays in this browser; nothing else is sent.</p>" +
           "<p class='pro-msg' data-pro='msg' role='status'></p>";
       }
       el.innerHTML = h;

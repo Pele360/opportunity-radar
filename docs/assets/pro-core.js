@@ -1,4 +1,4 @@
-// Pele360 Pro: license logic shared by the free web tools (no DOM, no network), so it can be tested in Node:
+// Sanadium Pro: license logic shared by the free web tools (no DOM, no network), so it can be tested in Node:
 //   node tools/pro/test.mjs
 // Same rules as the LLM Cost Calculator extension's Pro (chrome-extension/pro-core.js in PR #31), so one
 // Gumroad license key behaves the same everywhere: weekly re-check, 30 days of grace when Gumroad can't be

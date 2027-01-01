@@ -1,6 +1,6 @@
 // Amount in Words for a whole CSV file: pick the amount column (and optionally a currency column), get the same
 // file back with Arabic words, English words and a note next to it. Same currency/options as box 1.
-// Free: the first 100 rows of each file. Pele360 Pro: up to 100,000. Everything runs in the browser.
+// Free: the first 100 rows of each file. Sanadium Pro: up to 100,000. Everything runs in the browser.
 // Needs tafqit.js and ../assets/csv.js first. Pure parts are tested in Node: node tools/tafqit/bulk-test.mjs
 (function (root) {
   "use strict";
@@ -186,7 +186,7 @@
       ". " + esc(name) + " is downloading.</p>";
     if (res.limited) h += "<p class='tf-bad'>Your file has " + plural(res.total, "row") + "; " +
       (isPro() ? "Pro converts up to " + fmt(PRO_LIMIT) + " per file. Split the file to do the rest." :
-        "the free version converts the first " + FREE_LIMIT + " per file, so the download has those rows only. Pele360 Pro converts up to " + fmt(PRO_LIMIT) + " (see below), or paste up to 500 amounts into box 2 above for free.") + "</p>";
+        "the free version converts the first " + FREE_LIMIT + " per file, so the download has those rows only. Sanadium Pro converts up to " + fmt(PRO_LIMIT) + " (see below), or paste up to 500 amounts into box 2 above for free.") + "</p>";
     out.innerHTML = h;
   }
 
@@ -203,7 +203,7 @@
   function init() {
     if (!$("bulkFile")) return;
     $("bulkFile").addEventListener("change", function () { if (this.files && this.files[0]) pick(this.files[0]); this.value = ""; });
-    function limitText() { $("bulkLimit").textContent = isPro() ? "Pro is on: up to " + fmt(PRO_LIMIT) + " rows per file." : "Free: the first " + FREE_LIMIT + " rows of each file. Pele360 Pro: up to " + fmt(PRO_LIMIT) + "."; }
+    function limitText() { $("bulkLimit").textContent = isPro() ? "Pro is on: up to " + fmt(PRO_LIMIT) + " rows per file." : "Free: the first " + FREE_LIMIT + " rows of each file. Sanadium Pro: up to " + fmt(PRO_LIMIT) + "."; }
     if (window.Pele360Pro) {
       window.Pele360Pro.mount($("bulkPro"), { feature: "Pro here: convert up to " + fmt(PRO_LIMIT) + " rows per CSV file instead of " + FREE_LIMIT + "." });
       window.Pele360Pro.onChange(limitText);

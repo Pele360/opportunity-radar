@@ -1,5 +1,5 @@
 // Clean whole columns of a CSV file with the Remove Tashkeel rules (same mode and options as the paste box).
-// Free: the first 100 rows of each file. Pele360 Pro: up to 100,000. Everything runs in the browser.
+// Free: the first 100 rows of each file. Sanadium Pro: up to 100,000. Everything runs in the browser.
 // Needs ../assets/csv.js first. Pure parts (decoding, CSV reader/writer, column guess, cleaning) are tested in Node: node tools/arabic-text/bulk-test.mjs
 (function (root) {
   "use strict";
@@ -115,7 +115,7 @@
       (o.opts.removeDiacritics ? " · " + fmt(res.marks) + " mark" + (res.marks === 1 ? "" : "s") + " removed" : "") + ". " + esc(name) + " is downloading.</p>";
     if (res.limited) h += "<p class='pro-bad'>Your file has " + fmt(res.total) + " rows; " +
       (isPro() ? "Pro cleans up to " + fmt(PRO_LIMIT) + " per file. Split the file to do the rest." :
-        "the free version cleans the first " + FREE_LIMIT + " per file, so the download has those rows only. Pele360 Pro cleans up to " + fmt(PRO_LIMIT) + " (see below), or paste a column into box 1 above, which has no limit.") + "</p>";
+        "the free version cleans the first " + FREE_LIMIT + " per file, so the download has those rows only. Sanadium Pro cleans up to " + fmt(PRO_LIMIT) + " (see below), or paste a column into box 1 above, which has no limit.") + "</p>";
     out.innerHTML = h;
   }
 
@@ -133,7 +133,7 @@
   function init() {
     if (!$("bulkFile")) return;
     $("bulkFile").addEventListener("change", function () { if (this.files && this.files[0]) pick(this.files[0]); this.value = ""; });
-    function limitText() { $("bulkLimit").textContent = isPro() ? "Pro is on: up to " + fmt(PRO_LIMIT) + " rows per file." : "Free: the first " + FREE_LIMIT + " rows of each file. Pele360 Pro: up to " + fmt(PRO_LIMIT) + "."; }
+    function limitText() { $("bulkLimit").textContent = isPro() ? "Pro is on: up to " + fmt(PRO_LIMIT) + " rows per file." : "Free: the first " + FREE_LIMIT + " rows of each file. Sanadium Pro: up to " + fmt(PRO_LIMIT) + "."; }
     if (window.Pele360Pro) {
       window.Pele360Pro.mount($("bulkPro"), { feature: "Pro here: clean up to " + fmt(PRO_LIMIT) + " rows per CSV file instead of " + FREE_LIMIT + "." });
       window.Pele360Pro.onChange(limitText);

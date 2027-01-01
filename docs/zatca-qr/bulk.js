@@ -1,5 +1,5 @@
 // Bulk ZATCA QR codes from a CSV: one Phase 1 QR (PNG) per invoice, plus results.csv, in one ZIP.
-// Free: the first 5 invoices of a file. Pele360 Pro: up to 1,000 per file. Everything runs in the browser.
+// Free: the first 5 invoices of a file. Sanadium Pro: up to 1,000 per file. Everything runs in the browser.
 // Pure parts (CSV reader, column mapping, rows → payloads, ZIP writer) are tested in Node: node tools/zatca-qr/bulk-test.mjs
 (function (root) {
   "use strict";
@@ -196,7 +196,7 @@
           (bad ? " · " + bad + " row" + (bad === 1 ? "" : "s") + " with errors (not in the ZIP)" : "") +
           (withWarn ? " · " + withWarn + " with things to check" : "") + ". zatca-qr-codes.zip is downloading.</p>";
         if (res.limited) h += "<p class='pro-bad'>Your file has " + res.total + " invoices; " + (isPro() ? "Pro makes up to " + PRO_LIMIT : "the free version makes the first " + FREE_LIMIT) +
-          " per file. " + (isPro() ? "Split the file to do the rest." : "Pele360 Pro makes up to " + PRO_LIMIT + " per file (see below).") + "</p>";
+          " per file. " + (isPro() ? "Split the file to do the rest." : "Sanadium Pro makes up to " + PRO_LIMIT + " per file (see below).") + "</p>";
         var errs = res.items.filter(function (it) { return it.error; }).slice(0, 10);
         if (errs.length) h += "<ul class='zq-warn'>" + errs.map(function (it) { return "<li>Row " + it.row + ": " + esc(it.error) + "</li>"; }).join("") + "</ul>";
         h += "<p class='muted'>results.csv in the ZIP lists every row with its status, warnings and the QR text, so you can check or reprint any invoice.</p>";
@@ -210,7 +210,7 @@
     if (!$("bulkFile")) return;
     $("bulkFile").addEventListener("change", function () { if (this.files && this.files[0]) run(this.files[0]); this.value = ""; });
     $("bulkTemplate").addEventListener("click", function () { download("zatca-qr-template.csv", new Blob([template()], { type: "text/csv;charset=utf-8" })); });
-    function limitText() { $("bulkLimit").textContent = isPro() ? "Pro is on: up to " + PRO_LIMIT + " invoices per file." : "Free: the first " + FREE_LIMIT + " invoices of each file. Pele360 Pro: up to " + PRO_LIMIT + "."; }
+    function limitText() { $("bulkLimit").textContent = isPro() ? "Pro is on: up to " + PRO_LIMIT + " invoices per file." : "Free: the first " + FREE_LIMIT + " invoices of each file. Sanadium Pro: up to " + PRO_LIMIT + "."; }
     if (window.Pele360Pro) {
       window.Pele360Pro.mount($("bulkPro"), { feature: "Pro here: up to " + PRO_LIMIT + " QR codes per CSV file instead of " + FREE_LIMIT + "." });
       window.Pele360Pro.onChange(limitText);

@@ -1,5 +1,5 @@
 // Card 2 of the free Arabic Reshaper page: reshape many subtitle (.srt, .vtt) or text (.txt) files at once and
-// download one ZIP (reshaped copies as UTF-8 with BOM + reshape-report.csv). Free: 3 files per batch; Pele360
+// download one ZIP (reshaped copies as UTF-8 with BOM + reshape-report.csv). Free: 3 files per batch; Sanadium
 // Pro: 500. Every Arabic line gets exactly what card 1 gives for that line (same convert()), so card 1 stays
 // free and unlimited. Lines without Arabic (subtitle numbers, timings, WEBVTT headers, English) are copied
 // unchanged, and line endings (CRLF / LF) are kept. Runs on the visitor's device; nothing is uploaded.
@@ -106,7 +106,7 @@
       if (i >= limit) {
         limited = true; counts.skipped++; row.status = "not processed";
         row.note = limit === PRO_LIMIT ? "Pro reshapes up to " + fmt(PRO_LIMIT) + " files per batch: run the rest as a new batch."
-          : "The free version reshapes " + FREE_LIMIT + " files per batch (Pele360 Pro: " + fmt(PRO_LIMIT) + "). Card 1 is always free for pasted text.";
+          : "The free version reshapes " + FREE_LIMIT + " files per batch (Sanadium Pro: " + fmt(PRO_LIMIT) + "). Card 1 is always free for pasted text.";
         rows.push(row); return;
       }
       if (total + file.bytes.length > MAX_TOTAL_BYTES) {
@@ -155,7 +155,7 @@
     var picked = [];
     function limitText() {
       $("rsLimit").textContent = isPro() ? "Pro is on: up to " + fmt(PRO_LIMIT) + " files per batch."
-        : "Free: " + FREE_LIMIT + " files per batch. Pele360 Pro: up to " + fmt(PRO_LIMIT) + ". Pasting text in card 1 is always free.";
+        : "Free: " + FREE_LIMIT + " files per batch. Sanadium Pro: up to " + fmt(PRO_LIMIT) + ". Pasting text in card 1 is always free.";
     }
     $("rsFiles").addEventListener("change", function () {
       picked = Array.prototype.slice.call(this.files || []);
@@ -184,7 +184,7 @@
           fmt(c.reshaped) + " reshaped" + (c.same ? " · " + fmt(c.same) + " had no Arabic" : "") + (c.error ? " · " + fmt(c.error) + " not reshaped" : "") +
           (c.skipped ? " · " + fmt(c.skipped) + " not processed" : "") + ". " + REPORT_NAME + " in the ZIP lists every file.</p>";
         if (res.limited) h += "<p class='pro-bad'>" + esc(isPro() ? "Pro reshapes up to " + fmt(PRO_LIMIT) + " files per batch. Run the rest as a new batch."
-          : "The free version reshapes " + FREE_LIMIT + " files per batch. Pele360 Pro reshapes up to " + fmt(PRO_LIMIT) + " (see below).") + "</p>";
+          : "The free version reshapes " + FREE_LIMIT + " files per batch. Sanadium Pro reshapes up to " + fmt(PRO_LIMIT) + " (see below).") + "</p>";
         h += "<div class='tablewrap'><table><thead><tr><th>File</th><th>Result</th><th>Notes</th></tr></thead><tbody>" +
           res.rows.slice(0, 50).map(function (r) {
             return "<tr><td dir='auto'>" + esc(r.file) + "</td><td>" + esc(r.status) + (+r.arabicLines ? " <span class='muted'>(" + esc(r.arabicLines) + " right-to-left line" + (r.arabicLines === "1" ? "" : "s") + ")</span>" : "") +

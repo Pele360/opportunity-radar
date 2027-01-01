@@ -82,7 +82,7 @@ jobs:
       - name: Check pre-rendered pages
         run: node tools/prerender/prerender.mjs --check
       # Partner (affiliate) cards: hidden while the link is empty; once set, shown with rel="sponsored"
-      # and the "pays Pele360 a commission" notice; every data-offer key on any page exists in docs/offers.js.
+      # and the "pays Sanadium a commission" notice; every data-offer key on any page exists in docs/offers.js.
       - name: Partner link cards
         run: node tools/partners/test.mjs
       # AI chatbot cost: the per-resolution comparison card follows its inputs and the main AI-per-month figure.
@@ -119,11 +119,11 @@ jobs:
         run: |
           python3 tools/fix-arabic-text/make_pdf_forms.py --check
           node tools/fix-arabic-text/pdf-test.mjs
-      # Same page, card 4 (Pele360 Pro: many files → one ZIP, free 3 / Pro 500): each file must equal cards 2/3's
+      # Same page, card 4 (Sanadium Pro: many files → one ZIP, free 3 / Pro 500): each file must equal cards 2/3's
       # single-file result; the shared ZIP writer must match the ZATCA page's byte for byte; Python reads ZIP + report.
       - name: Fix Arabic text, many files → ZIP
         run: node tools/fix-arabic-text/batch-test.mjs
-      # Pele360 Pro license rules (one Gumroad key for every tool) + the ZATCA page's bulk CSV → ZIP feature
+      # Sanadium Pro license rules (one Gumroad key for every tool) + the ZATCA page's bulk CSV → ZIP feature
       # (payloads must equal the Actor-checked single-invoice path; the ZIP must open in Python's zipfile).
       - name: Pro license logic + ZATCA bulk QR
         run: |
@@ -149,7 +149,7 @@ jobs:
       # and turn back into the original with the PDF repair.
       - name: Arabic Reshaper (vs Chromium layout)
         run: node tools/arabic-reshaper/test.mjs
-      # Same page, card 2 (Pele360 Pro: subtitle/text files → one ZIP, free 3 / Pro 500): every Arabic line must equal
+      # Same page, card 2 (Sanadium Pro: subtitle/text files → one ZIP, free 3 / Pro 500): every Arabic line must equal
       # card 1's result, timings and non-Arabic lines must stay byte-identical, Python must read the ZIP + report back.
       - name: Arabic Reshaper subtitle/text files → ZIP
         run: node tools/arabic-reshaper/batch-test.mjs
