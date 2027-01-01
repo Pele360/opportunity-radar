@@ -20,7 +20,8 @@ TOOLS = CFG.get("tools", [])
 PREMIUM = CFG.get("premium_url", "")
 SERVICES_URL = "services/"  # docs/services/: WhatsApp assistant + website support bot, set up for the buyer
 SERVICES_BLURB = "Answers your customers in Arabic and English from your own FAQs. From $449, live demo first"
-CSS_VERSION = "3"  # bump when docs/assets/site.css changes, to refresh browser caches
+FINDER_URL = "buy-online-business/"  # tools/deal-finder: has its own design, so it is linked here and not listed in config.json "tools"
+CSS_VERSION = "4"  # bump when docs/assets/site.css changes, to refresh browser caches
 
 def logo(gid):
     return (
@@ -59,7 +60,9 @@ def header(prefix, current=""):
     # The paid, done-for-you services (the only offers on sale today) get a menu entry on every page,
     # so phone visitors (who don't see the nav link below) can reach them too.
     items = ("<a class='menu-cta menu-top' href='" + prefix + SERVICES_URL + "'>WhatsApp AI assistant, set up for you"
-             "<small>" + esc(SERVICES_BLURB) + "</small></a>") + items
+             "<small>" + esc(SERVICES_BLURB) + "</small></a>"
+             "<a href='" + prefix + FINDER_URL + "'>Online businesses for sale"
+             "<small>Find one that fits your budget and weekly hours</small></a>") + items
     return (
         "<header class='site-header'><div class='bar'>"
         "<a class='brand' href='" + (prefix or "./") + "'>" + logo("lg-h") + "<span>Opportunity Radar</span>"
@@ -73,7 +76,8 @@ def header(prefix, current=""):
 
 
 def footer(prefix):
-    links = "".join("<a href='" + prefix + esc(t["url"]) + "'>" + esc(t["name"]) + "</a>" for t in TOOLS)
+    links = ("<a href='" + prefix + FINDER_URL + "'>Online businesses for sale</a>"
+             + "".join("<a href='" + prefix + esc(t["url"]) + "'>" + esc(t["name"]) + "</a>" for t in TOOLS))
     return (
         "<footer class='site-footer'><div class='inner'><div>"
         "<a class='brand' href='" + (prefix or "./") + "'>" + logo("lg-f") + "<span>Opportunity Radar</span></a>"
