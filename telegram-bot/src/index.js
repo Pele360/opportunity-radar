@@ -469,13 +469,23 @@ async function report(env, d) {
 export const tzText = (m) => `${m < 0 ? "-" : "+"}${Math.floor(Math.abs(m) / 60)}${m % 60 ? ":" + String(Math.abs(m) % 60).padStart(2, "0") : ""}`;
 export function parseTz(s) { const m = /^([+-])(\d{1,2})(?::?(00|15|30|45))?$/.exec((s || "").trim()); if (!m) return null; const v = (Number(m[2]) * 60 + Number(m[3] || 0)) * (m[1] === "-" ? -1 : 1); return v >= -720 && v <= 840 ? v : null; }
 const latin = (s) => s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+// Units and 'daily' in every bot language: 20m / 20 min / 20 minutos / 20 menit / ٢٠ دقيقة, 2h / 2 horas / 2 jam, 3d / 3 dias / 3 hari.
+// Clock times take ':' everywhere, '.' as Indonesians write it (08.00) and 'h' as Brazilians do (18h30); '8h' alone stays 8 hours from now.
+const UNIT = { m: 60, min: 60, mins: 60, minute: 60, minutes: 60, minuto: 60, minutos: 60, menit: 60, "د": 60, "دقيقة": 60, "دقائق": 60,
+  h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, hora: 3600, horas: 3600, jam: 3600, "س": 3600, "ساعة": 3600, "ساعات": 3600,
+  d: DAY, day: DAY, days: DAY, dia: DAY, dias: DAY, hari: DAY, "ي": DAY, "يوم": DAY, "أيام": DAY, "ايام": DAY };
+const UNIT_RE = new RegExp(`^(\\d{1,4})\\s*(${Object.keys(UNIT).sort((a, b) => b.length - a.length).join("|")})\\s+(\\S[\\s\\S]*)$`, "i");
+const DAILY_RE = /^(daily|every\s+day|يوميا|يوميًا|كل\s+يوم|diariamente|todo\s+dia|todos\s+os\s+dias|setiap\s+hari|tiap\s+hari)\s+/i;
 export function parseReminder(raw, tz, t0) {
-  let m = /^(\d{1,4})\s*(m|h|d|د|س|ي)\s+([\s\S]+)$/i.exec(latin(raw.trim()));
-  if (m) { const s = Number(m[1]) * { m: 60, h: 3600, d: DAY, "د": 60, "س": 3600, "ي": DAY }[m[2].toLowerCase()]; return s > 0 && s <= 366 * DAY ? { due: t0 + s, daily: 0, text: raw.trim().replace(/^\S+\s*(?:[mhdدسي]\s+)?/i, "").trim() || m[3] } : null; }
-  m = /^(daily\s+|يوميا\s+|يوميًا\s+)?(\d{1,2}):(\d{2})\s+([\s\S]+)$/i.exec(latin(raw.trim()));
-  if (!m || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
-  const local = t0 + tz * 60, start = local - (local % DAY); let due = start + Number(m[2]) * 3600 + Number(m[3]) * 60 - tz * 60; if (due <= t0) due += DAY;
-  return { due, daily: m[1] ? 1 : 0, text: m[4] };
+  // Both patterns run on a copy with Latin digits (same length); the text is cut from what the person typed.
+  const src = raw.trim(), s0 = latin(src), tail = (m, g) => src.slice(s0.length - m[g].length).trim();
+  let m = UNIT_RE.exec(s0);
+  if (m) { const s = Number(m[1]) * UNIT[m[2].toLowerCase()]; return s > 0 && s <= 366 * DAY ? { due: t0 + s, daily: 0, text: tail(m, 3) } : null; }
+  const d = DAILY_RE.exec(s0), rest = d ? s0.slice(d[0].length) : s0;
+  m = /^(\d{1,2})(?::|\.|h)(\d{2})\s+(\S[\s\S]*)$/i.exec(rest);
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  const local = t0 + tz * 60, start = local - (local % DAY); let due = start + Number(m[1]) * 3600 + Number(m[2]) * 60 - tz * 60; if (due <= t0) due += DAY;
+  return { due, daily: d ? 1 : 0, text: tail(m, 3) };
 }
 const at = (due, tz) => new Date((due + tz * 60) * 1000).toISOString().slice(0, 16).replace("T", " ");
 async function addReminder(env, u, chat, raw) {
