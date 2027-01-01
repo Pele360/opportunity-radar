@@ -1,6 +1,6 @@
 {
  "BaaRai/ARTEX": {
-  "description": "ARTEX: AI autonomous penetration testing system. Self-hosted, model-agnostic, evidence-backed findings. Community continuation of Autumn-27/ARTEX, AGPL-3.0.",
+  "description": "Self-hosted autonomous penetration testing platform with replayable proof bundles, deterministic Go verifiers, and isolated sandboxes.",
   "first_seen": "2026-12-13",
   "ideas": [
    "Sell a $29 'Run it safely on your own lab' setup guide + hardened config (Gumroad)",
@@ -9,14 +9,14 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (731 stars/day)",
+   "explosive growth (735 stars/day)",
    "rich ecosystem angle (agent, mcp, automation, llm)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 90,
-  "stars": 61379,
+  "stars": 61742,
   "url": "https://github.com/BaaRai/ARTEX",
-  "velocity": 730.7
+  "velocity": 735.0
  },
  "DeadInternetStudios/100x-engineer-skill": {
   "description": "100x is a skill by a former Cursor engineer that turns prompts into formally verified, production-ready code",
@@ -124,14 +124,14 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (330 stars/day)",
+   "explosive growth (333 stars/day)",
    "rich ecosystem angle (agent, skill, claude, template)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 14189,
+  "stars": 14317,
   "url": "https://github.com/PopostAI/popost",
-  "velocity": 330.0
+  "velocity": 333.0
  },
  "alesha-pro/llm.asm": {
   "description": "Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single RTX 3090 in pure x86-64 NASM & SM86 SASS (150 tok/s, 64K ctx in 22 GB VRAM, Tiny C + hot-re",
@@ -163,13 +163,13 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (1296 stars/day)",
+   "explosive growth (1304 stars/day)",
    "rich ecosystem angle (agent, claude, llm, plugin)"
   ],
   "score": 80,
-  "stars": 88139,
+  "stars": 88706,
   "url": "https://github.com/ccch1mneyyy/dsh-Go",
-  "velocity": 1296.2
+  "velocity": 1304.5
  },
  "deepseek-ai/dsh-superagent-prototype": {
   "description": "Towards a More Autonomous Agent System",
@@ -220,14 +220,14 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (414 stars/day)",
+   "explosive growth (415 stars/day)",
    "rich ecosystem angle (agent, skill, mcp, claude)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 19053,
+  "stars": 19102,
   "url": "https://github.com/erkamyaman/rust-anything",
-  "velocity": 414.2
+  "velocity": 415.3
  },
  "erkamyaman/sleepytoken": {
   "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
@@ -245,9 +245,9 @@
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 3042,
+  "stars": 3057,
   "url": "https://github.com/erkamyaman/sleepytoken",
-  "velocity": 126.8
+  "velocity": 127.4
  },
  "future-agi/omega": {
   "description": "Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)",
@@ -259,14 +259,14 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (387 stars/day)",
+   "explosive growth (392 stars/day)",
    "rich ecosystem angle (agent, mcp, framework)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 8517,
+  "stars": 8623,
   "url": "https://github.com/future-agi/omega",
-  "velocity": 387.1
+  "velocity": 392.0
  },
  "heydamir/unslop": {
   "description": "A Claude skill that turns vibecoded, AI-looking UI into a designed interface",
@@ -298,15 +298,15 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (407 stars/day)",
+   "explosive growth (408 stars/day)",
    "ecosystem angle (agent, skill)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 23595,
+  "stars": 24057,
   "url": "https://github.com/janestreet/agent_skills",
-  "velocity": 406.8
+  "velocity": 407.7
  },
  "mdiri-ai/SoduWork": {
   "description": "The AI-native engine for teams and their agents. Multi-harness, multi-agent, self-hosted.",
@@ -336,14 +336,14 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (346 stars/day)",
+   "explosive growth (347 stars/day)",
    "rich ecosystem angle (agent, workflow, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 15578,
+  "stars": 15620,
   "url": "https://github.com/microsoft/FreeHand",
-  "velocity": 346.2
+  "velocity": 347.1
  },
  "nexu-io/opengame": {
   "description": "The Super Game Agent \u2014 ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat",
@@ -375,13 +375,13 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (234 stars/day)",
+   "explosive growth (235 stars/day)",
    "rich ecosystem angle (agent, skill, claude, plugin)"
   ],
   "score": 80,
-  "stars": 14751,
+  "stars": 14785,
   "url": "https://github.com/patch-gg/pixelfx",
-  "velocity": 234.1
+  "velocity": 234.7
  },
  "saadkamal/opensky": {
   "description": "The best open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text with ChatGPT or Gemini Live, or run offline with Ollama and Whisper.",
@@ -393,14 +393,14 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (601 stars/day)",
+   "explosive growth (605 stars/day)",
    "rich ecosystem angle (agent, automation, assistant)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 10224,
+  "stars": 10289,
   "url": "https://github.com/saadkamal/opensky",
-  "velocity": 601.4
+  "velocity": 605.2
  },
  "the-shop/mitnc": {
   "description": "MIT + NO CLAUDE License (MITNC-1.0): MIT-style permissive terms for everyone except Anthropic, PBC",
@@ -432,14 +432,14 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (2854 stars/day)",
+   "explosive growth (2865 stars/day)",
    "rich ecosystem angle (agent, mcp, claude, llm)",
    "very new (early-mover window)"
   ],
   "score": 90,
-  "stars": 48519,
+  "stars": 48701,
   "url": "https://github.com/walidboulanouar/freefall",
-  "velocity": 2854.1
+  "velocity": 2864.8
  },
  "wangzan101/Mika": {
   "description": "An on-device AI agent for Android that operates apps and the web to get things done for you.",
@@ -470,14 +470,14 @@
   ],
   "last_seen": "2027-01-01",
   "reasons": [
-   "explosive growth (1496 stars/day)",
+   "explosive growth (1454 stars/day)",
    "ecosystem angle (agent, mcp)",
    "very new (early-mover window)",
    "no official site yet (gap for guides/tools)"
   ],
   "score": 85,
-  "stars": 43383,
+  "stars": 43617,
   "url": "https://github.com/wrong-nebula/sculta",
-  "velocity": 1496.0
+  "velocity": 1453.9
  }
 }
