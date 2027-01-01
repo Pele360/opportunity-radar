@@ -474,21 +474,41 @@ export function parseTz(s) { const m = /^([+-])(\d{1,2})(?::?(00|15|30|45))?$/.e
 const latin = (s) => s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 // Units and 'daily' in every bot language: 20m / 20 min / 20 minutos / 20 menit / ٢٠ دقيقة, 2h / 2 horas / 2 jam, 3d / 3 dias / 3 días / 3 hari.
 // Clock times take ':' everywhere, '.' as Indonesians write it (08.00) and 'h' as Brazilians do (18h30); '8h' alone stays 8 hours from now.
-const UNIT = { m: 60, min: 60, mins: 60, minute: 60, minutes: 60, minuto: 60, minutos: 60, menit: 60, "د": 60, "دقيقة": 60, "دقائق": 60,
-  h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, hora: 3600, horas: 3600, jam: 3600, "س": 3600, "ساعة": 3600, "ساعات": 3600,
+const UNIT = { m: 60, min: 60, mins: 60, minute: 60, minutes: 60, minuto: 60, minutos: 60, menit: 60, "د": 60, "دقيقة": 60, "دقيقه": 60, "دقائق": 60, "دقايق": 60,
+  h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, hora: 3600, horas: 3600, jam: 3600, "س": 3600, "ساعة": 3600, "ساعه": 3600, "ساعات": 3600,
   d: DAY, day: DAY, days: DAY, dia: DAY, dias: DAY, "día": DAY, "días": DAY, hari: DAY, "ي": DAY, "يوم": DAY, "أيام": DAY, "ايام": DAY };
 const UNIT_RE = new RegExp(`^(\\d{1,4})\\s*(${Object.keys(UNIT).sort((a, b) => b.length - a.length).join("|")})\\s+(\\S[\\s\\S]*)$`, "i");
 const DAILY_RE = /^(daily|every\s+day|يوميا|يوميًا|كل\s+يوم|diariamente|todo\s+dia|todos\s+os\s+dias|todos\s+los\s+d[ií]as|cada\s+d[ií]a|setiap\s+hari|tiap\s+hari)\s+/i;
+// The way people say it without reading the help: 'in 20 min', 'en 2 horas', 'em 10 minutos', 'dalam 2 jam', 'بعد ساعتين',
+// 'half an hour' / 'media hora' / 'meia hora' / 'setengah jam' / 'نص ساعة', 'at 18:30' / 'a las 18:30' / 'às 18h30' / 'jam 08.00' / 'الساعة 8:30',
+// '6pm' / '6:30 p.m.' / '8 م', and 'tomorrow 08:00' / 'mañana' / 'amanhã' / 'besok' / 'بكرة'.
+const REL_PRE = /^(?:in|en|em|dalam|بعد|خلال)\s+/i;
+const WORDS = { "half an hour": 1800, "half hour": 1800, "media hora": 1800, "meia hora": 1800, "setengah jam": 1800, "نص ساعة": 1800, "نص ساعه": 1800, "نصف ساعة": 1800, "نصف ساعه": 1800, "ربع ساعة": 900, "ربع ساعه": 900,
+  "ساعتين": 7200, "ساعتان": 7200, "دقيقتين": 120, "دقيقتان": 120, "يومين": 2 * DAY, "يومان": 2 * DAY };
+// One hour / one day without a number only after 'in' / 'بعد', so '/remind يوم الجمعة …' is not read as a day from now.
+const WORDS1 = { "an hour": 3600, "a day": DAY, "una hora": 3600, "uma hora": 3600, "un día": DAY, "un dia": DAY, "um dia": DAY, "sejam": 3600, "ساعة": 3600, "ساعه": 3600, "دقيقة": 60, "دقيقه": 60, "يوم": DAY };
+const wordRe = (o) => new RegExp(`^(${Object.keys(o).sort((a, b) => b.length - a.length).map((k) => k.replace(/ /g, "\\s+")).join("|")})\\s+(\\S[\\s\\S]*)$`, "i");
+const WORDS_RE = wordRe(WORDS), WORDS1_RE = wordRe(WORDS1), wkey = (w) => w.toLowerCase().replace(/\s+/g, " ");
+const TOMORROW_RE = /^(tomorrow|ma[ñn]ana|amanh[ãa]|besok|بكرة|بكره|غدا|غدًا|غداً)\s+/i;
+const CLOCK_RE = /^(?:(?:at|a\s+las|a\s+la|às|as|jam|pukul|الساعة|الساعه)\s+)?(\d{1,2})(?:(?::|\.|h)(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|ص|م|صباحًا|صباحا|مساءً|مساء)?\s+(\S[\s\S]*)$/i;
 export function parseReminder(raw, tz, t0) {
-  // Both patterns run on a copy with Latin digits (same length); the text is cut from what the person typed.
+  // Every pattern runs on a copy with Latin digits (same length); the text is cut from what the person typed.
   const src = raw.trim(), s0 = latin(src), tail = (m, g) => src.slice(s0.length - m[g].length).trim();
-  let m = UNIT_RE.exec(s0);
-  if (m) { const s = Number(m[1]) * UNIT[m[2].toLowerCase()]; return s > 0 && s <= 366 * DAY ? { due: t0 + s, daily: 0, text: tail(m, 3) } : null; }
-  const d = DAILY_RE.exec(s0), rest = d ? s0.slice(d[0].length) : s0;
-  m = /^(\d{1,2})(?::|\.|h)(\d{2})\s+(\S[\s\S]*)$/i.exec(rest);
-  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
-  const local = t0 + tz * 60, start = local - (local % DAY); let due = start + Number(m[1]) * 3600 + Number(m[2]) * 60 - tz * 60; if (due <= t0) due += DAY;
-  return { due, daily: d ? 1 : 0, text: tail(m, 3) };
+  const rel = (s, m) => s > 0 && s <= 366 * DAY ? { due: t0 + s, daily: 0, text: tail(m, m.length - 1) } : null;
+  const pre = REL_PRE.exec(s0), r0 = pre ? s0.slice(pre[0].length) : s0;
+  let m = UNIT_RE.exec(r0); if (m) return rel(Number(m[1]) * UNIT[m[2].toLowerCase()], m);
+  if ((m = WORDS_RE.exec(r0))) return rel(WORDS[wkey(m[1])], m);
+  if (pre && (m = WORDS1_RE.exec(r0))) return rel(WORDS1[wkey(m[1])], m);
+  if (pre) return null;
+  const d = DAILY_RE.exec(s0), tm = d ? null : TOMORROW_RE.exec(s0), rest = d ? s0.slice(d[0].length) : tm ? s0.slice(tm[0].length) : s0;
+  m = CLOCK_RE.exec(rest); if (!m) return null;
+  let h = Number(m[1]); const min = m[2] === undefined ? 0 : Number(m[2]), ap = (m[3] || "").toLowerCase();
+  if (ap) { if (h < 1 || h > 12) return null; const pm = /^(pm|p\.m\.|م|مساءً|مساء)$/.test(ap); h = (h % 12) + (pm ? 12 : 0); }
+  else if (m[2] === undefined) return null; // '8 Call' alone could be 8 am or 8 pm: ask for 08:00 or 8pm
+  if (h > 23 || min > 59) return null;
+  const local = t0 + tz * 60, start = local - (local % DAY); let due = start + h * 3600 + min * 60 - tz * 60;
+  if (tm) due += DAY; else if (due <= t0) due += DAY;
+  return { due, daily: d ? 1 : 0, text: tail(m, 4) };
 }
 const at = (due, tz) => new Date((due + tz * 60) * 1000).toISOString().slice(0, 16).replace("T", " ");
 async function addReminder(env, u, chat, raw) {
