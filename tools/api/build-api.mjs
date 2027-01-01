@@ -3,6 +3,7 @@
 // Output: docs/api/llm-prices.json  -> https://pele360.github.io/opportunity-radar/api/llm-prices.json
 //         mcp-server/llm-prices.json (bundled offline snapshot for the MCP server)
 //         llm-prices-actor/src/llm-prices.json (fallback copy bundled in the Apify Actor image)
+//         llm-prices-index-actor/src/llm-prices.json (same fallback copy for the Prices Index Actor)
 //
 //   node tools/api/build-api.mjs          # write both files
 //   node tools/api/build-api.mjs --check  # exit 1 if either file is stale (CI)
@@ -20,6 +21,7 @@ const OUTS = [
   path.join(ROOT, "docs/api/llm-prices.json"),
   path.join(ROOT, "mcp-server/llm-prices.json"),
   path.join(ROOT, "llm-prices-actor/src/llm-prices.json"),
+  path.join(ROOT, "llm-prices-index-actor/src/llm-prices.json"),
 ];
 
 export function loadPrices(file = SRC) {

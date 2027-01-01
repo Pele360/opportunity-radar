@@ -53,15 +53,15 @@ Input (every field is optional):
 An empty input `{}` returns every model, priced for 1,000 input + 500 output tokens per request at 10,000 requests
 a month. Set `requestsPerMonth` to `0` for prices only.
 
-Example output with `{}` (prices checked 2026-12-22; your run returns the current list):
+Example output with `{}` (prices checked 2027-01-01; your run returns the current list):
 
 | # | Provider | Model | Input $/1M | Output $/1M | $/month (est.) |
 |---|---|---|---|---|---|
 | 1 | Anthropic | Claude Haiku 5.5 | 0.10 | 0.50 | 3.50 |
 | 2 | OpenAI | GPT-6 Luna | 0.10 | 0.50 | 3.50 |
-| 3 | Google | Gemini 3.8 Flash | 0.75 | 3.75 | 26.25 |
-| 4 | OpenAI | GPT-5.4 mini | 0.75 | 4.50 | 30.00 |
-| 5 | OpenAI | GPT-6.1 Terra | 1.00 | 5.00 | 35.00 |
+| 3 | OpenAI | GPT-5.4 mini | 0.75 | 4.50 | 30.00 |
+| 4 | OpenAI | GPT-6.1 Terra | 1.00 | 5.00 | 35.00 |
+| 5 | Google | Gemini 3.8 Flash | 1.50 | 7.50 | 52.50 |
 
 One full row:
 
@@ -80,9 +80,9 @@ One full row:
   "estimatedMonthlyCostUsd": 22.5,
   "workload": { "inputTokensPerRequest": 2000, "outputTokensPerRequest": 500, "requestsPerMonth": 50000 },
   "officialPricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
-  "pricesCheckedOn": "2026-12-22",
+  "pricesCheckedOn": "2027-01-01",
   "source": "live",
-  "fetchedAt": "2026-12-22T12:00:00+00:00"
+  "fetchedAt": "2027-01-01T12:00:00+00:00"
 }
 ```
 

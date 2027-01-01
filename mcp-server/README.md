@@ -13,7 +13,7 @@ current list prices instead of whatever the model remembers from training.
   snapshot bundled with it when offline. Every answer says the date the prices were checked against the providers'
   official pricing pages.
 - **Announced price changes apply on their date.** When a provider has announced a new price (for example
-  Gemini 3.8 Flash going to $1.50/$7.50 on 2027-01-01), the list carries it as `scheduled_change`; until then answers
+  Gemini 3.8 Flash's move to $1.50/$7.50 on 2027-01-01), the list carries it as `scheduled_change`; until then answers
   mention it, and from that UTC date on every tool uses the new price, even from an old cached list or the bundled
   snapshot.
 - Read-only. It sends no data anywhere; the only network request is a plain GET of the price list.

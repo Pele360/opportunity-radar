@@ -6,7 +6,7 @@
 // GPT-5.x rows not re-checked (not in the pricing page's standard table any more). Google: Gemini 4 Argon from ai.google.dev latest-model doc,
 // Gemini 4 Carbon from Google's 2026-11-10 launch post (both USD 4/20 from 2026-12-01). Gemini 3.8 Flash checked 2026-12-13 on
 // Google Cloud's Vertex AI pricing page (global endpoint): USD 0.75/3.75 through 2026-12-31, USD 1.50/7.50 from 2027-01-01
-// (same for 3.6 and 3.7 Flash; 3.8 replaced the 3.6 row). UPDATE THIS ROW ON 2027-01-01. Gemini 4 Neon (USD 3/15, launched
+// (same for 3.6 and 3.7 Flash; 3.8 replaced the 3.6 row). Row updated on 2027-01-01. Gemini 4 Neon (USD 3/15, launched
 // 2026-11-18, Google's mid-size model) and Gemini 4 Hydrogen (USD 1.50/7.50) added 2026-12-15 from the same Vertex AI page
 // (global endpoint). Third-party trackers report Gemini 4 Argon retiring on 2026-12-15; Google's pages don't say so yet, so
 // the row stays until an official source confirms. Every price is editable in the UI.
@@ -22,7 +22,10 @@
 // by itself on that date (so stale snapshots stay right). When the date passes, move the new price into input/output
 // and delete next.
 // o200k = OpenAI model that tiktoken maps to the o200k_base encoding (GPT-5 family); only these rows get the exact count.
-const PRICES_CHECKED = "2026-12-22";
+// Re-checked 2027-01-01: Gemini 3.8 Flash moved to its standard price USD 1.50/7.50 (Google Cloud's Vertex AI pricing page,
+// global endpoint: "Starting January 1, 2027, standard pricing of $1.5 / $7.5 per 1M tokens"); next field removed.
+// Other rows not re-checked on this date (monthly re-check due ~2027-01-11).
+const PRICES_CHECKED = "2027-01-01";
 const PRESETS = [
   { provider: "Anthropic", model: "Claude Fable 5.2", input: 8, output: 40, size: "flagship" },
   { provider: "Anthropic", model: "Claude Opus 5.5", input: 4, output: 20, size: "flagship" },
@@ -39,8 +42,7 @@ const PRESETS = [
   { provider: "Google", model: "Gemini 4 Argon", input: 4, output: 20, size: "flagship" },
   { provider: "Google", model: "Gemini 4 Neon", input: 3, output: 15, size: "balanced" },
   { provider: "Google", model: "Gemini 4 Hydrogen", input: 1.5, output: 7.5, size: "fast" },
-  { provider: "Google", model: "Gemini 3.8 Flash (to $1.50/$7.50 on 2027-01-01)", input: 0.75, output: 3.75, size: "fast",
-    next: { from: "2027-01-01", input: 1.5, output: 7.5 } },
+  { provider: "Google", model: "Gemini 3.8 Flash", input: 1.5, output: 7.5, size: "fast" },
   // Added 2026-12-22 from Anthropic's pricing docs. Appended at the end so the pages' default preset indexes stay the same.
   { provider: "Anthropic", model: "Claude Opus 5.6", input: 4, output: 20, size: "flagship" },
   { provider: "Anthropic", model: "Claude Sonnet 5.6", input: 2, output: 10, size: "balanced" },
