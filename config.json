@@ -9,6 +9,7 @@
   "service_url": "https://pele360.github.io/opportunity-radar/order/?item=support-bot",
   "service_label": "AI support bot, set up for you (from $299)",
   "actor_url": "https://apify.com/pele360/github-breakout-repos",
+  "index_actor_url": "https://apify.com/pele360/breakout-repos-index",
   "sponsor_email": "",
   "tools": [
     {
