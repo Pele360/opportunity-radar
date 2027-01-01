@@ -41,7 +41,7 @@ async function open(user, width = 390) {
 const read = (page) => page.evaluate(() => ({ h: h.textContent, plan: plan.textContent, tools: document.querySelectorAll("#tools li").length, buy: [...document.querySelectorAll("#buy button")].map((b) => b.textContent),
   dir: document.documentElement.dir, lang: document.documentElement.lang, wide: document.documentElement.scrollWidth > innerWidth + 1, agree: agree.textContent, inv: inv.textContent, chat: chat.textContent }));
 
-for (const [id, code, l] of [[501, "en", "en"], [502, "ar", "ar"], [504, "pt-br", "pt"], [506, "id", "id"]]) {
+for (const [id, code, l] of [[501, "en", "en"], [502, "ar", "ar"], [504, "pt-br", "pt"], [506, "id", "id"], [508, "es-MX", "es"]]) {
   const a = APP[l]; let { page, errors } = await open({ id, first_name: "x", language_code: code }); let s = await read(page);
   ok(!errors.length, `${l}: no script errors ${errors}`);
   ok(s.h === a.title && s.plan === a.free(3, 3) && s.tools === a.tools.length && s.lang === l && s.dir === (l === "ar" ? "rtl" : "ltr"), `${l}: title, plan, ${a.tools.length} tools, direction ${JSON.stringify(s)}`);
@@ -73,9 +73,11 @@ await DB.prepare("UPDATE users SET pro_until=? WHERE id=501").bind(Math.floor(Da
 { const { page } = await open({ id: 505, first_name: "x", language_code: "pt-br" }, 320); const s = await read(page); ok(!s.wide && s.lang === "pt" && s.buy.every((b) => b.includes("Stars")), "pt: no sideways scroll at 320px"); await page.close(); }
 // narrow phone (320px), Indonesian (long buy buttons too): still no sideways scroll
 { const { page } = await open({ id: 507, first_name: "x", language_code: "id" }, 320); const s = await read(page); ok(!s.wide && s.lang === "id" && s.h === APP.id.title && s.buy.every((b) => b.includes("Stars")), "id: no sideways scroll at 320px"); await page.close(); }
+// narrow phone (320px), Spanish (plain "es", as most Telegram apps send it): still no sideways scroll
+{ const { page } = await open({ id: 509, first_name: "x", language_code: "es" }, 320); const s = await read(page); ok(!s.wide && s.lang === "es" && s.h === APP.es.title && s.buy.every((b) => b.includes("Stars")), "es: no sideways scroll at 320px"); await page.close(); }
 
-// --preview: rewrite preview/app-en.png, app-ar.png, app-pt.png and app-id.png (BotFather media previews) from the real page: 2 of 3 uses left, 5 extra uses
-if (process.argv.includes("--preview")) for (const [id, l] of [[601, "en"], [602, "ar"], [603, "pt"], [604, "id"]]) {
+// --preview: rewrite preview/app-en.png, app-ar.png, app-pt.png, app-id.png and app-es.png (BotFather media previews) from the real page: 2 of 3 uses left, 5 extra uses
+if (process.argv.includes("--preview")) for (const [id, l] of [[601, "en"], [602, "ar"], [603, "pt"], [604, "id"], [605, "es"]]) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   await page.route("https://telegram.org/js/telegram-web-app.js", (rt) => rt.fulfill({ contentType: "text/javascript", body: stub({ id, first_name: "x", language_code: l }) }));
   await page.goto(base + "/app"); await page.waitForSelector("#tools li");
