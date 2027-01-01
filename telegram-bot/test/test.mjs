@@ -1,13 +1,14 @@
 // Runs the real bot code against a real D1 database, a stand-in Telegram server and stand-in AI. node test/test.mjs
 import http from "node:http"; import { createHash } from "node:crypto"; import { Miniflare } from "miniflare";
-import bot, { split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { T, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
+import bot, { looksPt, looksId, guestTarget, split, parseQuiz, parseReminder, parseTz, tzText, usd, checkInit, srcTag, audioSeconds, yearSave, isAudioDoc, isVideoDoc, unloop, guestCut, GUEST_MAX } from "../src/index.js"; import { readFileSync } from "node:fs"; import { LANGS, LANG_NAMES, langFrom, langOf, tzOf, T, arN, POSTS, COMMANDS, GROUP_COMMANDS, ABOUT, APP, MENU_BUTTON } from "../src/text.js"; import { ICON_JPG } from "../src/icon.js"; import { createHmac } from "node:crypto";
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.error("FAIL", m); } };
 const prose = (k) => Array.from({ length: k }, (_, i) => "w" + i).join(" "); // filler speech that never repeats, so unloop() leaves it alone
-let calls = [], fail = {}, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
+let calls = [], fail = {}, failEph = 0, mid = 100, photos = 0, fileBytes = Buffer.from("OggS fake");
 const srv = http.createServer((q, r) => { let b = ""; q.on("data", (x) => (b += x)); q.on("end", () => {
   if (q.url.startsWith("/file/")) return r.end(fileBytes);
   const m = q.url.split("/").pop(), body = /^multipart\//.test(q.headers["content-type"] || "") ? { form: b } : b ? JSON.parse(b) : {}; calls.push([m, body]);
   if (fail[m]) { r.statusCode = fail[m]; return r.end(JSON.stringify({ ok: false, error_code: fail[m], description: "test" })); }
+  if (failEph && body.ephemeral_message_parameters) { r.statusCode = failEph; return r.end(JSON.stringify({ ok: false, error_code: failEph, description: "test" })); }
   if (body.text && body.text.length > 4096) { return r.end(JSON.stringify({ ok: false, error_code: 400, description: "too long" })); }
   const res = { getMe: { id: 77, username: "test_bot" }, getUserProfilePhotos: { total_count: photos, photos: [] }, getFile: { file_path: "voice/x.ogg", file_size: 9 }, createInvoiceLink: "https://t.me/$inv", sendMessage: { message_id: ++mid } }[m] ?? true; r.end(JSON.stringify({ ok: true, result: res })); }); }).listen(0);
 const mf = new Miniflare({ modules: true, script: "export default{fetch(){return new Response('')}}", d1Databases: ["DB"] });
@@ -27,7 +28,7 @@ let r = await bot.fetch(new Request("https://b.example/"), env, ctx); ok((await 
   ok(up.length === 1 && f.includes('"type":"static"') && f.includes('"photo":"attach://icon"') && /name="icon"; filename="icon.jpg"/.test(f) && /image\/jpeg/.test(f) && ask?.user_id === 77, "profile picture uploaded once, as a static JPEG");
   const jpg = Buffer.from(ICON_JPG, "base64"); ok(jpg[0] === 0xff && jpg[1] === 0xd8 && jpg.at(-2) === 0xff && jpg.at(-1) === 0xd9 && jpg.length < 100000, "icon is a whole JPEG under 100 KB");
   ok((await DB.prepare("SELECT v FROM kv WHERE k='photo'").first())?.v === "1", "picture remembered"); }
-ok(calls.filter((c) => c[0] === "setMyCommands" && c[1].scope.type === "all_group_chats" && c[1].commands[0].command === "text").length === 2, "group command menu, both languages");
+ok(calls.filter((c) => c[0] === "setMyCommands" && c[1].scope.type === "all_group_chats" && c[1].commands[0].command === "text").length === 4, "group command menu, all four languages");
 ok(hook.url === "https://b.example/tg" && hook.secret_token === sec && /^[\w-]{1,256}$/.test(sec), "webhook"); calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx); ok(!calls.length, "second visit changes nothing");
 calls = []; await bot.fetch(new Request("https://m.example/"), env, ctx); { const mb = calls.filter((c) => c[0] === "setChatMenuButton");
   ok(mb.length === 1 && mb[0][1].menu_button.type === "web_app" && mb[0][1].menu_button.web_app.url === "https://m.example/app" && mb[0][1].menu_button.text === MENU_BUTTON && !("chat_id" in mb[0][1]), "menu button opens the Mini App for everyone"); }
@@ -46,7 +47,8 @@ ok((await send({ message: {} }, "wrong")) === 403, "wrong secret refused");
 // owner = first starter, only once
 await msg(1, { text: "/start" }); ok(said().includes("You are the owner"), "owner"); await msg(2, { text: "/start" }); ok(!said().includes("owner"), "second is not owner"); await msg(2, { text: "/stats" }); ok(!said().includes("📊"), "stats hidden"); await msg(1, { text: "/stats" }); ok(said().includes("total 2"), "stats");
 // Arabic user
-await msg(3, { text: "/start" }, "ar"); ok(said().includes("أهلًا"), "arabic"); ok((await user(3)).tz === 180, "arabic tz");
+await msg(2, { text: "/help" }); ok(said().includes("In any chat") && said().includes("@test_bot"), "help tells about @bot in any chat");
+await msg(3, { text: "/start" }, "ar"); ok(said().includes("أهلًا"), "arabic"); ok(said().includes("في أي محادثة") && said().includes("@test_bot"), "arabic start tells about @bot in any chat"); ok((await user(3)).tz === 180, "arabic tz");
 // text → buttons → job, free limit
 await msg(2, { text: "hello text" }); ok(calls.at(-1)[1].reply_markup.inline_keyboard.flat().length === 5 && calls.at(-1)[1].reply_parameters, "buttons");
 let seen; ai = async (m, i) => { seen = i; return { response: "RESULT" }; };
@@ -121,6 +123,15 @@ await cb(20, "j:sum", { text: "x" }); await msg(20, { text: "/forget" }); ok((aw
 await msg(2, { text: "/paysupport it is broken" }); ok(said(1).includes("#2") && said(2).includes("Sent"), "support in"); await msg(1, { text: "fixed", reply_to_message: { text: "💬 Support #2\nit is broken" } }); ok(said(2).includes("fixed"), "support out"); await msg(3, { text: "x", reply_to_message: { text: "💬 Support #2\nz" } }); ok(!said(2), "only owner answers");
 // reminders
 const t0 = Date.UTC(2026, 11, 27, 12, 0) / 1000; ok(parseReminder("20m Call", 0, t0).due === t0 + 1200 && parseReminder("20m Call", 0, t0).text === "Call", "20m"); ok(parseReminder("18:30 Med", 180, t0).due === t0 + 3.5 * 3600, "18:30 at +3"); ok(parseReminder("14:00 Med", 180, t0).due === t0 + 23 * 3600, "past → tomorrow"); ok(parseReminder("daily 08:00 Plan", 0, t0).daily === 1 && parseReminder("٢٠ د اتصل بالبنك", 0, t0)?.due === t0 + 1200, "daily, arabic"); ok(!parseReminder("25:00 x", 0, t0) && !parseReminder("hello", 0, t0) && !parseReminder("0m x", 0, t0), "bad ones"); ok(parseReminder("٢٠ د اتصل بالبنك", 0, t0).text === "اتصل بالبنك", "arabic text " + parseReminder("٢٠ د اتصل بالبنك", 0, t0).text);
+// reminders in every bot language (units, 'daily' words, 08.00 and 18h30 clocks); '8h' alone stays relative
+{ const R = (s, tz = 0) => parseReminder(s, tz, t0);
+  ok(R("20 min Ligar")?.due === t0 + 1200 && R("20 minutos Ligar")?.text === "Ligar" && R("20 menit Telepon bank")?.text === "Telepon bank" && R("20 minutes Call")?.due === t0 + 1200, "minute words pt/id/en");
+  ok(R("2 horas Tomar")?.due === t0 + 7200 && R("2 jam Minum")?.due === t0 + 7200 && R("3 dias Pagar")?.due === t0 + 3 * 86400 && R("3 hari Bayar")?.due === t0 + 3 * 86400 && R("٢ ساعة اتصل")?.due === t0 + 7200 && R("٢٠ دقيقة اتصل")?.text === "اتصل", "hour/day words pt/id/ar");
+  ok(R("todo dia 08:00 Planejar")?.daily === 1 && R("todos os dias 08:00 Planejar")?.text === "Planejar" && R("diariamente 08:00 x")?.daily === 1 && R("setiap hari 08.00 Rencana")?.daily === 1 && R("tiap hari 08:00 x")?.daily === 1 && R("كل يوم 08:00 خطط")?.text === "خطط" && R("every day 08:00 x")?.daily === 1, "daily words pt/id/ar/en");
+  ok(R("18.30 Minum obat", 420)?.due === R("18:30 Minum obat", 420)?.due && R("18h30 Tomar", -180)?.due === R("18:30 Tomar", -180)?.due && R("18h30 Tomar", -180)?.daily === 0, "18.30 and 18h30 clocks");
+  ok(R("8h Tomar")?.due === t0 + 8 * 3600 && !R("24.00 x") && !R("todo dia x") && !R("20 min") && !R("12:5 x"), "8h relative, bad ones");
+  ok(R("daily 08:00 خذ ٢ حبة")?.text === "خذ ٢ حبة" && R("٢٠ د خذ ٢ حبة")?.text === "خذ ٢ حبة", "text keeps the digits as typed");
+  ok(LANGS.every((l) => T[l].remindHelp.split("\n").filter((x) => x.startsWith("/remind ")).every((x) => R(x.slice(8)))), "every example in every help parses"); }
 ok(parseTz("+3") === 180 && parseTz("-5:30") === -330 && parseTz("+15") === null && tzText(-330) === "-5:30" && tzText(180) === "+3", "tz");
 for (let i = 0; i < 4; i++) await msg(2, { text: `/remind 1${i}m R${i}` }); ok(said().includes("3 reminders"), "3 max"); await DB.prepare("UPDATE reminders SET due=1 WHERE text='R0'").run(); await DB.prepare("UPDATE reminders SET due=?, daily=1 WHERE text='R1'").bind(Math.floor(Date.now() / 1000) - 86400 * 3).run();
 const cron = async (h, m) => { calls = []; await bot.scheduled({ scheduledTime: Date.UTC(2026, 11, 27, h, m) }, env); }; await cron(1, 0); ok(said(2).includes("Reminder: R0") && said(2).split("R1").length === 2, "sent once each"); await cron(1, 1); ok(!said(2), "not again"); ok((await DB.prepare("SELECT due FROM reminders WHERE text='R1'").first()).due > Date.now() / 1000, "daily moves on");
@@ -174,6 +185,20 @@ const mem = (id, status) => send({ my_chat_member: { chat: { id: -100, type: "ch
   ai = async () => ({ text: "" }); await gmsg(42, { text: "/text", reply_to_message: voice() }); ok(said(-7).includes("couldn't find any words") && (await user(42)).used === 1 && last().reply_parameters, "silence is free in groups too");
   await hush(async () => { ai = async () => { throw new Error("boom"); }; await gmsg(42, { text: "/text", reply_to_message: voice() }); }); ok(said(-7).includes("gave your use back") && (await user(42)).used === 1, "failure gives the use back in groups");
   ai = async (m) => m.includes("whisper") ? { text: "نص" } : { response: "R" }; await gmsg(43, { text: "/text", reply_to_message: voice() }, "ar"); ok(said(-7) === "نص", "arabic speaker in group"); await gmsg(43, { text: "/text" }, "ar"); ok(said(-7).includes("رُدّ على رسالة صوتية"), "arabic how to");
+  // notes for one person go as ephemeral messages (Bot API 10.2+); transcripts stay public; refused → normal reply
+  const eph = (b) => b?.ephemeral_message_parameters?.receiver_user_id;
+  ai = async (m) => m.includes("whisper") ? { text: "group words" } : { response: "POINTS" };
+  await gmsg(44, { text: "/text", reply_to_message: voice() }); ok(said(-7) === "group words" && !("ephemeral_message_parameters" in last()), "transcript is for the whole group");
+  await gmsg(44, { text: "/text" }); ok(eph(last()) === 44 && last().chat_id === -7 && last().text.includes("/text@test_bot") && last().reply_parameters.message_id === 50, "how-to only for the person who asked");
+  await gmsg(40, { text: "/text", reply_to_message: voice() }); { const b = last(); ok(eph(b) === 40 && b.text.includes("used your 3 free") && b.reply_markup.inline_keyboard[0][0].url.endsWith("?start=pro") && b.reply_parameters.message_id === 44, "out of uses: only that person sees it, with the bot link"); }
+  await gmsg(44, { text: "/text", reply_to_message: voice(400) }); ok(eph(last()) === 44 && last().text.includes("up to 3 minutes"), "too long for free: only that person");
+  await gmsg(44, { text: "/text", reply_to_message: voice(1000) }); ok(eph(last()) === 44 && said(-7).includes("longer than 15"), "over 15 minutes: only that person");
+  await gmsg(44, { text: "/text", reply_to_message: { message_id: 49, from: from(41), chat: G, video: { file_id: "v", duration: 9, file_size: 9 } } }); ok(eph(last()) === 44 && last().reply_parameters.message_id === 49 && said(-7) === T.en.video, "video note: only that person, under the video");
+  ai = async () => ({ text: "" }); await gmsg(44, { text: "/text", reply_to_message: voice() }); ok(eph(last()) === 44 && said(-7).includes("couldn't find any words") && (await user(44)).used === 1, "silence note: only that person, free");
+  await hush(async () => { ai = async () => { throw new Error("boom"); }; await gmsg(44, { text: "/text", reply_to_message: voice() }); }); ok(eph(last()) === 44 && said(-7).includes("gave your use back") && (await user(44)).used === 1, "failure note: only that person");
+  failEph = 400; await hush(() => gmsg(40, { text: "/text", reply_to_message: voice() })); { const s = calls.filter((c) => c[0] === "sendMessage"); ok(s.length === 2 && eph(s[0][1]) === 40 && !s[1][1].ephemeral_message_parameters && s[1][1].chat_id === -7 && s[1][1].text.includes("used your 3 free") && s[1][1].reply_markup && s[1][1].reply_parameters.message_id === 44, "ephemeral refused → normal reply in the group, as before"); }
+  failEph = 403; await hush(() => gmsg(40, { text: "/text", reply_to_message: voice() })); ok(calls.filter((c) => c[0] === "sendMessage").length === 1, "bot removed (403) → no second try"); failEph = 0;
+  ai = async (m) => m.includes("whisper") ? { text: "group words" } : { response: "POINTS" };
   const add = (was, is, l = "en") => send({ my_chat_member: { chat: G, from: from(40, l), old_chat_member: { status: was }, new_chat_member: { status: is } } });
   await add("left", "member"); ok(said(-7).includes("/text@test_bot") && said(-7).includes("3 free uses"), "hello when added to a group"); await add("member", "administrator"); ok(!calls.length, "no hello when promoted"); await add("member", "left"); ok(!calls.length, "no hello when removed"); await add("kicked", "member", "ar"); ok(said(-7).includes("أهلًا"), "arabic hello");
   await send({ callback_query: { id: "q", from: from(40), data: "pack", message: { message_id: 2, chat: G } } }); ok(!calls.some((c) => c[0] === "sendInvoice"), "no invoice from a group button");
@@ -291,4 +316,105 @@ ok(srcTag("s_tapps") === "tapps" && srcTag("s_AD-1") === "ad-1" && srcTag("s_") 
   ok(guestCut("short", "x") === "short" && guestCut("a ".repeat(4000), T.ar.guestMore("b")).length <= GUEST_MAX, "guestCut keeps short text, cuts long text under the limit");
   for (const l of ["en", "ar"]) ok(T[l].guestHelp("test_bot").includes("@test_bot") && T[l].guestHelp("x").length < 300 && T[l].guestMore("x").length < 160, `guest texts short (${l})`);
   ok(T.en.privacy.includes("mention the bot in any other chat") && T.ar.privacy.includes("تذكر البوت في أي محادثة أخرى"), "privacy text names guest answers, both languages"); }
+// counted nouns: Arabic number agreement and English plurals hold for any number the owner puts in wrangler.jsonc
+{ const U = ["استخدام واحد", "استخدامان", "استخدامات", "استخدامًا", "استخدام"];
+  ok([1, 2, 3, 10, 11, 40, 99, 100, 102, 250, 2000].map((k) => arN(k, U)).join("|") === "استخدام واحد|استخدامان|3 استخدامات|10 استخدامات|11 استخدامًا|40 استخدامًا|99 استخدامًا|100 استخدام|102 استخدام|250 استخدامًا|2000 استخدام", "Arabic counted noun forms");
+  const c = { free: 3, pro: 40, proStars: 250, packStars: 100, yearStars: 2000, packUses: 40 };
+  ok(T.ar.remindMax(50).includes("50 تذكيرًا") && T.ar.remindMax(3).includes("3 تذكيرات") && T.en.remindMax(1) === "You can have 1 reminder at a time.", "reminder limit grammar (50 تذكيرًا, 3 تذكيرات, 1 reminder)");
+  ok(T.ar.cost(2).includes("استخدامين") && T.ar.cost(5).includes("5 استخدامات") && !/\d استخدامات/.test(T.ar.cost(2)), "recording cost grammar (استخدامين, 5 استخدامات)");
+  ok(T.ar.hello(c, "") .includes("لك 3 استخدامات مجانًا") && T.ar.hello({ ...c, free: 20 }, "").includes("لك 20 استخدامًا مجانًا") && T.en.hello({ ...c, free: 1 }, "").includes("1 free use a day"), "hello counts follow FREE_PER_DAY");
+  ok(T.ar.b.buyPack(40, 100) === "40 استخدامًا إضافيًا: 100 نجمة" && T.ar.b.buyPack(5, 7) === "5 استخدامات إضافية: 7 نجوم" && T.ar.packTitle({ packUses: 10 }) === "10 استخدامات إضافية" && T.en.packTitle({ packUses: 40 }) === "40 extra uses", "pack titles and buttons agree with the number");
+  ok(T.ar.b.buyPro(250) === "برو: 250 نجمة كل 30 يومًا" && T.ar.buyLine(c, true).includes("40 استخدامًا في اليوم") && T.ar.offer(c, true).includes("2000 نجمة دفعة واحدة"), "Arabic price lines unchanged at today's prices");
+  for (const left of [0, 1, 2, 3, 11]) ok(!/بقي \d+ استخدامًا/.test(APP.ar.pro("x", left)) && APP.ar.pro("2027-01-30", left).endsWith(`المتبقي اليوم: ${left}`), `Mini App uses left reads right for ${left}`);
+  // Mini App plan line is filled in the browser ({a}/{b}), so it can't pick a plural: label form in every language (31 Dec)
+  for (const left of [0, 1, 2, 3, 11]) ok(APP.en.pro("2027-01-30", left).endsWith(`uses left today: ${left}`) && APP.pt.pro("2027-01-30", left).endsWith(`usos restantes hoje: ${left}`) && APP.en.free(left, 3).endsWith(`: ${left} of 3`) && APP.pt.free(left, 3).endsWith(`: ${left} de 3`) && !/\b1 uses|restam 1 /.test(APP.en.pro("x", left) + APP.pt.pro("x", left) + APP.en.free(left, 3) + APP.pt.free(left, 3)), `Mini App uses left reads right in English and Portuguese for ${left}`);
+  ok(T.en.gHello("b", { free: 5 }).includes("5 free uses") && T.ar.gHello("b", { free: 5 }).includes("5 استخدامات مجانًا") && T.ar.gHello("b", c).includes("3 استخدامات"), "group hello uses FREE_PER_DAY, both languages"); }
+// Brazilian Portuguese (31 Dec 2026): own texts, menus, buttons, time zone guess, /lang, guest translation, Mini App
+{ ok(JSON.stringify(LANGS) === '["en","ar","pt","id"]' && JSON.stringify(Object.keys(T.pt)) === JSON.stringify(Object.keys(T.en)) && JSON.stringify(Object.keys(T.pt.b)) === JSON.stringify(Object.keys(T.en.b)) && JSON.stringify(Object.keys(APP.pt)) === JSON.stringify(Object.keys(APP.en)) && APP.pt.tools.length === APP.en.tools.length, "Portuguese has every text the others have");
+  ok(COMMANDS.pt.map(([x]) => x).join() === COMMANDS.en.map(([x]) => x).join() && GROUP_COMMANDS.pt[0][0] === "text", "same commands in Portuguese");
+  ok(ABOUT.pt[0].length <= 120 && ABOUT.pt[1].length <= 512 && COMMANDS.pt.every(([, d]) => d.length <= 256) && T.pt.proTitle.length <= 32 && T.pt.yearTitle.length <= 32 && T.pt.packTitle({ packUses: 40 }).length <= 32, "Portuguese within Telegram's limits");
+  const cc = { free: 3, pro: 40, packUses: 40, packStars: 100, proStars: 250, yearStars: 2000 }, all = [];
+  // each text is filled with the first set of values that fills its English twin cleanly; the Portuguese must fill too
+  const clean = (x) => typeof x === "string" && x && !/undefined|NaN|\[object/.test(x), tries = [[{ ...cc, left: 2, credits: 1 }, "x"], ["x", cc], [5, 7], ["2027-01-30", 2]];
+  const fillLike = (enF, ptF) => { const a = tries.find((x) => clean(enF(...x))); return a ? ptF(...a) : "no English values"; };
+  for (const [k, v] of Object.entries(T.pt)) if (typeof v === "function") all.push(fillLike(T.en[k], v)); else if (typeof v === "string") all.push(v);
+  for (const [k, v] of Object.entries(T.pt.b)) all.push(typeof v === "function" ? fillLike(T.en.b[k], v) : v);
+  for (const [k, v] of Object.entries(APP.pt)) all.push(typeof v === "function" ? fillLike(APP.en[k], v) : JSON.stringify(v));
+  ok(all.length > 70 && all.every(clean), "every Portuguese text fills in");
+  ok(T.pt.b.buyPack(1, 7) === "1 uso extra: 7 Stars" && T.pt.b.buyPack(40, 100) === "40 usos extras: 100 Stars" && T.pt.hello(cc).includes("3 usos grátis por dia") && T.pt.hello({ free: 1 }).includes("1 uso grátis por dia"), "Portuguese singular and plural");
+  ok(langOf("pt-br") === "pt" && langOf("pt") === "pt" && langOf("PT-PT") === "pt" && langOf("ar-SA") === "ar" && langOf("es") === "en" && langOf(undefined) === "en", "language from Telegram's code");
+  ok(tzOf("pt-br") === -180 && tzOf("pt") === 0 && tzOf("ar") === 180 && tzOf("en") === 0, "first time zone guess");
+  calls = []; await bot.fetch(new Request("https://pt.example/"), env, ctx); // a new address runs setup again
+  const cm = (scope) => calls.filter((x) => x[0] === "setMyCommands" && x[1].scope.type === scope && x[1].language_code === "pt");
+  ok(cm("all_private_chats").length === 1 && cm("all_private_chats")[0][1].commands[1].description === "Mais usos" && cm("all_group_chats").length === 1, "setup sends the Portuguese menus");
+  ok(calls.some((x) => x[0] === "setMyShortDescription" && x[1].language_code === "pt" && x[1].short_description === ABOUT.pt[0]) && calls.some((x) => x[0] === "setMyDescription" && x[1].language_code === "pt") && calls.some((x) => x[0] === "setMyDescription" && !("language_code" in x[1])), "setup sends the Portuguese descriptions; English stays the default");
+  calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx);
+  await msg(400, { text: "/start" }, "pt-br"); ok(said().includes("Oi!") && said().includes("3 usos grátis"), "Portuguese start"); ok((await user(400)).lang === "pt" && (await user(400)).tz === -180, "Portuguese user, Brasília time");
+  await msg(400, { text: "um texto qualquer" }, "pt-br"); { const kbd = calls.at(-1)[1].reply_markup.inline_keyboard.flat().map((b) => b.callback_data); ok(kbd.length === 6 && kbd.includes("j:pt") && kbd.includes("j:en") && calls.at(-1)[1].text === T.pt.pick, "Portuguese buttons: to Portuguese and to English"); }
+  await msg(401, { text: "some text" }); ok(!calls.at(-1)[1].reply_markup.inline_keyboard.flat().some((b) => b.callback_data === "j:pt"), "English speakers keep the old buttons");
+  ai = async (m, i) => { seen = i; return { response: "RESULT" }; };
+  await cb(400, "j:pt", { text: "Hello" }); ok(/Brazilian Portuguese/.test(seen.messages[0].content) && seen.messages[1].content === "Hello" && said().includes("RESULT"), "to Portuguese job");
+  // /lang (31 Dec 2026, 18:3x): no code → four buttons, each name in its own language, the current one ticked; names work too
+  await msg(400, { text: "/lang" }); { const m = calls.at(-1)[1], kbd = m.reply_markup?.inline_keyboard || [];
+    ok(m.text === T.pt.langPick && kbd.length === 2 && kbd.every((r) => r.length === 2) && kbd.flat().map((b) => b.callback_data).join() === "l:en,l:ar,l:pt,l:id" && kbd.flat().map((b) => b.text).join() === "English,العربية,✓ Português,Indonesia" && (await user(400)).lang === "pt", "/lang alone: picker in four languages, Portuguese ticked, nothing changed"); }
+  await cb(400, "l:id"); ok(said() === T.id.lang && (await user(400)).lang === "id", "picker button sets Indonesian");
+  await cb(400, "l:xx"); ok(!calls.some((x) => x[0] === "sendMessage") && (await user(400)).lang === "id", "unknown picker button does nothing");
+  await msg(400, { text: "/lang" }); ok(calls.at(-1)[1].text === T.id.langPick && calls.at(-1)[1].reply_markup.inline_keyboard.flat().find((b) => b.callback_data === "l:id").text === "✓ Indonesia", "picker in Indonesian, Indonesia ticked");
+  await msg(400, { text: "/lang xx" }); ok(calls.at(-1)[1].text === T.id.langPick && (await user(400)).lang === "id", "/lang with an unknown word shows the picker, changes nothing");
+  await msg(400, { text: "/lang English" }); ok(said() === T.en.lang && (await user(400)).lang === "en", "/lang English");
+  await msg(400, { text: "/lang عربي" }); ok((await user(400)).lang === "ar", "/lang عربي");
+  await msg(400, { text: "/lang Indonesia" }); ok((await user(400)).lang === "id", "/lang Indonesia (was: jumped to the next language)");
+  await msg(400, { text: "/lang português" }); ok((await user(400)).lang === "pt", "/lang português");
+  await msg(400, { text: "/lang pt-BR" }); ok((await user(400)).lang === "pt", "/lang pt-BR");
+  ok(langFrom("PORTUGUÊS") === "pt" && langFrom("inglês") === "en" && langFrom("Inggris") === "en" && langFrom("Bahasa  Indonesia") === "id" && langFrom("in") === "id" && langFrom("الإندونيسية") === "id" && langFrom("الإنجليزية") === "en" && langFrom("árabe") === "ar" && langFrom("البرتغالية") === "pt" && langFrom("en_US") === "en"
+    && langFrom("") === null && langFrom("es") === null && langFrom("french") === null && langFrom("english please") === null, "language names and codes in every bot language");
+  ok(LANGS.every((l) => LANG_NAMES[l] && typeof T[l].langPick === "string" && T[l].langPick.length > 3), "every language has a name and a picker line");
+  await msg(400, { text: "/lang pt" });
+  ok(looksPt("Olá, você está bem?") && looksPt("não sei") && !looksPt("Hello, how are you?") && !looksPt("") , "Portuguese guess");
+  ok(guestTarget("pt", "Você vem amanhã?") === "en" && guestTarget("pt", "See you tomorrow") === "pt" && guestTarget("pt", "مرحبا") === "pt" && guestTarget("en", "مرحبا") === "en" && guestTarget("ar", "hello") === "ar" && guestTarget("en", "hello") === "ar", "guest translation target per language");
+  const PC = { id: 402, type: "private" }, long = (x) => ({ message_id: 7, from: from(403), chat: PC, text: x.repeat(12) });
+  await send({ guest_message: { message_id: 8, guest_query_id: "gp1", from: from(400, "pt-br"), chat: PC, text: "@test_bot traduzir", reply_to_message: long("Você pode me ligar amanhã cedo? ") } });
+  ok(/natural English/.test(seen.messages[0].content) && calls.some((x) => x[0] === "answerGuestQuery"), "guest: 'traduzir' on Portuguese → English");
+  await send({ guest_message: { message_id: 8, guest_query_id: "gp2", from: from(400, "pt-br"), chat: PC, text: "@test_bot traduzir", reply_to_message: long("Can you call me early tomorrow? ") } });
+  ok(/Brazilian Portuguese/.test(seen.messages[0].content), "guest: 'traduzir' on English → Portuguese");
+  calls = []; const pg = await (await bot.fetch(new Request("https://b.example/app"), env, ctx)).text();
+  ok(pg.includes(JSON.stringify(APP.pt.title)) && pg.includes("250 Stars a cada 30 dias") && pg.includes('startsWith("pt")'), "Mini App carries Portuguese and picks it for pt users"); }
+// Indonesian (31 Dec 2026, evening): own texts, menus, buttons, Jakarta time guess, /lang id, guest 'terjemahkan', Mini App
+{ ok(JSON.stringify(Object.keys(T.id)) === JSON.stringify(Object.keys(T.en)) && JSON.stringify(Object.keys(T.id.b)) === JSON.stringify(Object.keys(T.en.b)) && ["en", "ar", "pt"].every((l) => JSON.stringify(Object.keys(T[l].b)) === JSON.stringify(Object.keys(T.id.b))) && JSON.stringify(Object.keys(APP.id)) === JSON.stringify(Object.keys(APP.en)) && APP.id.tools.length === APP.en.tools.length, "Indonesian has every text the others have, and every language has the To Indonesian button");
+  ok(COMMANDS.id.map(([x]) => x).join() === COMMANDS.en.map(([x]) => x).join() && GROUP_COMMANDS.id[0][0] === "text" && LANGS.every((l) => COMMANDS[l].find(([x]) => x === "lang")[1].includes("Indonesia")), "same commands in Indonesian; /lang names all four languages");
+  ok(ABOUT.id[0].length <= 120 && ABOUT.id[1].length <= 512 && COMMANDS.id.every(([, d]) => d.length <= 256) && T.id.proTitle.length <= 32 && T.id.yearTitle.length <= 32 && T.id.packTitle({ packUses: 40 }).length <= 32, "Indonesian within Telegram's limits");
+  const cc = { free: 3, pro: 40, packUses: 40, packStars: 100, proStars: 250, yearStars: 2000 }, all = [];
+  const clean = (x) => typeof x === "string" && x && !/undefined|NaN|\[object/.test(x), tries = [[{ ...cc, left: 2, credits: 1 }, "x"], ["x", cc], [5, 7], ["2027-01-30", 2]];
+  const fillLike = (enF, idF) => { const a = tries.find((x) => clean(enF(...x))); return a ? idF(...a) : "no English values"; };
+  for (const [k, v] of Object.entries(T.id)) if (typeof v === "function") all.push(fillLike(T.en[k], v)); else if (typeof v === "string") all.push(v);
+  for (const [k, v] of Object.entries(T.id.b)) all.push(typeof v === "function" ? fillLike(T.en.b[k], v) : v);
+  for (const [k, v] of Object.entries(APP.id)) all.push(typeof v === "function" ? fillLike(APP.en[k], v) : JSON.stringify(v));
+  ok(all.length > 70 && all.every(clean), "every Indonesian text fills in");
+  // the time-of-reset texts say both UTC and Jakarta time, and they must agree (00:00 UTC = 07:00 WIB)
+  ok(["limitPro", "busy", "full"].every((k) => T.id[k].includes("00:00 UTC (07:00 WIB)")) && T.id.limit(cc).includes("00:00 UTC (07:00 WIB)") && T.id.gLimit(cc).includes("07:00 WIB"), "reset time in UTC and WIB");
+  ok(T.id.b.buyPack(1, 7) === "1 kali pakai tambahan: 7 Stars" && T.id.b.buyPack(40, 100) === "40 kali pakai tambahan: 100 Stars" && T.id.hello(cc).includes("3 kali pakai gratis setiap hari") && T.id.b.buyYear(2000, 33) === "Pro setahun: 2000 Stars sekali bayar (hemat 33%)", "Indonesian counts and prices");
+  ok(langOf("id") === "id" && langOf("ID") === "id" && langOf("id-ID") === "id" && langOf("pt-br") === "pt" && langOf("ms") === "en" && langOf("it") === "en", "Indonesian from Telegram's code; Malay and Italian stay English");
+  ok(tzOf("id") === 420 && tzOf("pt-br") === -180 && tzOf("ar") === 180 && tzOf("en") === 0, "Jakarta time guess");
+  calls = []; await bot.fetch(new Request("https://idn.example/"), env, ctx); // a new address runs setup again
+  const cm = (scope) => calls.filter((x) => x[0] === "setMyCommands" && x[1].scope.type === scope && x[1].language_code === "id");
+  ok(cm("all_private_chats").length === 1 && cm("all_private_chats")[0][1].commands[1].description === "Tambah kuota" && cm("all_group_chats").length === 1, "setup sends the Indonesian menus");
+  ok(calls.some((x) => x[0] === "setMyShortDescription" && x[1].language_code === "id" && x[1].short_description === ABOUT.id[0]) && calls.some((x) => x[0] === "setMyDescription" && x[1].language_code === "id"), "setup sends the Indonesian descriptions");
+  calls = []; await bot.fetch(new Request("https://b.example/"), env, ctx);
+  await msg(410, { text: "/start" }, "id"); ok(said().startsWith("Hai!") && said().includes("3 kali pakai gratis"), "Indonesian start"); ok((await user(410)).lang === "id" && (await user(410)).tz === 420, "Indonesian user, Jakarta time");
+  await msg(410, { text: "teks apa saja" }, "id"); { const kbd = calls.at(-1)[1].reply_markup.inline_keyboard.flat(); ok(kbd.length === 6 && kbd.some((b) => b.callback_data === "j:id" && b.text === T.id.b.id) && kbd.some((b) => b.callback_data === "j:en") && !kbd.some((b) => b.callback_data === "j:pt") && calls.at(-1)[1].text === T.id.pick, "Indonesian buttons: to Indonesian and to English"); }
+  await msg(400, { text: "um texto qualquer" }); ok(calls.at(-1)[1].reply_markup.inline_keyboard.flat().some((b) => b.callback_data === "j:pt") && !calls.at(-1)[1].reply_markup.inline_keyboard.flat().some((b) => b.callback_data === "j:id"), "Portuguese speakers keep their buttons");
+  ai = async (m, i) => { seen = i; return { response: "HASIL" }; };
+  await cb(410, "j:id", { text: "Hello" }); ok(/natural Indonesian/.test(seen.messages[0].content) && seen.messages[1].content === "Hello" && said().includes("HASIL"), "to Indonesian job");
+  await msg(410, { text: "/lang id" }); ok(said() === T.id.lang && (await user(410)).lang === "id", "/lang id sets Indonesian at once");
+  ok(looksId("Kamu sudah makan belum?") && looksId("terima kasih ya") && looksId("Saya tidak bisa datang") && !looksId("Hello, how are you?") && !looksId("Você vem amanhã?") && !looksId(""), "Indonesian guess");
+  ok(guestTarget("id", "Besok kamu datang jam berapa?") === "en" && guestTarget("id", "See you tomorrow") === "id" && guestTarget("id", "مرحبا") === "id" && guestTarget("pt", "Você vem amanhã?") === "en" && guestTarget("en", "hello") === "ar" && guestTarget("ar", "مرحبا") === "en", "guest translation target per language");
+  const PC = { id: 411, type: "private" }, long = (x) => ({ message_id: 7, from: from(412), chat: PC, text: x.repeat(12) });
+  await send({ guest_message: { message_id: 8, guest_query_id: "gi1", from: from(410, "id"), chat: PC, text: "@test_bot terjemahkan", reply_to_message: long("Bisa telepon aku besok pagi? ") } });
+  ok(/natural English/.test(seen.messages[0].content) && calls.some((x) => x[0] === "answerGuestQuery"), "guest: 'terjemahkan' on Indonesian → English");
+  await send({ guest_message: { message_id: 8, guest_query_id: "gi2", from: from(410, "id"), chat: PC, text: "@test_bot terjemahkan", reply_to_message: long("Can you call me early tomorrow? ") } });
+  ok(/natural Indonesian/.test(seen.messages[0].content), "guest: 'terjemahkan' on English → Indonesian");
+  await send({ guest_message: { message_id: 8, guest_query_id: "gi3", from: from(413, "id"), chat: PC, text: "@test_bot", reply_to_message: long("Can you call me early tomorrow? ") } });
+  ok(/^Summarize/.test(seen.messages[0].content) && (await user(413)).lang === "id", "guest: no 'terjemahkan' → summary (a new Indonesian user)");
+  calls = []; const pg = await (await bot.fetch(new Request("https://b.example/app"), env, ctx)).text();
+  ok(pg.includes(JSON.stringify(APP.id.title)) && pg.includes("250 Stars setiap 30 hari") && pg.includes('startsWith("id")'), "Mini App carries Indonesian and picks it for id users"); }
 await mf.dispose(); srv.close(); console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);

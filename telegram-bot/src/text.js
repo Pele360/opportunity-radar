@@ -1,11 +1,43 @@
-// Every sentence the bot says, in English and Arabic. Plain text only (no HTML), so nothing needs escaping.
+// Every sentence the bot says, in English, Arabic, Brazilian Portuguese and Indonesian. Plain text only (no HTML), so nothing needs escaping.
+// Counted nouns. Arabic: 1 and 2 have their own words, 3-10 take the plural, 11-99 the singular with tanween, and
+// round hundreds/thousands the plain singular (3 استخدامات, 40 استخدامًا, 100 استخدام). Prices and limits come from
+// wrangler.jsonc, so the owner can change a number without breaking the grammar. Forms: [1, 2, 3-10, 11-99, x00-x02].
+export const arN = (n, [one, two, few, many, hund]) => { const r = n % 100;
+  return n === 1 ? one : n === 2 ? two : r >= 3 && r <= 10 ? `${n} ${few}` : r >= 11 ? `${n} ${many}` : `${n} ${hund}`; };
+const USE = ["استخدام واحد", "استخدامان", "استخدامات", "استخدامًا", "استخدام"];
+const USE_ACC = ["استخدامًا واحدًا", "استخدامين", "استخدامات", "استخدامًا", "استخدام"];
+const EXTRA = ["استخدام إضافي واحد", "استخدامان إضافيان", "استخدامات إضافية", "استخدامًا إضافيًا", "استخدام إضافي"];
+const REM = ["تذكير واحد", "تذكيران", "تذكيرات", "تذكيرًا", "تذكير"];
+const STAR = ["نجمة واحدة", "نجمتان", "نجوم", "نجمة", "نجمة"];
+const au = (n) => arN(n, USE), st = (n) => arN(n, STAR);
+const en = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const pn = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// The bot's languages. Telegram gives each user a language_code such as "ar", "pt-br" or "en-us"; anything else gets English.
+export const LANGS = ["en", "ar", "pt", "id"];
+export const langOf = (code) => { const c = String(code || "").toLowerCase(); return c.startsWith("ar") ? "ar" : c.startsWith("pt") ? "pt" : c.startsWith("id") ? "id" : "en"; };
+// First guess at the time zone, in minutes (people fix it with /tz): Arabic → Riyadh +3, Brazilian Portuguese → Brasília −3,
+// Indonesian → Jakarta +7 (WIB, where most Indonesians live).
+export const tzOf = (code) => { const c = String(code || "").toLowerCase(); return c.startsWith("ar") ? 180 : c === "pt-br" ? -180 : c.startsWith("id") ? 420 : 0; };
+// /lang takes a code ("pt", "pt-br", "id") or a language's name in any of the bot's languages ("Indonesia", "português",
+// "عربي"); accents and Arabic hamza/harakat are ignored. Anything else → null, and the bot shows the four buttons.
+export const LANG_NAMES = { en: "English", ar: "العربية", pt: "Português", id: "Indonesia" };
+const NAMES = {
+  en: ["english", "ingles", "inggris", "انجليزي", "الانجليزية", "انجليزية"],
+  ar: ["arabic", "arabe", "arab", "عربي", "العربية", "عربية"],
+  pt: ["portuguese", "portugues", "portugis", "brasil", "brazil", "برتغالي", "البرتغالية", "برتغالية"],
+  id: ["in", "indonesian", "indonesia", "indonesio", "bahasa", "bahasa indonesia", "اندونيسي", "الاندونيسية", "اندونيسية"],
+};
+const plain = (s) => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/\u0640/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+export const langFrom = (arg) => { const a = plain(arg); if (!a) return null;
+  const code = /^([a-z]{2})(?:[-_][a-z]{2,4})?$/.exec(a)?.[1]; if (code && LANGS.includes(code)) return code;
+  for (const l of LANGS) if (NAMES[l].includes(a)) return l; return null; };
 export const T = {
   en: {
-    hello: (c) => `Hi! Send me a voice note, a document or some text, and I'll do the work.\n\n🎙 Voice note → text and summary\n📄 PDF, Word or Excel → summary\n🌍 Translate\n✍️ Fix or polish your writing\n🧠 Turn notes into a quiz\n⏰ Reminders\n\nYou get ${c.free} free uses a day.`,
+    hello: (c, b) => `Hi! Send me a voice note, a document or some text, and I'll do the work.\n\n🎙 Voice note → text and summary\n📄 PDF, Word or Excel → summary\n🌍 Translate\n✍️ Fix or polish your writing\n🧠 Turn notes into a quiz\n⏰ Reminders\n\nYou get ${en(c.free, "free use")} a day.${b ? `\n\n💬 In any chat, even with a friend: reply to a voice note with @${b} and I'll write it out right there.` : ""}`,
     pick: "What should I do with this?", working: "Working on it…",
-    b: { sum: "📝 Summarize", fix: "✍️ Fix mistakes", formal: "👔 Make it formal", quiz: "🧠 Quiz me", en: "🌍 To English", ar: "🌍 To Arabic", pro: "⭐ Get more", share: "🎁 Invite friends", open: "Open the bot", app: "📱 All tools", buyPro: (s) => `Pro: ${s} Stars every 30 days`, buyYear: (s, p) => `Pro for a year: ${s} Stars once (${p}% less)`, buyPack: (n, s) => `${n} extra uses: ${s} Stars` },
-    limit: (c) => `You've used your ${c.free} free uses for today. They reset at 00:00 UTC.\n\nGet more now, or invite a friend and you both get 5 uses.`,
-    buyLine: (c, pro) => `${pro ? `Pro: ${c.proStars} Stars for 30 days, ${c.pro} uses a day. ` : ""}Extra: ${c.packUses} uses for ${c.packStars} Stars, no renewal.\nBy buying you agree to the terms: /terms`,
+    b: { sum: "📝 Summarize", fix: "✍️ Fix mistakes", formal: "👔 Make it formal", quiz: "🧠 Quiz me", en: "🌍 To English", ar: "🌍 To Arabic", pt: "🌍 To Portuguese", id: "🌍 To Indonesian", pro: "⭐ Get more", share: "🎁 Invite friends", open: "Open the bot", app: "📱 All tools", buyPro: (s) => `Pro: ${s} Stars every 30 days`, buyYear: (s, p) => `Pro for a year: ${s} Stars once (${p}% less)`, buyPack: (n, s) => `${en(n, "extra use")}: ${s} Stars` },
+    limit: (c) => `You've used your ${en(c.free, "free use")} for today. They reset at 00:00 UTC.\n\nGet more now, or invite a friend and you both get 5 uses.`,
+    buyLine: (c, pro) => `${pro ? `Pro: ${c.proStars} Stars for 30 days, ${en(c.pro, "use")} a day. ` : ""}Extra: ${en(c.packUses, "use")} for ${c.packStars} Stars, no renewal.\nBy buying you agree to the terms: /terms`,
     limitPro: "You've reached today's Pro limit. It resets at 00:00 UTC. Extra uses work right away.",
     busy: "The free service is full for today. It opens again at 00:00 UTC. Pro and extra uses still work.",
     full: "The bot has reached its limit for today. Nothing was taken from your uses. Please try again after 00:00 UTC.",
@@ -16,29 +48,29 @@ export const T = {
     empty: "I couldn't find any words in that.", short: "I need a bit more text for a quiz. Send at least a few sentences.",
     transcript: "🎙 Transcript", summary: "📝 Summary", cost: (n) => `This recording counts as ${n} uses.`,
     account: (a) => `Plan: ${a.pro ? "Pro until " + a.pro : "Free"}\nLeft today: ${a.left}\nExtra uses: ${a.credits}`,
-    offer: (c, year) => `Pro: ${c.pro} uses a day, recordings up to 15 minutes and 50 reminders. It renews every 30 days until you cancel.${year ? `\n\nPro for a year: the same for 365 days, ${c.yearStars} Stars in one payment, no renewal.` : ""}\n\nExtra uses: ${c.packUses} uses that don't expire. One payment, no renewal.\n\nA recording counts as one use for every 3 minutes.\n\nBy buying you confirm that you have read and agree to the terms: /terms`,
-    proTitle: "Pro for 30 days", proDesc: (c) => `${c.pro} uses a day. Renews every 30 days until you cancel.`, yearTitle: "Pro for 1 year", yearDesc: (c) => `${c.pro} uses a day for 365 days. One payment, no renewal.`, yearBusy: (d) => `You already have Pro until ${d}. Buy the year after it ends, or cancel the 30-day renewal first.`, packTitle: (c) => `${c.packUses} extra uses`, packDesc: "One payment. They don't expire.",
-    thanksPro: (d) => `Thank you! Pro is on until ${d}.`, thanksPack: (n) => `Thank you! ${n} extra uses added.`, refunded: "Your payment was refunded.",
+    offer: (c, year) => `Pro: ${en(c.pro, "use")} a day, recordings up to 15 minutes and 50 reminders. It renews every 30 days until you cancel.${year ? `\n\nPro for a year: the same for 365 days, ${c.yearStars} Stars in one payment, no renewal.` : ""}\n\nExtra uses: ${en(c.packUses, "use")} that don't expire. One payment, no renewal.\n\nA recording counts as one use for every 3 minutes.\n\nBy buying you confirm that you have read and agree to the terms: /terms`,
+    proTitle: "Pro for 30 days", proDesc: (c) => `${en(c.pro, "use")} a day. Renews every 30 days until you cancel.`, yearTitle: "Pro for 1 year", yearDesc: (c) => `${en(c.pro, "use")} a day for 365 days. One payment, no renewal.`, yearBusy: (d) => `You already have Pro until ${d}. Buy the year after it ends, or cancel the 30-day renewal first.`, packTitle: (c) => en(c.packUses, "extra use"), packDesc: "One payment. They don't expire.",
+    thanksPro: (d) => `Thank you! Pro is on until ${d}.`, thanksPack: (n) => `Thank you! ${en(n, "extra use")} added.`, refunded: "Your payment was refunded.",
     share: (l) => `Share this link. When a friend starts the bot, you both get 5 uses:\n${l}`, joined: "You got 5 extra uses from your friend's invitation.", friend: "A friend joined with your link. You got 5 extra uses.",
     remindHelp: "Send it like this:\n/remind 20m Call the bank\n/remind 18:30 Take the medicine\n/remind daily 08:00 Plan the day\n\n/reminders shows your list. /tz +3 sets your time zone.",
-    remindOk: (t, z) => `⏰ I'll remind you: ${t} (UTC${z}).`, remindMax: (n) => `You can have ${n} reminders at a time.`, remindNone: "You have no reminders.", remindDel: "Tap a reminder to delete it.", deleted: "Deleted.", reminder: "⏰ Reminder:",
+    remindOk: (t, z) => `⏰ I'll remind you: ${t} (UTC${z}).`, remindMax: (n) => `You can have ${en(n, "reminder")} at a time.`, remindNone: "You have no reminders.", remindDel: "Tap a reminder to delete it.", deleted: "Deleted.", reminder: "⏰ Reminder:",
     tzOk: (z) => `Your time zone is UTC${z}.`, tzBad: "Send it like this: /tz +3 or /tz -5:30",
     support: "Payment help: write your question in one message after the command, like this:\n/paysupport I paid but Pro is not on\n\nTo stop Pro, open Telegram Settings → My Stars → your subscription → Cancel.\n\nTelegram support and @BotSupport can't help with purchases made in this bot. Only /paysupport can.", supportOk: "Sent. You'll get an answer here.", answer: "Answer from support:",
     terms: "Terms: the tools use AI and can make mistakes, so check anything important. Don't use them for medical, legal or safety decisions. Uses and Pro are for you only. If something you paid for doesn't work, ask with /paysupport and you'll get help or a refund. Telegram's own Stars terms also apply.",
     privacy: "Privacy: your messages, recordings and files are sent to Cloudflare's AI service to do the job, and this bot doesn't save them. In a group, the text of a voice note goes to that group, where everyone in it can read it; the same when you mention the bot in any other chat: its answer is posted in that chat. It saves your Telegram ID, name-free usage counts, payments, language, time zone, the tag of the link you first came from (for example a directory) and the text of your reminders until they are sent. Messages to /paysupport go to the owner. /forget deletes your data, except payment records.",
-    gHello: (b) => `Hi! I turn voice notes into text in this group, in Arabic, English and many other languages.\n\nReply to a voice note with /text@${b}\n\nEach person gets 3 free uses a day. I only see messages that are meant for me.`,
+    gHello: (b, c) => `Hi! I turn voice notes into text in this group, in Arabic, English and many other languages.\n\nReply to a voice note with /text@${b}\n\nEach person gets ${en(c.free, "free use")} a day. I only see messages that are meant for me.`,
     gHelp: (b) => `Reply to a voice note with /text@${b} and I'll write it out here.`,
     guestHelp: (b) => `In any chat, reply to a voice note (or a long message) with @${b} and I'll write it out right there. Add "translate" to translate a message instead of summing it up.`,
     guestMore: (b) => `(Cut here: Telegram allows one message. Send the recording to @${b} for all of it.)`,
-    gLimit: (c) => `You've used your ${c.free} free uses for today. Open the bot to get more, or try again after 00:00 UTC.`,
-    forgot: "Your data is deleted. Payment records are kept.", forgetPro: "Deleting your data also removes your Pro and extra uses. To go ahead, send: /forget yes", lang: "Language set to English.",
+    gLimit: (c) => `You've used your ${en(c.free, "free use")} for today. Open the bot to get more, or try again after 00:00 UTC.`,
+    forgot: "Your data is deleted. Payment records are kept.", forgetPro: "Deleting your data also removes your Pro and extra uses. To go ahead, send: /forget yes", lang: "Language set to English.", langPick: "Choose a language:",
   },
   ar: {
-    hello: (c) => `أهلًا! أرسل رسالة صوتية أو ملفًا أو نصًا، وأنا أتولى الباقي.\n\n🎙 رسالة صوتية ← نص وملخص\n📄 PDF أو Word أو Excel ← ملخص\n🌍 ترجمة\n✍️ تصحيح الكتابة وتحسينها\n🧠 تحويل الملاحظات إلى اختبار\n⏰ تذكيرات\n\nلك ${c.free} استخدامات مجانية كل يوم.`,
+    hello: (c, b) => `أهلًا! أرسل رسالة صوتية أو ملفًا أو نصًا، وأنا أتولى الباقي.\n\n🎙 رسالة صوتية ← نص وملخص\n📄 PDF أو Word أو Excel ← ملخص\n🌍 ترجمة\n✍️ تصحيح الكتابة وتحسينها\n🧠 تحويل الملاحظات إلى اختبار\n⏰ تذكيرات\n\nلك ${au(c.free)} مجانًا كل يوم.${b ? `\n\n💬 في أي محادثة، حتى مع صديق: رُدّ على رسالة صوتية بكتابة @${b} وسأكتبها لك في المكان نفسه.` : ""}`,
     pick: "ماذا أفعل بهذا النص؟", working: "جارٍ العمل…",
-    b: { sum: "📝 لخّص", fix: "✍️ صحّح الأخطاء", formal: "👔 صياغة رسمية", quiz: "🧠 اختبرني", en: "🌍 إلى الإنجليزية", ar: "🌍 إلى العربية", pro: "⭐ استخدامات أكثر", share: "🎁 ادعُ أصدقاءك", open: "افتح البوت", app: "📱 كل الأدوات", buyPro: (s) => `برو: ${s} نجمة كل 30 يومًا`, buyYear: (s, p) => `برو لسنة: ${s} نجمة مرة واحدة (أقل بـ${p}%)`, buyPack: (n, s) => `${n} استخدامًا إضافيًا: ${s} نجمة` },
+    b: { sum: "📝 لخّص", fix: "✍️ صحّح الأخطاء", formal: "👔 صياغة رسمية", quiz: "🧠 اختبرني", en: "🌍 إلى الإنجليزية", ar: "🌍 إلى العربية", pt: "🌍 إلى البرتغالية", id: "🌍 إلى الإندونيسية", pro: "⭐ استخدامات أكثر", share: "🎁 ادعُ أصدقاءك", open: "افتح البوت", app: "📱 كل الأدوات", buyPro: (s) => `برو: ${st(s)} كل 30 يومًا`, buyYear: (s, p) => `برو لسنة: ${st(s)} مرة واحدة (أقل بـ${p}%)`, buyPack: (n, s) => `${arN(n, EXTRA)}: ${st(s)}` },
     limit: (c) => `انتهت استخداماتك المجانية اليوم (${c.free}). تتجدد الساعة 00:00 بتوقيت UTC.\n\nاحصل على المزيد الآن، أو ادعُ صديقًا ولكل منكما 5 استخدامات.`,
-    buyLine: (c, pro) => `${pro ? `برو: ${c.proStars} نجمة لمدة 30 يومًا، ${c.pro} استخدامًا في اليوم. ` : ""}إضافي: ${c.packUses} استخدامًا مقابل ${c.packStars} نجمة، بلا تجديد.\nبالشراء توافق على الشروط: /terms`,
+    buyLine: (c, pro) => `${pro ? `برو: ${st(c.proStars)} لمدة 30 يومًا، ${au(c.pro)} في اليوم. ` : ""}إضافي: ${au(c.packUses)} مقابل ${st(c.packStars)}، بلا تجديد.\nبالشراء توافق على الشروط: /terms`,
     limitPro: "وصلت إلى حد برو لهذا اليوم. يتجدد الساعة 00:00 بتوقيت UTC. الاستخدامات الإضافية تعمل فورًا.",
     busy: "اكتملت الخدمة المجانية اليوم، وتعود الساعة 00:00 بتوقيت UTC. برو والاستخدامات الإضافية ما زالت تعمل.",
     full: "وصل البوت إلى حده اليوم، ولم يُخصم شيء من استخداماتك. حاول بعد الساعة 00:00 بتوقيت UTC.",
@@ -47,34 +79,109 @@ export const T = {
     big: "الملف كبير. الحد الأقصى 10 ميجابايت.", bigAudio: "التسجيل أكبر من أن أقرأه: الحد الأقصى 10 ميجابايت، أي نحو 10 دقائق من ملف MP3 بجودة عادية. لم يُخصم شيء من استخداماتك. أرسله رسالة صوتية في تيليجرام (اضغط مطولًا على زر الميكروفون)، أو شارك رسالة واتساب الصوتية نفسها، فهما أصغر بكثير.", type: "أقرأ ملفات PDF وWord وExcel وCSV وHTML والنصوص، والتسجيلات الصوتية (MP3 وM4A وOGG وOPUS وWAV). لا أستطيع قراءة هذا النوع حاليًا.", video: "لا أقرأ الفيديو بعد، ولم يُخصم شيء من استخداماتك. إن كان الصوت عندك رسالة صوتية أو تسجيلًا (MP3 أو M4A أو OGG أو WAV) فأرسله وسأكتبه لك. رسائل الفيديو الدائرية تعمل.",
     noLen: "لم أستطع معرفة مدة هذا التسجيل، ولم يُخصم شيء من استخداماتك. أرسله رسالة صوتية، أو بصيغة MP3 أو M4A أو OGG أو WAV.",
     empty: "لم أجد أي كلمات فيه.", short: "أحتاج نصًا أطول للاختبار. أرسل عدة جمل على الأقل.",
-    transcript: "🎙 النص", summary: "📝 الملخص", cost: (n) => `يُحسب هذا التسجيل ${n} استخدامات.`,
+    transcript: "🎙 النص", summary: "📝 الملخص", cost: (n) => `يُحتسب هذا التسجيل ${arN(n, USE_ACC)}.`,
     account: (a) => `الباقة: ${a.pro ? "برو حتى " + a.pro : "مجانية"}\nالمتبقي اليوم: ${a.left}\nاستخدامات إضافية: ${a.credits}`,
-    offer: (c, year) => `برو: ${c.pro} استخدامًا في اليوم، وتسجيلات حتى 15 دقيقة، و50 تذكيرًا. يتجدد كل 30 يومًا حتى تلغيه.${year ? `\n\nبرو لسنة: المزايا نفسها لمدة 365 يومًا، ${c.yearStars} نجمة دفعة واحدة، بلا تجديد.` : ""}\n\nاستخدامات إضافية: ${c.packUses} استخدامًا بلا تاريخ انتهاء. دفعة واحدة بلا تجديد.\n\nكل 3 دقائق من التسجيل تُحسب استخدامًا واحدًا.\n\nبالشراء تؤكد أنك قرأت الشروط ووافقت عليها: /terms`,
-    proTitle: "برو لمدة 30 يومًا", proDesc: (c) => `${c.pro} استخدامًا في اليوم. يتجدد كل 30 يومًا حتى تلغيه.`, yearTitle: "برو لمدة سنة", yearDesc: (c) => `${c.pro} استخدامًا في اليوم لمدة 365 يومًا. دفعة واحدة، بلا تجديد.`, yearBusy: (d) => `لديك برو حتى ${d}. اشترِ السنة بعد انتهائه، أو ألغِ التجديد الشهري أولًا.`, packTitle: (c) => `${c.packUses} استخدامًا إضافيًا`, packDesc: "دفعة واحدة، بلا تاريخ انتهاء.",
-    thanksPro: (d) => `شكرًا لك! برو مفعّل حتى ${d}.`, thanksPack: (n) => `شكرًا لك! أُضيف ${n} استخدامًا.`, refunded: "تمت إعادة المبلغ لك.",
+    offer: (c, year) => `برو: ${au(c.pro)} في اليوم، وتسجيلات حتى 15 دقيقة، و50 تذكيرًا. يتجدد كل 30 يومًا حتى تلغيه.${year ? `\n\nبرو لسنة: المزايا نفسها لمدة 365 يومًا، ${st(c.yearStars)} دفعة واحدة، بلا تجديد.` : ""}\n\nاستخدامات إضافية: ${au(c.packUses)} بلا تاريخ انتهاء. دفعة واحدة بلا تجديد.\n\nكل 3 دقائق من التسجيل تُحسب استخدامًا واحدًا.\n\nبالشراء تؤكد أنك قرأت الشروط ووافقت عليها: /terms`,
+    proTitle: "برو لمدة 30 يومًا", proDesc: (c) => `${au(c.pro)} في اليوم. يتجدد كل 30 يومًا حتى تلغيه.`, yearTitle: "برو لمدة سنة", yearDesc: (c) => `${au(c.pro)} في اليوم لمدة 365 يومًا. دفعة واحدة، بلا تجديد.`, yearBusy: (d) => `لديك برو حتى ${d}. اشترِ السنة بعد انتهائه، أو ألغِ التجديد الشهري أولًا.`, packTitle: (c) => arN(c.packUses, EXTRA), packDesc: "دفعة واحدة، بلا تاريخ انتهاء.",
+    thanksPro: (d) => `شكرًا لك! برو مفعّل حتى ${d}.`, thanksPack: (n) => `شكرًا لك! أُضيف إلى رصيدك ${au(n)}.`, refunded: "تمت إعادة المبلغ لك.",
     share: (l) => `شارك هذا الرابط. عندما يبدأ صديقك البوت، يحصل كل منكما على 5 استخدامات:\n${l}`, joined: "حصلت على 5 استخدامات إضافية من دعوة صديقك.", friend: "انضم صديق عبر رابطك. حصلت على 5 استخدامات إضافية.",
     remindHelp: "اكتبها هكذا:\n/remind 20m اتصل بالبنك\n/remind 18:30 خذ الدواء\n/remind daily 08:00 خطط ليومك\n\n/reminders يعرض قائمتك. /tz +3 يضبط منطقتك الزمنية.",
-    remindOk: (t, z) => `⏰ سأذكّرك: ${t} (UTC${z}).`, remindMax: (n) => `الحد الأقصى ${n} تذكيرات في الوقت نفسه.`, remindNone: "ليس لديك تذكيرات.", remindDel: "اضغط على التذكير لحذفه.", deleted: "تم الحذف.", reminder: "⏰ تذكير:",
+    remindOk: (t, z) => `⏰ سأذكّرك: ${t} (UTC${z}).`, remindMax: (n) => `الحد الأقصى ${arN(n, REM)} في الوقت نفسه.`, remindNone: "ليس لديك تذكيرات.", remindDel: "اضغط على التذكير لحذفه.", deleted: "تم الحذف.", reminder: "⏰ تذكير:",
     tzOk: (z) => `منطقتك الزمنية UTC${z}.`, tzBad: "اكتبها هكذا: /tz +3 أو /tz -5:30",
     support: "للمساعدة في الدفع، اكتب سؤالك بعد الأمر في رسالة واحدة:\n/paysupport دفعت ولم يتفعّل برو\n\nلإيقاف برو: إعدادات تيليجرام ← نجومي ← اشتراكك ← إلغاء.\n\nدعم تيليجرام و@BotSupport لا يستطيعان المساعدة في المشتريات داخل هذا البوت، فقط /paysupport.", supportOk: "تم الإرسال. سيصلك الرد هنا.", answer: "رد الدعم:",
     terms: "الشروط: تستخدم الأدوات الذكاء الاصطناعي وقد تخطئ، فراجع أي شيء مهم. لا تعتمد عليها في قرارات طبية أو قانونية أو تخص السلامة. الاستخدامات وبرو لك وحدك. إذا لم يعمل شيء دفعت مقابله، راسلنا عبر /paysupport لنساعدك أو نعيد لك المبلغ. وتنطبق أيضًا شروط نجوم تيليجرام.",
     privacy: "الخصوصية: تُرسل رسائلك وتسجيلاتك وملفاتك إلى خدمة الذكاء الاصطناعي في Cloudflare لتنفيذ طلبك، ولا يحفظها هذا البوت. في المجموعات يُرسل نص الرسالة الصوتية إلى المجموعة نفسها، ويقرؤه كل من فيها، وكذلك عندما تذكر البوت في أي محادثة أخرى: يُنشر رده في تلك المحادثة. يحفظ البوت رقم حسابك في تيليجرام وعدد الاستخدامات والمدفوعات واللغة والمنطقة الزمنية ووسم الرابط الذي جئت منه أول مرة (مثل اسم دليل) ونص تذكيراتك حتى إرسالها. رسائل /paysupport تصل إلى مالك البوت. أمر /forget يحذف بياناتك ما عدا سجل المدفوعات.",
-    gHello: (b) => `أهلًا! أحوّل الرسائل الصوتية إلى نص في هذه المجموعة، بالعربية والإنجليزية ولغات كثيرة غيرها.\n\nرُدّ على الرسالة الصوتية بالأمر /text@${b}\n\nلكل شخص 3 استخدامات مجانية كل يوم. لا أرى إلا الرسائل الموجهة إليّ.`,
+    gHello: (b, c) => `أهلًا! أحوّل الرسائل الصوتية إلى نص في هذه المجموعة، بالعربية والإنجليزية ولغات كثيرة غيرها.\n\nرُدّ على الرسالة الصوتية بالأمر /text@${b}\n\nلكل شخص ${au(c.free)} مجانًا كل يوم. لا أرى إلا الرسائل الموجهة إليّ.`,
     gHelp: (b) => `رُدّ على رسالة صوتية بالأمر /text@${b} وسأكتبها هنا.`,
     guestHelp: (b) => `في أي محادثة، رُدّ على رسالة صوتية (أو رسالة طويلة) بكتابة @${b} وسأكتبها لك في المكان نفسه. أضف كلمة "ترجم" لترجمة الرسالة بدل تلخيصها.`,
     guestMore: (b) => `(توقف النص هنا: يسمح تيليجرام برسالة واحدة. أرسل التسجيل إلى @${b} لتحصل عليه كاملًا.)`,
     gLimit: (c) => `انتهت استخداماتك المجانية اليوم (${c.free}). افتح البوت للحصول على المزيد، أو حاول بعد الساعة 00:00 بتوقيت UTC.`,
-    forgot: "حُذفت بياناتك. يبقى سجل المدفوعات فقط.", forgetPro: "حذف بياناتك يلغي برو والاستخدامات الإضافية أيضًا. للمتابعة أرسل: /forget yes", lang: "تم ضبط اللغة على العربية.",
+    forgot: "حُذفت بياناتك. يبقى سجل المدفوعات فقط.", forgetPro: "حذف بياناتك يلغي برو والاستخدامات الإضافية أيضًا. للمتابعة أرسل: /forget yes", lang: "تم ضبط اللغة على العربية.", langPick: "اختر اللغة:",
+  },
+  // Brazilian Portuguese (31 Dec 2026): Telegram itself transcribes only 2 voice notes a week on the free plan
+  // (tecnoblog.net), and Brazilian guides for Telegram voice-to-text are many (studio repo PRICING_RESEARCH.md).
+  pt: {
+    hello: (c, b) => `Oi! Me mande um áudio, um documento ou um texto, e eu faço o trabalho.\n\n🎙 Áudio → texto e resumo\n📄 PDF, Word ou Excel → resumo\n🌍 Tradução\n✍️ Corrigir ou melhorar seu texto\n🧠 Transformar anotações em quiz\n⏰ Lembretes\n\nVocê tem ${pn(c.free, "uso grátis", "usos grátis")} por dia.${b ? `\n\n💬 Em qualquer conversa, até com um amigo: responda a um áudio com @${b} e eu escrevo ali mesmo.` : ""}`,
+    pick: "O que eu faço com isto?", working: "Trabalhando nisso…",
+    b: { sum: "📝 Resumir", fix: "✍️ Corrigir erros", formal: "👔 Deixar formal", quiz: "🧠 Me teste", en: "🌍 Para inglês", ar: "🌍 Para árabe", pt: "🌍 Para português", id: "🌍 Para indonésio", pro: "⭐ Mais usos", share: "🎁 Convidar amigos", open: "Abrir o bot", app: "📱 Todas as ferramentas", buyPro: (s) => `Pro: ${s} Stars a cada 30 dias`, buyYear: (s, p) => `Pro por um ano: ${s} Stars uma vez (${p}% a menos)`, buyPack: (n, s) => `${pn(n, "uso extra", "usos extras")}: ${s} Stars` },
+    limit: (c) => `Você já usou ${pn(c.free, "uso grátis", "usos grátis")} de hoje. Eles voltam às 00:00 UTC.\n\nCompre mais agora, ou convide um amigo e vocês dois ganham 5 usos.`,
+    buyLine: (c, pro) => `${pro ? `Pro: ${c.proStars} Stars por 30 dias, ${pn(c.pro, "uso", "usos")} por dia. ` : ""}Extra: ${pn(c.packUses, "uso", "usos")} por ${c.packStars} Stars, sem renovação.\nAo comprar você aceita os termos: /terms`,
+    limitPro: "Você chegou ao limite Pro de hoje. Ele volta às 00:00 UTC. Os usos extras funcionam na hora.",
+    busy: "O serviço grátis está cheio hoje. Ele volta às 00:00 UTC. Pro e usos extras continuam funcionando.",
+    full: "O bot chegou ao limite de hoje. Nada foi descontado dos seus usos. Tente de novo depois das 00:00 UTC.",
+    failed: "Não deu certo, então devolvi o seu uso. Tente de novo daqui a um minuto.",
+    long: (m) => `Esta gravação tem mais de ${m} minutos. Mande uma mais curta.`, longFree: "Os usos grátis valem para gravações de até 3 minutos. Pro e usos extras vão até 15 minutos.",
+    big: "Este arquivo é grande demais. O limite é 10 MB.", bigAudio: "Esta gravação é grande demais para eu ler: o limite é 10 MB, cerca de 10 minutos de MP3 em qualidade normal. Nada foi descontado dos seus usos. Mande como áudio do Telegram (segure o botão do microfone), ou compartilhe o próprio áudio do WhatsApp: os dois são bem menores.", type: "Eu leio arquivos PDF, Word, Excel, CSV, HTML e texto, e gravações (MP3, M4A, OGG, OPUS, WAV). Ainda não consigo ler este.", video: "Ainda não leio vídeos, então nada foi descontado dos seus usos. Se você tiver o som como áudio ou gravação (MP3, M4A, OGG ou WAV), mande e eu escrevo. Vídeos redondos (mensagens de vídeo) funcionam.",
+    noLen: "Não consegui ler a duração desta gravação, então nada foi descontado dos seus usos. Mande como áudio, ou em MP3, M4A, OGG ou WAV.",
+    empty: "Não encontrei nenhuma palavra aí.", short: "Preciso de um pouco mais de texto para o quiz. Mande pelo menos algumas frases.",
+    transcript: "🎙 Transcrição", summary: "📝 Resumo", cost: (n) => `Esta gravação conta como ${n} usos.`,
+    account: (a) => `Plano: ${a.pro ? "Pro até " + a.pro : "Grátis"}\nRestam hoje: ${a.left}\nUsos extras: ${a.credits}`,
+    offer: (c, year) => `Pro: ${pn(c.pro, "uso", "usos")} por dia, gravações de até 15 minutos e 50 lembretes. Renova a cada 30 dias até você cancelar.${year ? `\n\nPro por um ano: o mesmo por 365 dias, ${c.yearStars} Stars em um pagamento, sem renovação.` : ""}\n\nUsos extras: ${pn(c.packUses, "uso", "usos")} que não expiram. Um pagamento, sem renovação.\n\nUma gravação conta como um uso a cada 3 minutos.\n\nAo comprar você confirma que leu e aceita os termos: /terms`,
+    proTitle: "Pro por 30 dias", proDesc: (c) => `${pn(c.pro, "uso", "usos")} por dia. Renova a cada 30 dias até você cancelar.`, yearTitle: "Pro por 1 ano", yearDesc: (c) => `${pn(c.pro, "uso", "usos")} por dia durante 365 dias. Um pagamento, sem renovação.`, yearBusy: (d) => `Você já tem Pro até ${d}. Compre o ano depois que ele acabar, ou cancele antes a renovação de 30 dias.`, packTitle: (c) => pn(c.packUses, "uso extra", "usos extras"), packDesc: "Um pagamento. Não expiram.",
+    thanksPro: (d) => `Obrigado! O Pro está ativo até ${d}.`, thanksPack: (n) => `Obrigado! ${pn(n, "uso extra adicionado", "usos extras adicionados")}.`, refunded: "Seu pagamento foi reembolsado.",
+    share: (l) => `Compartilhe este link. Quando um amigo iniciar o bot, vocês dois ganham 5 usos:\n${l}`, joined: "Você ganhou 5 usos extras pelo convite do seu amigo.", friend: "Um amigo entrou pelo seu link. Você ganhou 5 usos extras.",
+    remindHelp: "Mande assim:\n/remind 20m Ligar para o banco\n/remind 18:30 Tomar o remédio\n/remind todo dia 08:00 Planejar o dia\n\n/reminders mostra sua lista. /tz -3 define seu fuso horário.",
+    remindOk: (t, z) => `⏰ Vou te lembrar: ${t} (UTC${z}).`, remindMax: (n) => `Você pode ter ${pn(n, "lembrete", "lembretes")} ao mesmo tempo.`, remindNone: "Você não tem lembretes.", remindDel: "Toque em um lembrete para apagar.", deleted: "Apagado.", reminder: "⏰ Lembrete:",
+    tzOk: (z) => `Seu fuso horário é UTC${z}.`, tzBad: "Mande assim: /tz -3 ou /tz +5:30",
+    support: "Ajuda com pagamento: escreva sua pergunta em uma mensagem depois do comando, assim:\n/paysupport Paguei mas o Pro não ativou\n\nPara parar o Pro, abra Configurações do Telegram → Minhas Stars → sua assinatura → Cancelar.\n\nO suporte do Telegram e o @BotSupport não podem ajudar com compras feitas neste bot. Só o /paysupport pode.", supportOk: "Enviado. Você vai receber a resposta aqui.", answer: "Resposta do suporte:",
+    terms: "Termos: as ferramentas usam IA e podem errar, então confira tudo o que for importante. Não use para decisões médicas, jurídicas ou de segurança. Os usos e o Pro são só para você. Se algo que você pagou não funcionar, peça pelo /paysupport e você recebe ajuda ou reembolso. Os termos das Stars do próprio Telegram também valem.",
+    privacy: "Privacidade: suas mensagens, gravações e arquivos são enviados ao serviço de IA da Cloudflare para fazer o trabalho, e este bot não os guarda. Em um grupo, o texto de um áudio vai para esse grupo, onde todos podem ler; o mesmo quando você menciona o bot em qualquer outra conversa: a resposta é publicada nessa conversa. Ele guarda seu ID do Telegram, contagens de uso sem nome, pagamentos, idioma, fuso horário, a marca do link pelo qual você chegou primeiro (por exemplo, um diretório) e o texto dos seus lembretes até serem enviados. Mensagens ao /paysupport vão para o dono. /forget apaga seus dados, menos os registros de pagamento.",
+    gHello: (b, c) => `Oi! Eu transformo áudios em texto neste grupo, em português, árabe, inglês e muitos outros idiomas.\n\nResponda a um áudio com /text@${b}\n\nCada pessoa tem ${pn(c.free, "uso grátis", "usos grátis")} por dia. Só vejo as mensagens feitas para mim.`,
+    gHelp: (b) => `Responda a um áudio com /text@${b} e eu escrevo aqui.`,
+    guestHelp: (b) => `Em qualquer conversa, responda a um áudio (ou a uma mensagem longa) com @${b} e eu escrevo ali mesmo. Acrescente "traduzir" para traduzir a mensagem em vez de resumir.`,
+    guestMore: (b) => `(Cortado aqui: o Telegram permite uma mensagem. Mande a gravação para @${b} para ter tudo.)`,
+    gLimit: (c) => `Você já usou ${pn(c.free, "uso grátis", "usos grátis")} de hoje. Abra o bot para ter mais, ou tente de novo depois das 00:00 UTC.`,
+    forgot: "Seus dados foram apagados. Os registros de pagamento ficam.", forgetPro: "Apagar seus dados também remove seu Pro e seus usos extras. Para continuar, mande: /forget yes", lang: "Idioma: português.", langPick: "Escolha o idioma:",
+  },
+  // Indonesian (31 Dec 2026, evening): Telegram's free plan transcribes only a few voice notes, and Indonesian guides
+  // for Telegram voice-to-text are many (transkriptor.com/id, screenapp.io/id, vomo.ai/id; studio repo PRICING_RESEARCH.md).
+  // Counted nouns need no plural in Indonesian: "1 kali pakai", "40 kali pakai". 00:00 UTC is 07:00 in Jakarta (WIB).
+  id: {
+    hello: (c, b) => `Hai! Kirim voice note, dokumen, atau teks, dan aku yang kerjakan.\n\n🎙 Voice note → teks dan ringkasan\n📄 PDF, Word, atau Excel → ringkasan\n🌍 Terjemahan\n✍️ Perbaiki atau rapikan tulisanmu\n🧠 Ubah catatan jadi kuis\n⏰ Pengingat\n\nKamu dapat ${c.free} kali pakai gratis setiap hari.${b ? `\n\n💬 Di chat mana pun, bahkan dengan teman: balas voice note dengan @${b} dan aku tuliskan di situ juga.` : ""}`,
+    pick: "Mau aku apakan ini?", working: "Sedang dikerjakan…",
+    b: { sum: "📝 Ringkas", fix: "✍️ Perbaiki kesalahan", formal: "👔 Jadikan formal", quiz: "🧠 Kuis aku", en: "🌍 Ke bahasa Inggris", ar: "🌍 Ke bahasa Arab", pt: "🌍 Ke bahasa Portugis", id: "🌍 Ke bahasa Indonesia", pro: "⭐ Tambah kuota", share: "🎁 Undang teman", open: "Buka bot", app: "📱 Semua alat", buyPro: (s) => `Pro: ${s} Stars setiap 30 hari`, buyYear: (s, p) => `Pro setahun: ${s} Stars sekali bayar (hemat ${p}%)`, buyPack: (n, s) => `${n} kali pakai tambahan: ${s} Stars` },
+    limit: (c) => `Jatah ${c.free} kali pakai gratis hari ini sudah habis. Jatahnya kembali pukul 00:00 UTC (07:00 WIB).\n\nBeli tambahan sekarang, atau undang teman dan kalian berdua dapat 5 kali pakai.`,
+    buyLine: (c, pro) => `${pro ? `Pro: ${c.proStars} Stars untuk 30 hari, ${c.pro} kali pakai per hari. ` : ""}Tambahan: ${c.packUses} kali pakai seharga ${c.packStars} Stars, tanpa perpanjangan.\nDengan membeli, kamu setuju dengan ketentuan: /terms`,
+    limitPro: "Batas Pro hari ini sudah tercapai. Batasnya kembali pukul 00:00 UTC (07:00 WIB). Kali pakai tambahan langsung bisa dipakai.",
+    busy: "Layanan gratis sudah penuh hari ini. Buka lagi pukul 00:00 UTC (07:00 WIB). Pro dan kali pakai tambahan tetap jalan.",
+    full: "Bot sudah mencapai batasnya hari ini. Jatahmu tidak berkurang. Coba lagi setelah pukul 00:00 UTC (07:00 WIB).",
+    failed: "Gagal, jadi jatahmu sudah aku kembalikan. Coba lagi dalam satu menit.",
+    long: (m) => `Rekaman ini lebih dari ${m} menit. Kirim yang lebih pendek.`, longFree: "Kali pakai gratis berlaku untuk rekaman hingga 3 menit. Pro dan kali pakai tambahan bisa sampai 15 menit.",
+    big: "File ini terlalu besar. Batasnya 10 MB.", bigAudio: "Rekaman ini terlalu besar untuk aku baca: batasnya 10 MB, sekitar 10 menit MP3 kualitas biasa. Jatahmu tidak berkurang. Kirim sebagai voice note Telegram (tahan tombol mikrofon), atau bagikan langsung voice note WhatsApp-nya: keduanya jauh lebih kecil.", type: "Aku bisa membaca file PDF, Word, Excel, CSV, HTML, dan teks, juga rekaman (MP3, M4A, OGG, OPUS, WAV). File ini belum bisa aku baca.", video: "Aku belum bisa membaca video, jadi jatahmu tidak berkurang. Kalau suaranya ada sebagai voice note atau rekaman (MP3, M4A, OGG, atau WAV), kirim saja dan aku tuliskan. Video bulat (pesan video) bisa.",
+    noLen: "Aku tidak bisa membaca durasi rekaman ini, jadi jatahmu tidak berkurang. Kirim sebagai voice note, atau dalam format MP3, M4A, OGG, atau WAV.",
+    empty: "Aku tidak menemukan kata apa pun di situ.", short: "Aku butuh teks sedikit lebih banyak untuk kuis. Kirim setidaknya beberapa kalimat.",
+    transcript: "🎙 Transkrip", summary: "📝 Ringkasan", cost: (n) => `Rekaman ini dihitung ${n} kali pakai.`,
+    account: (a) => `Paket: ${a.pro ? "Pro sampai " + a.pro : "Gratis"}\nSisa hari ini: ${a.left}\nKali pakai tambahan: ${a.credits}`,
+    offer: (c, year) => `Pro: ${c.pro} kali pakai per hari, rekaman hingga 15 menit, dan 50 pengingat. Diperpanjang setiap 30 hari sampai kamu membatalkannya.${year ? `\n\nPro setahun: sama, selama 365 hari, ${c.yearStars} Stars sekali bayar, tanpa perpanjangan.` : ""}\n\nKali pakai tambahan: ${c.packUses} kali pakai yang tidak kedaluwarsa. Sekali bayar, tanpa perpanjangan.\n\nSatu rekaman dihitung satu kali pakai untuk setiap 3 menit.\n\nDengan membeli, kamu menyatakan sudah membaca dan menyetujui ketentuan: /terms`,
+    proTitle: "Pro untuk 30 hari", proDesc: (c) => `${c.pro} kali pakai per hari. Diperpanjang setiap 30 hari sampai kamu membatalkannya.`, yearTitle: "Pro untuk 1 tahun", yearDesc: (c) => `${c.pro} kali pakai per hari selama 365 hari. Sekali bayar, tanpa perpanjangan.`, yearBusy: (d) => `Kamu sudah punya Pro sampai ${d}. Beli paket setahun setelah itu berakhir, atau batalkan dulu perpanjangan 30 harinya.`, packTitle: (c) => `${c.packUses} kali pakai tambahan`, packDesc: "Sekali bayar. Tidak kedaluwarsa.",
+    thanksPro: (d) => `Terima kasih! Pro aktif sampai ${d}.`, thanksPack: (n) => `Terima kasih! ${n} kali pakai tambahan sudah masuk.`, refunded: "Pembayaranmu sudah dikembalikan.",
+    share: (l) => `Bagikan link ini. Saat seorang teman memulai bot, kalian berdua dapat 5 kali pakai:\n${l}`, joined: "Kamu dapat 5 kali pakai tambahan dari undangan temanmu.", friend: "Seorang teman bergabung lewat link-mu. Kamu dapat 5 kali pakai tambahan.",
+    remindHelp: "Kirim seperti ini:\n/remind 20m Telepon bank\n/remind 18.30 Minum obat\n/remind setiap hari 08.00 Rencanakan hari ini\n\n/reminders menampilkan daftarmu. /tz +7 mengatur zona waktumu.",
+    remindOk: (t, z) => `⏰ Aku akan mengingatkanmu: ${t} (UTC${z}).`, remindMax: (n) => `Kamu bisa punya ${n} pengingat sekaligus.`, remindNone: "Kamu belum punya pengingat.", remindDel: "Ketuk pengingat untuk menghapusnya.", deleted: "Dihapus.", reminder: "⏰ Pengingat:",
+    tzOk: (z) => `Zona waktumu UTC${z}.`, tzBad: "Kirim seperti ini: /tz +7 atau /tz +8",
+    support: "Bantuan pembayaran: tulis pertanyaanmu dalam satu pesan setelah perintah, seperti ini:\n/paysupport Aku sudah bayar tapi Pro belum aktif\n\nUntuk menghentikan Pro, buka Pengaturan Telegram → Stars → langgananmu → Batalkan.\n\nDukungan Telegram dan @BotSupport tidak bisa membantu pembelian di bot ini. Hanya /paysupport yang bisa.", supportOk: "Terkirim. Balasannya akan muncul di sini.", answer: "Balasan dari dukungan:",
+    terms: "Ketentuan: alat-alat ini memakai AI dan bisa salah, jadi periksa semua yang penting. Jangan gunakan untuk keputusan medis, hukum, atau keselamatan. Kali pakai dan Pro hanya untukmu. Kalau sesuatu yang kamu bayar tidak berfungsi, minta lewat /paysupport dan kamu akan dibantu atau uangmu dikembalikan. Ketentuan Stars dari Telegram sendiri juga berlaku.",
+    privacy: "Privasi: pesan, rekaman, dan file kamu dikirim ke layanan AI Cloudflare untuk dikerjakan, dan bot ini tidak menyimpannya. Di grup, teks dari voice note dikirim ke grup itu, tempat semua orang bisa membacanya; begitu juga saat kamu menyebut bot di chat lain: jawabannya muncul di chat itu. Bot menyimpan ID Telegram-mu, jumlah pemakaian tanpa nama, pembayaran, bahasa, zona waktu, tanda link tempat kamu pertama kali datang (misalnya sebuah direktori), dan teks pengingatmu sampai terkirim. Pesan ke /paysupport dikirim ke pemilik bot. /forget menghapus datamu, kecuali catatan pembayaran.",
+    gHello: (b, c) => `Hai! Aku mengubah voice note jadi teks di grup ini, dalam bahasa Indonesia, Inggris, Arab, dan banyak bahasa lain.\n\nBalas voice note dengan /text@${b}\n\nSetiap orang dapat ${c.free} kali pakai gratis per hari. Aku hanya melihat pesan yang ditujukan kepadaku.`,
+    gHelp: (b) => `Balas voice note dengan /text@${b} dan aku tuliskan di sini.`,
+    guestHelp: (b) => `Di chat mana pun, balas voice note (atau pesan panjang) dengan @${b} dan aku tuliskan di situ juga. Tambahkan "terjemahkan" untuk menerjemahkan pesannya, bukan meringkas.`,
+    guestMore: (b) => `(Terpotong di sini: Telegram hanya mengizinkan satu pesan. Kirim rekamannya ke @${b} untuk versi lengkap.)`,
+    gLimit: (c) => `Jatah ${c.free} kali pakai gratis hari ini sudah habis. Buka bot untuk tambahan, atau coba lagi setelah pukul 00:00 UTC (07:00 WIB).`,
+    forgot: "Datamu sudah dihapus. Catatan pembayaran tetap disimpan.", forgetPro: "Menghapus datamu juga menghapus Pro dan kali pakai tambahanmu. Untuk lanjut, kirim: /forget yes", lang: "Bahasa: Indonesia.", langPick: "Pilih bahasa:",
   },
 };
 export const COMMANDS = {
-  en: [["start", "What I can do"], ["pro", "Get more uses"], ["account", "Your plan and uses"], ["invite", "Invite a friend, get 5 uses"], ["remind", "Set a reminder"], ["reminders", "Your reminders"], ["lang", "العربية / English"], ["paysupport", "Payment help"], ["terms", "Terms"], ["privacy", "Privacy"]],
-  ar: [["start", "ماذا أستطيع أن أفعل"], ["pro", "استخدامات أكثر"], ["account", "باقتك واستخداماتك"], ["invite", "ادعُ صديقًا واحصل على 5 استخدامات"], ["remind", "إضافة تذكير"], ["reminders", "تذكيراتك"], ["lang", "العربية / English"], ["paysupport", "مساعدة في الدفع"], ["terms", "الشروط"], ["privacy", "الخصوصية"]],
+  en: [["start", "What I can do"], ["pro", "Get more uses"], ["account", "Your plan and uses"], ["invite", "Invite a friend, get 5 uses"], ["remind", "Set a reminder"], ["reminders", "Your reminders"], ["lang", "English / العربية / Português / Indonesia"], ["paysupport", "Payment help"], ["terms", "Terms"], ["privacy", "Privacy"]],
+  ar: [["start", "ماذا أستطيع أن أفعل"], ["pro", "استخدامات أكثر"], ["account", "باقتك واستخداماتك"], ["invite", "ادعُ صديقًا واحصل على 5 استخدامات"], ["remind", "إضافة تذكير"], ["reminders", "تذكيراتك"], ["lang", "English / العربية / Português / Indonesia"], ["paysupport", "مساعدة في الدفع"], ["terms", "الشروط"], ["privacy", "الخصوصية"]],
+  pt: [["start", "O que eu faço"], ["pro", "Mais usos"], ["account", "Seu plano e seus usos"], ["invite", "Convide um amigo, ganhe 5 usos"], ["remind", "Criar um lembrete"], ["reminders", "Seus lembretes"], ["lang", "English / العربية / Português / Indonesia"], ["paysupport", "Ajuda com pagamento"], ["terms", "Termos"], ["privacy", "Privacidade"]],
+  id: [["start", "Apa yang bisa aku lakukan"], ["pro", "Tambah kuota"], ["account", "Paket dan sisa kuotamu"], ["invite", "Undang teman, dapat 5 kali pakai"], ["remind", "Buat pengingat"], ["reminders", "Pengingatmu"], ["lang", "English / العربية / Português / Indonesia"], ["paysupport", "Bantuan pembayaran"], ["terms", "Ketentuan"], ["privacy", "Privasi"]],
 };
 // Shown in the command menu of groups. With Telegram's default privacy mode the bot only gets commands meant for it.
 export const GROUP_COMMANDS = {
   en: [["text", "Reply to a voice note: turn it into text"]],
   ar: [["text", "رُدّ على رسالة صوتية لتحويلها إلى نص"]],
+  pt: [["text", "Responda a um áudio: vira texto"]],
+  id: [["text", "Balas voice note: ubah jadi teks"]],
 };
 export const ABOUT = {
   // Short line = what people see in search and when someone shares the bot. Lead with "AI assistant" (the big, growing
@@ -82,6 +189,8 @@ export const ABOUT = {
   // the rival voice bots don't name, then voice-to-text as the first tool (studio repo PRICING_RESEARCH.md, 29 Dec).
   en: ["AI assistant in Arabic and English: voice notes to text and summaries, translation, writing help, quizzes, reminders.", "An AI assistant for Arabic and English. Send a voice note, a recording (MP3, M4A, or a WhatsApp voice note shared here), a document or text. Get a transcript, a summary, a translation, cleaner writing or a quiz. Set reminders in one line. A few free uses every day; pay with Telegram Stars for more."],
   ar: ["مساعد ذكي بالعربية والإنجليزية: تحويل الرسائل الصوتية إلى نص وملخص، وترجمة وتحسين الكتابة واختبارات وتذكيرات.", "مساعد ذكي بالعربية والإنجليزية. أرسل رسالة صوتية أو تسجيلًا (MP3 أو M4A أو رسالة واتساب صوتية تشاركها هنا) أو ملفًا أو نصًا، واحصل على نص مكتوب أو ملخص أو ترجمة أو صياغة أفضل أو اختبار. وأضف تذكيرًا في سطر واحد. استخدامات مجانية كل يوم، وللمزيد ادفع بنجوم تيليجرام."],
+  pt: ["Assistente de IA: áudio do Telegram e do WhatsApp em texto e resumo, tradução, correção de texto, quiz, lembretes.", "Assistente de IA em português, inglês e árabe. Mande um áudio, uma gravação (MP3, M4A ou um áudio do WhatsApp compartilhado aqui), um documento ou um texto. Receba a transcrição, um resumo, uma tradução, um texto corrigido ou um quiz. Crie lembretes em uma linha. Alguns usos grátis todo dia; pague com Telegram Stars para ter mais."],
+  id: ["Asisten AI: voice note Telegram dan WhatsApp jadi teks dan ringkasan, terjemahan, perbaiki tulisan, kuis, pengingat.", "Asisten AI dalam bahasa Indonesia, Inggris, dan Arab. Kirim voice note, rekaman (MP3, M4A, atau voice note WhatsApp yang dibagikan ke sini), dokumen, atau teks. Dapatkan transkrip, ringkasan, terjemahan, tulisan yang lebih rapi, atau kuis. Buat pengingat dalam satu baris. Beberapa kali pakai gratis setiap hari; bayar dengan Telegram Stars untuk tambahan."],
 };
 // Channel posts: one a day, in this order, once. The link is added under each.
 export const POSTS = [
@@ -101,19 +210,35 @@ export const POSTS = [
 export const APP = {
   en: {
     title: "Your tools", outside: "Open this page from the bot in Telegram.", wait: "Loading…", failed: "Couldn't load. Close this page and open it again.",
-    free: (left, all) => `Free plan · ${left} of ${all} uses left today`, pro: (d, left) => `Pro until ${d} · ${left} uses left today`, credits: (n) => `Extra uses: ${n}`,
+    free: (left, all) => `Free plan · uses left today: ${left} of ${all}`, pro: (d, left) => `Pro until ${d} · uses left today: ${left}`, credits: (n) => `Extra uses: ${n}`,
     tools: [["🎙", "Voice note → text and summary", "Send or forward it in the chat"], ["📄", "PDF, Word or Excel → summary", "Send the file in the chat"], ["🌍", "Translate Arabic ⇄ English", "Send the text, then tap the button"], ["✍️", "Fix or polish your writing", "Send the text, then tap the button"], ["🧠", "Notes → quiz", "Send a few sentences, then tap Quiz me"], ["⏰", "Reminders", "/remind 20m Call the bank"], ["👥", "In groups", "Reply /text to a voice note"]],
-    buyPro: (c) => `⭐ Pro: ${c.proStars} Stars every 30 days · ${c.pro} uses a day`, buyYear: (c, p) => `📅 Pro for a year: ${c.yearStars} Stars once · ${p}% less · no renewal`, buyPack: (c) => `➕ ${c.packUses} extra uses for ${c.packStars} Stars · no renewal`,
+    buyPro: (c) => `⭐ Pro: ${c.proStars} Stars every 30 days · ${en(c.pro, "use")} a day`, buyYear: (c, p) => `📅 Pro for a year: ${c.yearStars} Stars once · ${p}% less · no renewal`, buyPack: (c) => `➕ ${en(c.packUses, "extra use")} for ${c.packStars} Stars · no renewal`,
     agree: "By buying you agree to the terms:", termsBtn: "Read the terms", invite: "🎁 Invite a friend: you both get 5 uses", chat: "💬 Open the chat",
     paid: "Thank you! Your purchase is being added.", noLink: "Payment is not available right now. Send /pro in the chat.",
   },
   ar: {
     title: "أدواتك", outside: "افتح هذه الصفحة من البوت داخل تيليجرام.", wait: "جارٍ التحميل…", failed: "تعذر التحميل. أغلق الصفحة وافتحها مرة أخرى.",
-    free: (left, all) => `الباقة المجانية · بقي ${left} من ${all} استخدامات اليوم`, pro: (d, left) => `برو حتى ${d} · بقي ${left} استخدامًا اليوم`, credits: (n) => `استخدامات إضافية: ${n}`,
+    free: (left, all) => `الباقة المجانية · المتبقي اليوم: ${left} من ${all}`, pro: (d, left) => `برو حتى ${d} · المتبقي اليوم: ${left}`, credits: (n) => `استخدامات إضافية: ${n}`,
     tools: [["🎙", "رسالة صوتية ← نص وملخص", "أرسلها أو حوّلها في المحادثة"], ["📄", "PDF أو Word أو Excel ← ملخص", "أرسل الملف في المحادثة"], ["🌍", "ترجمة عربي ⇄ إنجليزي", "أرسل النص ثم اضغط الزر"], ["✍️", "تصحيح الكتابة وتحسينها", "أرسل النص ثم اضغط الزر"], ["🧠", "الملاحظات ← اختبار", "أرسل عدة جمل ثم اضغط «اختبرني»"], ["⏰", "تذكيرات", "\u2066/remind 20m\u2069 اتصل بالبنك"], ["👥", "في المجموعات", "رُدّ على الرسالة الصوتية بالأمر \u2066/text\u2069"]],
-    buyPro: (c) => `⭐ برو: ${c.proStars} نجمة كل 30 يومًا · ${c.pro} استخدامًا في اليوم`, buyYear: (c, p) => `📅 برو لسنة: ${c.yearStars} نجمة مرة واحدة · أقل بـ${p}% · بلا تجديد`, buyPack: (c) => `➕ ${c.packUses} استخدامًا إضافيًا مقابل ${c.packStars} نجمة · بلا تجديد`,
+    buyPro: (c) => `⭐ برو: ${st(c.proStars)} كل 30 يومًا · ${au(c.pro)} في اليوم`, buyYear: (c, p) => `📅 برو لسنة: ${st(c.yearStars)} مرة واحدة · أقل بـ${p}% · بلا تجديد`, buyPack: (c) => `➕ ${arN(c.packUses, EXTRA)} مقابل ${st(c.packStars)} · بلا تجديد`,
     agree: "بالشراء توافق على الشروط:", termsBtn: "اقرأ الشروط", invite: "🎁 ادعُ صديقًا ولكل منكما 5 استخدامات", chat: "💬 افتح المحادثة",
     paid: "شكرًا لك! تُضاف مشترياتك الآن.", noLink: "الدفع غير متاح الآن. أرسل /pro في المحادثة.",
+  },
+  pt: {
+    title: "Suas ferramentas", outside: "Abra esta página pelo bot no Telegram.", wait: "Carregando…", failed: "Não foi possível carregar. Feche esta página e abra de novo.",
+    free: (left, all) => `Plano grátis · usos restantes hoje: ${left} de ${all}`, pro: (d, left) => `Pro até ${d} · usos restantes hoje: ${left}`, credits: (n) => `Usos extras: ${n}`,
+    tools: [["🎙", "Áudio → texto e resumo", "Mande ou encaminhe na conversa"], ["📄", "PDF, Word ou Excel → resumo", "Mande o arquivo na conversa"], ["🌍", "Traduzir para português ou inglês", "Mande o texto e toque no botão"], ["✍️", "Corrigir ou melhorar seu texto", "Mande o texto e toque no botão"], ["🧠", "Anotações → quiz", "Mande algumas frases e toque em Me teste"], ["⏰", "Lembretes", "/remind 20m Ligar para o banco"], ["👥", "Em grupos", "Responda /text a um áudio"]],
+    buyPro: (c) => `⭐ Pro: ${c.proStars} Stars a cada 30 dias · ${pn(c.pro, "uso", "usos")} por dia`, buyYear: (c, p) => `📅 Pro por um ano: ${c.yearStars} Stars uma vez · ${p}% a menos · sem renovação`, buyPack: (c) => `➕ ${pn(c.packUses, "uso extra", "usos extras")} por ${c.packStars} Stars · sem renovação`,
+    agree: "Ao comprar você aceita os termos:", termsBtn: "Ler os termos", invite: "🎁 Convide um amigo: vocês dois ganham 5 usos", chat: "💬 Abrir a conversa",
+    paid: "Obrigado! Sua compra está sendo adicionada.", noLink: "O pagamento não está disponível agora. Mande /pro na conversa.",
+  },
+  id: {
+    title: "Alat-alatmu", outside: "Buka halaman ini dari bot di Telegram.", wait: "Memuat…", failed: "Gagal memuat. Tutup halaman ini dan buka lagi.",
+    free: (left, all) => `Paket gratis · sisa hari ini: ${left} dari ${all}`, pro: (d, left) => `Pro sampai ${d} · sisa hari ini: ${left}`, credits: (n) => `Kali pakai tambahan: ${n}`,
+    tools: [["🎙", "Voice note → teks dan ringkasan", "Kirim atau teruskan di chat"], ["📄", "PDF, Word, atau Excel → ringkasan", "Kirim file-nya di chat"], ["🌍", "Terjemahkan ke Indonesia atau Inggris", "Kirim teksnya, lalu ketuk tombolnya"], ["✍️", "Perbaiki atau rapikan tulisanmu", "Kirim teksnya, lalu ketuk tombolnya"], ["🧠", "Catatan → kuis", "Kirim beberapa kalimat, lalu ketuk Kuis aku"], ["⏰", "Pengingat", "/remind 20m Telepon bank"], ["👥", "Di grup", "Balas voice note dengan /text"]],
+    buyPro: (c) => `⭐ Pro: ${c.proStars} Stars setiap 30 hari · ${c.pro} kali pakai per hari`, buyYear: (c, p) => `📅 Pro setahun: ${c.yearStars} Stars sekali bayar · hemat ${p}% · tanpa perpanjangan`, buyPack: (c) => `➕ ${c.packUses} kali pakai tambahan seharga ${c.packStars} Stars · tanpa perpanjangan`,
+    agree: "Dengan membeli, kamu setuju dengan ketentuan:", termsBtn: "Baca ketentuan", invite: "🎁 Undang teman: kalian berdua dapat 5 kali pakai", chat: "💬 Buka chat",
+    paid: "Terima kasih! Pembelianmu sedang ditambahkan.", noLink: "Pembayaran belum tersedia sekarang. Kirim /pro di chat.",
   },
 };
 // The button beside the message box in every private chat. It opens the Mini App. One text for all languages

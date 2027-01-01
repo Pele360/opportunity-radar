@@ -1,6 +1,6 @@
 # Pocket tools: a paid Telegram bot
 
-One bot, six tools: voice note to text and summary (also recordings sent as files: MP3, M4A, OGG/OPUS, WAV, so a WhatsApp voice note shared into Telegram works too; the bot reads the length from the file and charges the same as a voice note of that length), document summary, translation, writing help, quizzes from notes, reminders. English and Arabic. People pay with Telegram Stars inside the chat.
+One bot, six tools: voice note to text and summary (also recordings sent as files: MP3, M4A, OGG/OPUS, WAV, so a WhatsApp voice note shared into Telegram works too; the bot reads the length from the file and charges the same as a voice note of that length), document summary, translation, writing help, quizzes from notes, reminders. English, Arabic, Brazilian Portuguese and Indonesian (picked from each person's Telegram language; /lang shows four buttons to pick from, or type `/lang id` or the name, such as `/lang Indonesia` or `/lang عربي`; Portuguese and Indonesian speakers get "To <their language>" and "To English" buttons; Indonesian texts give reset times in UTC and Jakarta time). People pay with Telegram Stars inside the chat.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Pele360/opportunity-radar/tree/main/telegram-bot)
 
@@ -16,9 +16,9 @@ The bot has a small Mini App at `https://<your worker>.workers.dev/app`: the six
 The bot sets this up by itself in every private chat: a `Tools · الأدوات` button beside the message box opens the page (commands still show when people type `/`). The steps below only add the Apps tab.
 
 1. @BotFather → `/mybots` → your bot → Bot Settings → Configure Mini App → Enable, then send the `/app` address above. (If the words differ, look for "Mini App".)
-2. Optional: in the same place, add the two pictures in [`preview/`](preview/) as media previews (English and Arabic).
+2. Optional: in the same place, add the four pictures in [`preview/`](preview/) as media previews (`app-en.png`, `app-ar.png`, `app-pt.png`, `app-id.png`: English, Arabic, Portuguese, Indonesian).
 
-The page only trusts the data Telegram signs (initData, checked with the bot token on the Worker) and sells the same two invoices as the chat, after showing the terms.
+The page only trusts the data Telegram signs (initData, checked with the bot token on the Worker) and sells the same three invoices as the chat (Pro for 30 days, Pro for a year, extra uses), after showing the terms.
 
 ## Prices (change them in `wrangler.jsonc`)
 Free: 3 uses a day. Pro: 250 Stars every 30 days, 40 uses a day. Pro for a year: 2,000 Stars in one payment, no renewal (33% less than 12 months; offered only to people without Pro, so nobody pays for a year on top of a running monthly renewal). Extra: 40 uses for 100 Stars.
@@ -26,7 +26,7 @@ Recordings are limited to 10 MB (about 10 minutes of MP3); a bigger file gets a 
 Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that for people who paid, stops before the end, gives uses back when something fails and tells the owner.
 
 ## How it spreads
-- **Groups:** add the bot to any group. Anyone there replies `/text` to a voice note and the bot writes it out under it, from that person's own uses. Everyone in the group sees the bot at work, which is how the big voice bots grow. Telegram's default privacy mode stays on, so the bot only gets commands meant for it. When someone runs out, the group message only links to the bot: prices and payment stay in the private chat.
+- **Groups:** add the bot to any group. Anyone there replies `/text` to a voice note and the bot writes it out under it, from that person's own uses. Everyone in the group sees the bot at work, which is how the big voice bots grow. Telegram's default privacy mode stays on, so the bot only gets commands meant for it. Notes meant for one person (out of uses, too long, how to use `/text`, "that didn't work") go as Telegram ephemeral messages that only that person sees, so the group is not filled with the bot's notices; if Telegram refuses that form, the note is a normal reply as before. When someone runs out, the note only links to the bot: prices and payment stay in the private chat.
 - **Any chat (guest mode, Telegram May 2026):** anyone replies to a voice note **in any chat, even a private chat with a friend**, with `@yourbot`, and the bot writes it out right there, once, without being a member (a long text gets a summary; add "translate"/"ترجم" to translate it). Uses come from the person who mentioned the bot; out of uses → one "Open the bot" link, never an invoice. Setup switches this on by itself (`setMySettings supports_guest_queries`, Bot API 10.x); if Telegram refuses it, turn on **Guest Mode** in @BotFather's Mini App → your bot → settings. Telegram allows one message per mention, so a very long transcript is cut and points to the bot. Untested on live Telegram before launch: after launch, reply `@yourbot` to a short voice note in a private chat once; if no answer comes, check the Worker log for `guest`. New users who arrive this way show as `guest` in the daily report's Links line.
 - Every person has an invite link: both sides get 5 uses, up to 20 friends.
 - The owner makes a public channel and adds the bot as admin: it posts one tip a day for 10 days.
@@ -53,4 +53,4 @@ Cloudflare's free plan gives 10,000 AI units a day. The bot keeps 35% of that fo
 Telegram ID, counts, payments, language, time zone, the tag of the first tracked link a person used, and pending reminders. Never messages, recordings or files.
 
 Tests: `npm i && npm test` (real D1 database, stand-in Telegram and AI). The AI answers themselves are only tested once the bot is live.
-The Mini App page in a real browser (needs Playwright with Chromium): `node test/app-browser.mjs` (EN + AR, 390 and 320 px, buy buttons open the same invoices as the chat). `--preview` redraws the two pictures in `preview/` after a text change.
+The Mini App page in a real browser (needs Playwright with Chromium): `node test/app-browser.mjs` (English, Arabic, Portuguese and Indonesian, 390 and 320 px, buy buttons open the same invoices as the chat). `--preview` redraws the four pictures in `preview/` after a text change.

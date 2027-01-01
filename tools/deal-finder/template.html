@@ -66,9 +66,9 @@ footer{padding-block:34px 50px;font-size:15px}footer p{max-width:75ch;margin:0 0
 <section aria-label="Matching businesses">
 <div class="bar"><strong id="count" aria-live="polite">{{FIT}} of {{COUNT}} fit</strong><span><label for="q-s">Sort by</label><select id="q-s"><option value="pay">Fastest payback</option><option value="price">Lowest price</option><option value="profit">Highest profit</option><option value="hours">Fewest hours</option><option value="new">Newest</option></select></span></div>
 <ul id="list">{{LIST}}</ul><p id="none" hidden>Nothing fits all of that. Raise the budget or the hours, or show businesses with falling profit too.</p>
-<button type="button" id="more">Show more</button>{{ELSEWHERE}}
+<button type="button" id="more">Show more</button>
 </section></main>
-<section class="week"><div class="w"><h2>Worth a first look</h2><p class="in">The newest listings, and the fastest payback among those whose profit is not falling.</p><div class="cols" id="week">{{WEEK}}</div><h2 style="margin-top:44px">Browse by kind</h2>{{KINDS}}</div></section>
+<section class="week"><div class="w"><h2>Worth a first look</h2><p class="in">The newest listings, and the fastest payback among those whose profit is not falling.</p><div class="cols" id="week">{{WEEK}}</div><h2 style="margin-top:44px">Browse by kind</h2>{{KINDS}}</div></section>{{SELL}}
 <footer class="w"><p><strong>How to read the numbers.</strong> Payback is the price divided by the last 12 reported months of profit, assuming profit stays the same. The trend compares the last 6 reported months with the 6 before, so seasonal businesses can look better or worse than they are.</p><p><strong>Before you buy.</strong> Figures come from the broker’s listing and have not been checked by this page. This is information, not financial advice. Check the accounts yourself or pay an accountant to.</p>{{DISCLOSURE}}<p>Made by <a href="../">Pele360</a>.</p></footer>
 <script type="module">
 import { card, find, DEFAULTS } from "./finder.js";

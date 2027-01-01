@@ -1,6 +1,6 @@
 // Runs the Mini App page (/app) in a real browser against the real Worker code. node test/app-browser.mjs
 // Needs Playwright with Chromium (not a dependency of the bot, so Cloudflare's install stays small). Skips if it is missing.
-// node test/app-browser.mjs --preview also rewrites the two pictures in preview/.
+// node test/app-browser.mjs --preview also rewrites the four pictures in preview/.
 // Telegram's script is replaced by a stand-in that hands the page signed initData, like Telegram does.
 import http from "node:http"; import { createHmac } from "node:crypto"; import { Miniflare } from "miniflare";
 import bot from "../src/index.js"; import { APP } from "../src/text.js";
@@ -35,14 +35,14 @@ async function open(user, width = 390) {
   const page = await browser.newPage({ viewport: { width, height: 760 } }), errors = [];
   page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.route("https://telegram.org/js/telegram-web-app.js", (rt) => rt.fulfill({ contentType: "text/javascript", body: stub(user) }));
-  await page.goto(base + "/app"); await page.waitForFunction(() => document.getElementById("h").textContent !== "…" && !/Loading|جارٍ/.test(document.getElementById("h").textContent));
+  await page.goto(base + "/app"); await page.waitForFunction(() => document.getElementById("h").textContent !== "…" && !/Loading|جارٍ|Carregando|Memuat/.test(document.getElementById("h").textContent));
   await page.waitForTimeout(150); return { page, errors };
 }
 const read = (page) => page.evaluate(() => ({ h: h.textContent, plan: plan.textContent, tools: document.querySelectorAll("#tools li").length, buy: [...document.querySelectorAll("#buy button")].map((b) => b.textContent),
   dir: document.documentElement.dir, lang: document.documentElement.lang, wide: document.documentElement.scrollWidth > innerWidth + 1, agree: agree.textContent, inv: inv.textContent, chat: chat.textContent }));
 
-for (const [id, l] of [[501, "en"], [502, "ar"]]) {
-  const a = APP[l]; let { page, errors } = await open({ id, first_name: "x", language_code: l }); let s = await read(page);
+for (const [id, code, l] of [[501, "en", "en"], [502, "ar", "ar"], [504, "pt-br", "pt"], [506, "id", "id"]]) {
+  const a = APP[l]; let { page, errors } = await open({ id, first_name: "x", language_code: code }); let s = await read(page);
   ok(!errors.length, `${l}: no script errors ${errors}`);
   ok(s.h === a.title && s.plan === a.free(3, 3) && s.tools === a.tools.length && s.lang === l && s.dir === (l === "ar" ? "rtl" : "ltr"), `${l}: title, plan, ${a.tools.length} tools, direction ${JSON.stringify(s)}`);
   ok(s.buy.length === 3 && s.buy[0].includes("250") && s.buy[1].includes("2000") && s.buy[1].includes("33") && s.buy[2].includes("100") && s.agree === a.agree && s.inv && s.chat, `${l}: three buy buttons with prices (month, year, extra uses), terms line ${s.buy}`);
@@ -69,8 +69,13 @@ await DB.prepare("UPDATE users SET pro_until=? WHERE id=501").bind(Math.floor(Da
 // narrow phone (320px), Arabic: still no sideways scroll
 { const { page } = await open({ id: 503, first_name: "x", language_code: "ar" }, 320); ok(!(await read(page)).wide, "ar: no sideways scroll at 320px"); await page.close(); }
 
-// --preview: rewrite preview/app-en.png and app-ar.png (BotFather media previews) from the real page: 2 of 3 uses left, 5 extra uses
-if (process.argv.includes("--preview")) for (const [id, l] of [[601, "en"], [602, "ar"]]) {
+// narrow phone (320px), Portuguese (the longest button texts): still no sideways scroll
+{ const { page } = await open({ id: 505, first_name: "x", language_code: "pt-br" }, 320); const s = await read(page); ok(!s.wide && s.lang === "pt" && s.buy.every((b) => b.includes("Stars")), "pt: no sideways scroll at 320px"); await page.close(); }
+// narrow phone (320px), Indonesian (long buy buttons too): still no sideways scroll
+{ const { page } = await open({ id: 507, first_name: "x", language_code: "id" }, 320); const s = await read(page); ok(!s.wide && s.lang === "id" && s.h === APP.id.title && s.buy.every((b) => b.includes("Stars")), "id: no sideways scroll at 320px"); await page.close(); }
+
+// --preview: rewrite preview/app-en.png, app-ar.png, app-pt.png and app-id.png (BotFather media previews) from the real page: 2 of 3 uses left, 5 extra uses
+if (process.argv.includes("--preview")) for (const [id, l] of [[601, "en"], [602, "ar"], [603, "pt"], [604, "id"]]) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   await page.route("https://telegram.org/js/telegram-web-app.js", (rt) => rt.fulfill({ contentType: "text/javascript", body: stub({ id, first_name: "x", language_code: l }) }));
   await page.goto(base + "/app"); await page.waitForSelector("#tools li");

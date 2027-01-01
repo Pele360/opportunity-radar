@@ -1,11 +1,11 @@
 // Pocket tools for Telegram: six small paid tools in one bot, paid with Telegram Stars.
 // Runs on Cloudflare Workers + D1 + Workers AI. The only secret is BOT_TOKEN.
 import { Buffer } from "node:buffer";
-import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON } from "./text.js";
+import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON, LANGS, LANG_NAMES, langFrom, langOf, tzOf } from "./text.js";
 import { ICON_JPG } from "./icon.js";
 
 // Raise SETUP_V when setup() gains a step: a bot already live then runs setup once more on the next visit of its page.
-const SETUP_V = "2";
+const SETUP_V = "4"; // 3: Portuguese command menu and descriptions; 4: Indonesian (both 31 Dec 2026)
 const DAY = 86400, MONTH = 2592000, YEAR = 365 * 86400, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
 const now = () => Math.floor(Date.now() / 1000);
@@ -38,6 +38,14 @@ async function say(env, chat, text, extra = {}) {
   return last;
 }
 const kb = (rows) => ({ reply_markup: { inline_keyboard: rows } });
+// A note meant for one person in a group (out of uses, too long, how to use /text, "that didn't work") goes as an
+// ephemeral message (Bot API 10.2+): only that person sees it, so the group is not filled with the bot's notices and
+// admins have less reason to remove it. Transcripts stay normal messages, for the whole group. If Telegram refuses the
+// ephemeral form, the note goes into the group as a normal reply, as before; 403 (bot removed) is not retried.
+async function sayOnly(env, chat, user, text, extra = {}) {
+  try { return await tg(env, "sendMessage", { chat_id: chat, text: split(text)[0], link_preview_options: { is_disabled: true }, ephemeral_message_parameters: { receiver_user_id: user }, ...extra }); }
+  catch (e) { if (e instanceof TgError && e.code === 403) throw e; console.error("ephemeral note", e?.message); return say(env, chat, text, extra); }
+}
 
 // ---------- storage ----------
 const SCHEMA = [
@@ -82,8 +90,8 @@ async function setup(env, origin) {
   await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
   const me = await tg(env, "getMe"), url = origin + "/tg";
   await tg(env, "setWebhook", { url, secret_token: await secretFor(env), allowed_updates: ["message", "callback_query", "pre_checkout_query", "my_chat_member", "guest_message"], max_connections: 20 });
-  for (const l of ["en", "ar"]) {
-    const code = l === "ar" ? { language_code: "ar" } : {};
+  for (const l of LANGS) {
+    const code = l === "en" ? {} : { language_code: l };
     await tg(env, "setMyCommands", { commands: COMMANDS[l].map(([command, description]) => ({ command, description })), scope: { type: "all_private_chats" }, ...code });
     await tg(env, "setMyCommands", { commands: GROUP_COMMANDS[l].map(([command, description]) => ({ command, description })), scope: { type: "all_group_chats" }, ...code });
     await tg(env, "setMyShortDescription", { short_description: ABOUT[l][0], ...code });
@@ -145,6 +153,8 @@ const JOBS = {
   formal: ["Rewrite the text as a clear, polite, formal message. Keep every fact, name and number. " + SAME, 1800],
   en: ["Translate the text into natural English. Keep names and numbers.", 2200],
   ar: ["Translate the text into natural Modern Standard Arabic. Keep names and numbers.", 2200],
+  pt: ["Translate the text into natural Brazilian Portuguese. Keep names and numbers.", 2200],
+  id: ["Translate the text into natural Indonesian (Bahasa Indonesia). Keep names and numbers.", 2200],
 };
 export function parseQuiz(raw) {
   const a = raw.indexOf("["), b = raw.lastIndexOf("]"); if (a < 0 || b < a) return [];
@@ -182,27 +192,36 @@ async function transcribe(env, bytes, seconds) {
 }
 
 // Runs one paid or free job: checks room, takes the uses, gives them back if anything fails.
-// In a group (g = { reply: message id }) it answers as a reply, and a "limit reached" message only links to the bot,
+// In a group (g = { reply: message id, user: who asked }) it answers as a reply, its notes go to that person only
+// (sayOnly), and a "limit reached" message only links to the bot,
 // because invoices and buttons belong in the private chat.
 async function run(env, u, chat, n, need, work, freeOk = true, g = null) {
   const t = T[u.lang], c = cfg(env), pro = u.pro_until > now();
   const freeRoom = await room(env, true, need);
   const re = g ? { reply_parameters: { message_id: g.reply, allow_sending_without_reply: true } } : {};
-  if (!(await room(env, false, need))) { await ownerNote(env, "full", "The bot reached today's AI limit. If this happens often, move Cloudflare Workers to the paid plan and raise AI_UNITS_PER_DAY."); return say(env, chat, t.full, re); }
+  const note1 = (text, x = {}) => g ? sayOnly(env, chat, g.user, text, { ...re, ...x }) : say(env, chat, text, { ...re, ...x });
+  if (!(await room(env, false, need))) { await ownerNote(env, "full", "The bot reached today's AI limit. If this happens often, move Cloudflare Workers to the paid plan and raise AI_UNITS_PER_DAY."); return note1(t.full); }
   const ticket = await take(env, u, n, !pro && (!freeOk || !freeRoom));
-  if (!ticket && g) return say(env, chat, pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.gLimit(c), { ...re, ...kb([[{ text: t.b.open, url: `https://t.me/${await getKv(env, "username")}?start=pro` }]]) });
+  if (!ticket && g) return note1(pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.gLimit(c), { ...kb([[{ text: t.b.open, url: `https://t.me/${await getKv(env, "username")}?start=pro` }]]) });
   // The prices and buy buttons come with the "limit reached" message itself: one tap to pay, terms named first.
   if (!ticket) return say(env, chat, `${pro ? t.limitPro : !freeOk ? t.longFree : !freeRoom ? t.busy : t.limit(c)}\n\n${t.buyLine(c, !pro)}`, await buyKb(env, u, !pro));
   let note; if (g) await tg(env, "sendChatAction", { chat_id: chat, action: "typing" }).catch(() => {}); else try { note = await tg(env, "sendMessage", { chat_id: chat, text: t.working }); } catch {}
   try { await work(); await count(env, "uses", n); }
   catch (e) {
     await giveBack(env, u, ticket);
-    if (!(e instanceof TgError && e.code === 403)) { if (!e.userText) console.error("job failed", e?.message); await say(env, chat, e instanceof BotFull ? t.full : e.userText || t.failed, re); }
+    if (!(e instanceof TgError && e.code === 403)) { if (!e.userText) console.error("job failed", e?.message); await note1(e instanceof BotFull ? t.full : e.userText || t.failed); }
   } finally { if (note) await tg(env, "deleteMessage", { chat_id: chat, message_id: note.message_id }).catch(() => {}); }
 }
+// The language picker: two rows of two, each name in its own language, the current one ticked.
+const langKb = (cur) => kb(LANGS.filter((_, i) => i % 2 === 0).map((_, i) => LANGS.slice(2 * i, 2 * i + 2)).map((r) => r.map((l) => ({ text: (l === cur ? "✓ " : "") + LANG_NAMES[l], callback_data: "l:" + l }))));
+const setLang = async (env, u, chat, l) => { await env.DB.prepare("UPDATE users SET lang=? WHERE id=?").bind(l, u.id).run(); return say(env, chat, T[l].lang); };
 const userError = (text) => Object.assign(new Error("user"), { userText: text });
+// Portuguese and Indonesian speakers get both "To <their language>" and "To English": most of what they get is in Portuguese or English,
+// and telling the two apart from a few words is guesswork. Everyone else gets one button, Arabic ⇄ English.
 const actions = (t, text) => {
   const arabic = /[\u0600-\u06FF]/.test(text);
+  const own = t === T.pt ? "pt" : t === T.id ? "id" : null;
+  if (own) return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: t.b[own], callback_data: "j:" + own }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }, { text: t.b.en, callback_data: "j:en" }]]);
   return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: arabic ? t.b.en : t.b.ar, callback_data: arabic ? "j:en" : "j:ar" }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }]]);
 };
 
@@ -275,20 +294,21 @@ async function onGroup(env, m) {
   const name = await getKv(env, "username"); if (cmd[2] && cmd[2].toLowerCase() !== String(name).toLowerCase()) return; // meant for another bot
   const u = await ensureUser(env, m.from), t = T[u.lang], chat = m.chat.id, src = m.reply_to_message, d = src && isAudioDoc(src.document) ? src.document : null, v = src && (src.voice || src.audio || src.video_note || d);
   const re = { reply_parameters: { message_id: v ? src.message_id : m.message_id, allow_sending_without_reply: true } };
-  if (!v && src && (src.video || isVideoDoc(src.document))) return say(env, chat, t.video, { reply_parameters: { message_id: src.message_id, allow_sending_without_reply: true } });
-  if (!v) return say(env, chat, t.gHelp(name), re);
-  if ((v.file_size || 0) > MAX_FILE) return say(env, chat, t.bigAudio, re);
-  let bytes = null; if (d) { try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return say(env, chat, t.failed, re); } }
+  const only = (text, x = re) => sayOnly(env, chat, m.from.id, text, x); // notes for the person who asked; transcripts below stay public
+  if (!v && src && (src.video || isVideoDoc(src.document))) return only(t.video, { reply_parameters: { message_id: src.message_id, allow_sending_without_reply: true } });
+  if (!v) return only(t.gHelp(name));
+  if ((v.file_size || 0) > MAX_FILE) return only(t.bigAudio);
+  let bytes = null; if (d) { try { bytes = await download(env, d.file_id); } catch (e) { console.error("audio download", e?.message); return only(t.failed); } }
   const sec = d ? audioSeconds(bytes) : v.duration || 0;
-  if (d && !sec) return say(env, chat, t.noLen, re);
-  if (sec > 900) return say(env, chat, t.long(15), re);
+  if (d && !sec) return only(t.noLen);
+  if (sec > 900) return only(t.long(15));
   const n = Math.max(1, Math.ceil(sec / 180));
   await run(env, u, chat, n, (sec / 60) * 47 + 40, async () => {
     const text = await transcribe(env, bytes || await download(env, v.file_id), sec);
     if (!text) throw userError(t.empty);
     const summary = text.length > 1200 ? await ask(env, ...one("sum", text)).catch(() => "") : "";
     await say(env, chat, summary ? `${t.summary}\n${summary}\n\n${t.transcript}\n${text}` : text, re);
-  }, sec <= 180, { reply: re.reply_parameters.message_id });
+  }, sec <= 180, { reply: re.reply_parameters.message_id, user: m.from.id });
 }
 // Guest mode: someone writes "@bot" in reply to a voice note (or a long text) in any chat the bot is not in, even a
 // private chat between two people. Telegram allows ONE answer there (answerGuestQuery, an inline result), so there is no
@@ -297,7 +317,17 @@ async function onGroup(env, m) {
 // The chat id in a guest message may belong to someone else's chat with the bot, so nothing is ever sent to m.chat.
 export const GUEST_MAX = 3900;
 export function guestCut(text, more) { const s = String(text); return s.length <= GUEST_MAX ? s : s.slice(0, GUEST_MAX - more.length - 3).trimEnd() + "…\n\n" + more; }
-const wantsTranslate = (s) => /translat|ترجم/i.test(s || "");
+const wantsTranslate = (s) => /translat|ترجم|tradu|terjemah/i.test(s || "");
+// A few very common Portuguese words and letters. Only used to pick the target when a Portuguese speaker asks for a
+// translation in guest mode, where there is no button: Portuguese text → English, anything else → Portuguese.
+export const looksPt = (s) => /[ãõç]|(?<!\p{L})(não|você|para|com|uma|isso|está|também|obrigad[oa])(?!\p{L})/iu.test(s || "");
+// The same for Indonesian: very common words only (Indonesian has no special letters).
+export const looksId = (s) => /(?<!\p{L})(yang|tidak|nggak|enggak|aku|kamu|saya|sudah|belum|bisa|dengan|untuk|besok|terima kasih|tolong|sekarang)(?!\p{L})/iu.test(s || "");
+const OWN_GUESS = { pt: looksPt, id: looksId };
+// Arabic text → the reader's own language (English for en/ar readers); their own language → English; anything else →
+// their language (Arabic for en/ar readers).
+export const guestTarget = (lang, s) => { const g = OWN_GUESS[lang];
+  return /[\u0600-\u06FF]/.test(s) ? (g ? lang : "en") : g ? (g(s) ? "en" : lang) : "ar"; };
 async function onGuest(env, m) {
   const q = m.guest_query_id; if (!q || !m.from || m.from.is_bot) return;
   const u = await ensureUser(env, m.from, null, "guest"), t = T[u.lang], name = await getKv(env, "username");
@@ -309,7 +339,7 @@ async function onGuest(env, m) {
   if (!v) {
     if (src && (src.video || isVideoDoc(src.document))) return reply(t.video);
     if (words.length < 120) return reply(t.guestHelp(name));
-    const job = wantsTranslate(m.text) ? (/[\u0600-\u06FF]/.test(words) ? "en" : "ar") : "sum";
+    const job = wantsTranslate(m.text) ? guestTarget(u.lang, words) : "sum";
     return guestJob(env, u, 1, 70, true, () => ask(env, ...one(job, words)), reply, open);
   }
   if ((v.file_size || 0) > MAX_FILE) return reply(t.bigAudio);
@@ -338,8 +368,8 @@ async function guestJob(env, u, n, need, freeOk, work, reply, open) {
 async function onGroupMember(env, m) {
   const was = m.old_chat_member?.status, is = m.new_chat_member?.status, inNow = ["member", "administrator"].includes(is);
   if (!inNow || ["member", "administrator", "creator"].includes(was) || !m.from) return; // only when the bot is first added
-  const lang = (m.from.language_code || "").startsWith("ar") ? "ar" : "en";
-  await say(env, m.chat.id, T[lang].gHello(await getKv(env, "username"))).catch((e) => console.error("group hello", e.message));
+  const lang = langOf(m.from.language_code);
+  await say(env, m.chat.id, T[lang].gHello(await getKv(env, "username"), cfg(env))).catch((e) => console.error("group hello", e.message));
 }
 
 const DOCS = /\.(pdf|docx|xlsx|xls|xlsm|csv|html?|xml|odt|ods|txt|md)$/i;
@@ -439,13 +469,23 @@ async function report(env, d) {
 export const tzText = (m) => `${m < 0 ? "-" : "+"}${Math.floor(Math.abs(m) / 60)}${m % 60 ? ":" + String(Math.abs(m) % 60).padStart(2, "0") : ""}`;
 export function parseTz(s) { const m = /^([+-])(\d{1,2})(?::?(00|15|30|45))?$/.exec((s || "").trim()); if (!m) return null; const v = (Number(m[2]) * 60 + Number(m[3] || 0)) * (m[1] === "-" ? -1 : 1); return v >= -720 && v <= 840 ? v : null; }
 const latin = (s) => s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+// Units and 'daily' in every bot language: 20m / 20 min / 20 minutos / 20 menit / ٢٠ دقيقة, 2h / 2 horas / 2 jam, 3d / 3 dias / 3 hari.
+// Clock times take ':' everywhere, '.' as Indonesians write it (08.00) and 'h' as Brazilians do (18h30); '8h' alone stays 8 hours from now.
+const UNIT = { m: 60, min: 60, mins: 60, minute: 60, minutes: 60, minuto: 60, minutos: 60, menit: 60, "د": 60, "دقيقة": 60, "دقائق": 60,
+  h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, hora: 3600, horas: 3600, jam: 3600, "س": 3600, "ساعة": 3600, "ساعات": 3600,
+  d: DAY, day: DAY, days: DAY, dia: DAY, dias: DAY, hari: DAY, "ي": DAY, "يوم": DAY, "أيام": DAY, "ايام": DAY };
+const UNIT_RE = new RegExp(`^(\\d{1,4})\\s*(${Object.keys(UNIT).sort((a, b) => b.length - a.length).join("|")})\\s+(\\S[\\s\\S]*)$`, "i");
+const DAILY_RE = /^(daily|every\s+day|يوميا|يوميًا|كل\s+يوم|diariamente|todo\s+dia|todos\s+os\s+dias|setiap\s+hari|tiap\s+hari)\s+/i;
 export function parseReminder(raw, tz, t0) {
-  let m = /^(\d{1,4})\s*(m|h|d|د|س|ي)\s+([\s\S]+)$/i.exec(latin(raw.trim()));
-  if (m) { const s = Number(m[1]) * { m: 60, h: 3600, d: DAY, "د": 60, "س": 3600, "ي": DAY }[m[2].toLowerCase()]; return s > 0 && s <= 366 * DAY ? { due: t0 + s, daily: 0, text: raw.trim().replace(/^\S+\s*(?:[mhdدسي]\s+)?/i, "").trim() || m[3] } : null; }
-  m = /^(daily\s+|يوميا\s+|يوميًا\s+)?(\d{1,2}):(\d{2})\s+([\s\S]+)$/i.exec(latin(raw.trim()));
-  if (!m || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
-  const local = t0 + tz * 60, start = local - (local % DAY); let due = start + Number(m[2]) * 3600 + Number(m[3]) * 60 - tz * 60; if (due <= t0) due += DAY;
-  return { due, daily: m[1] ? 1 : 0, text: m[4] };
+  // Both patterns run on a copy with Latin digits (same length); the text is cut from what the person typed.
+  const src = raw.trim(), s0 = latin(src), tail = (m, g) => src.slice(s0.length - m[g].length).trim();
+  let m = UNIT_RE.exec(s0);
+  if (m) { const s = Number(m[1]) * UNIT[m[2].toLowerCase()]; return s > 0 && s <= 366 * DAY ? { due: t0 + s, daily: 0, text: tail(m, 3) } : null; }
+  const d = DAILY_RE.exec(s0), rest = d ? s0.slice(d[0].length) : s0;
+  m = /^(\d{1,2})(?::|\.|h)(\d{2})\s+(\S[\s\S]*)$/i.exec(rest);
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  const local = t0 + tz * 60, start = local - (local % DAY); let due = start + Number(m[1]) * 3600 + Number(m[2]) * 60 - tz * 60; if (due <= t0) due += DAY;
+  return { due, daily: d ? 1 : 0, text: tail(m, 3) };
 }
 const at = (due, tz) => new Date((due + tz * 60) * 1000).toISOString().slice(0, 16).replace("T", " ");
 async function addReminder(env, u, chat, raw) {
@@ -473,8 +513,8 @@ async function sendReminders(env) {
 // ---------- messages ----------
 async function ensureUser(env, from, ref, src) {
   let u = await getUser(env, from.id); if (u) return u;
-  const lang = (from.language_code || "").startsWith("ar") ? "ar" : "en";
-  const r = await env.DB.prepare("INSERT INTO users(id,lang,tz,created) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(from.id, lang, lang === "ar" ? 180 : 0, now()).run();
+  const lang = langOf(from.language_code);
+  const r = await env.DB.prepare("INSERT INTO users(id,lang,tz,created) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(from.id, lang, tzOf(from.language_code), now()).run();
   if (r.meta.changes) {
     await count(env, "new");
     if (src) await env.DB.prepare("INSERT INTO sources(user,src) VALUES(?,?) ON CONFLICT(user) DO NOTHING").bind(from.id, src).run();
@@ -507,7 +547,7 @@ async function onMessage(env, m) {
       case "start": case "help": if (/^(pro|buy)$/i.test(arg)) return offer(env, u, chat); // t.me/<bot>?start=pro opens the prices (for ads and partners)
         { const origin = await getKv(env, "origin"), rows = [[{ text: t.b.pro, callback_data: "pro" }, { text: t.b.share, callback_data: "share" }]];
           if (origin) rows.push([{ text: t.b.app, web_app: { url: origin + "/app" } }]); // the Mini App page: plan, uses left, one-tap buying
-          await say(env, chat, t.hello(c), kb(rows)); }
+          await say(env, chat, t.hello(c, await getKv(env, "username")), kb(rows)); }
         if (owner && !(await getKv(env, "welcomed"))) { await setKv(env, "welcomed", "1"); await say(env, chat, "You are the owner. You'll get a note for every payment and a short daily report. Commands: /stats, /refund.\n\nTo spread the bot by itself: create a public channel and add this bot as an admin. It will post one ready tip a day for 10 days.\n\nIt also works in groups: add it to a group and people reply /text to a voice note. Every answer shows the group your bot."); } return;
       case "pro": case "buy": return offer(env, u, chat);
       case "account": { const pro = u.pro_until > now(), used = u.day === today() ? u.used : 0; return say(env, chat, t.account({ pro: pro ? today(u.pro_until) : "", left: Math.max(0, (pro ? c.pro : c.free) - used), credits: u.credits })); }
@@ -515,7 +555,8 @@ async function onMessage(env, m) {
       case "remind": return addReminder(env, u, chat, arg);
       case "reminders": { const { results } = await env.DB.prepare("SELECT * FROM reminders WHERE user=? ORDER BY due LIMIT 50").bind(u.id).all(); return results.length ? say(env, chat, t.remindDel, kb(results.map((r) => [{ text: `🗑 ${at(r.due, u.tz)}${r.daily ? " ↻" : ""} ${r.text}`.slice(0, 60), callback_data: "d:" + r.id }]))) : say(env, chat, t.remindNone + "\n\n" + t.remindHelp); }
       case "tz": { const z = parseTz(latin(arg)); if (z === null) return say(env, chat, t.tzBad); await env.DB.prepare("UPDATE users SET tz=? WHERE id=?").bind(z, u.id).run(); return say(env, chat, t.tzOk(tzText(z))); }
-      case "lang": { const l = u.lang === "ar" ? "en" : "ar"; await env.DB.prepare("UPDATE users SET lang=? WHERE id=?").bind(l, u.id).run(); return say(env, chat, T[l].lang); }
+      case "lang": { const l = langFrom(arg); /* /lang pt, /lang Indonesia, /lang عربي; anything else → the four buttons */
+        if (!l) return say(env, chat, t.langPick, langKb(u.lang)); return setLang(env, u, chat, l); }
       case "terms": return say(env, chat, t.terms);
       case "privacy": return say(env, chat, t.privacy);
       case "paysupport": case "support": if (!arg) return say(env, chat, t.support); await ownerNote(env, null, `💬 Support #${u.id}\n${arg.slice(0, 1500)}\n\nReply to this message to answer.`); return say(env, chat, t.supportOk);
@@ -525,7 +566,7 @@ async function onMessage(env, m) {
       case "stats": if (owner) return say(env, chat, (await report(env, today())).text); break;
       case "refund": if (owner) { const [id, charge] = arg.split(/\s+/); if (!id || !charge) return say(env, chat, "Send: /refund <user> <payment id>, as shown in the payment note."); try { await tg(env, "refundStarPayment", { user_id: Number(id), telegram_payment_charge_id: charge }); } catch (e) { return say(env, chat, "Refund failed. " + e.message); } await undo(env, charge); return say(env, chat, "Refunded."); }
     }
-    return say(env, chat, t.hello(c));
+    return say(env, chat, t.hello(c, await getKv(env, "username")));
   }
   if (owner && m.reply_to_message?.text) { const s = /^💬 Support #(\d+)/.exec(m.reply_to_message.text); if (s && text) { const to = await getUser(env, Number(s[1])); try { await say(env, Number(s[1]), `${T[to?.lang || "en"].answer}\n${text}`); return say(env, chat, "Sent."); } catch { return say(env, chat, "Not delivered. The user may have stopped the bot."); } } }
   if (m.voice || m.audio || m.video_note) return onVoice(env, u, chat, m);
@@ -541,6 +582,7 @@ async function onButton(env, q) {
   if (d === "pro") return offer(env, u, chat);
   if (d === "pack") return tg(env, "sendInvoice", { chat_id: chat, title: t.packTitle(c), description: t.packDesc, payload: "pack:" + c.packUses, currency: "XTR", prices: [{ label: t.packTitle(c), amount: c.packStars }] });
   if (d === "share") return say(env, chat, t.share(`https://t.me/${await getKv(env, "username")}?start=r${u.id}`));
+  if (d.startsWith("l:")) return LANGS.includes(d.slice(2)) ? setLang(env, u, chat, d.slice(2)) : undefined;
   if (d.startsWith("d:")) { await env.DB.prepare("DELETE FROM reminders WHERE id=? AND user=?").bind(Number(d.slice(2)) || 0, u.id).run(); return say(env, chat, t.deleted); }
   // "What should I do with this?" is a reply to the person's text; every other message with buttons is the text itself.
   if (d.startsWith("j:")) return onJob(env, u, chat, d.slice(2), q.message.reply_to_message ? q.message.reply_to_message.text : q.message.text);
@@ -610,7 +652,7 @@ async function appApi(req, env, kind) {
 // Static page; texts come from text.js, and the script writes them with textContent only.
 const safeJson = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 // Sentences with numbers are filled in here with {a} and {b} markers, so the page needs no code from text.js.
-const appTexts = (c) => Object.fromEntries(["en", "ar"].map((l) => { const a = APP[l];
+const appTexts = (c) => Object.fromEntries(LANGS.map((l) => { const a = APP[l];
   return [l, { ...a, free: a.free("{a}", "{b}"), pro: a.pro("{a}", "{b}"), credits: a.credits("{a}"), buyPro: a.buyPro(c), buyYear: a.buyYear(c, yearSave(c)), buyPack: a.buyPack(c), terms: T[l].terms, privacy: T[l].privacy }]; }));
 export function appPage(c) {
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Pocket tools</title>
@@ -625,7 +667,7 @@ button.alt{background:var(--card);color:var(--tx)}.small{font-size:14px;color:va
 <script>
 const TX=${safeJson(appTexts(c))};
 const fill=(s,a,b)=>s.replace("{a}",a).replace("{b}",b),$=(i)=>document.getElementById(i),tgw=window.Telegram&&Telegram.WebApp,init=tgw&&tgw.initData;
-let L=(tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&String(tgw.initDataUnsafe.user.language_code||"").startsWith("ar"))?"ar":"en";
+const lc=String((tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&tgw.initDataUnsafe.user.language_code)||"").toLowerCase();let L=lc.startsWith("ar")?"ar":lc.startsWith("pt")?"pt":lc.startsWith("id")?"id":"en";
 function lang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}
 async function api(p,b){const r=await fetch("/app/"+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init,...b})});if(!r.ok)throw new Error(r.status);return r.json();}
 function tools(){const ul=$("tools");ul.textContent="";for(const[i,a,b]of TX[L].tools){const li=document.createElement("li"),s=document.createElement("span"),d=document.createElement("div"),t=document.createElement("b"),h=document.createElement("small");s.className="ico";s.textContent=i;t.textContent=a;h.textContent=b;d.append(t,h);li.append(s,d);ul.append(li);}}
