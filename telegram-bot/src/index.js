@@ -5,7 +5,7 @@ import { T, COMMANDS, GROUP_COMMANDS, ABOUT, POSTS, APP, MENU_BUTTON, LANGS, LAN
 import { ICON_JPG } from "./icon.js";
 
 // Raise SETUP_V when setup() gains a step: a bot already live then runs setup once more on the next visit of its page.
-const SETUP_V = "5"; // 3: Portuguese command menu and descriptions; 4: Indonesian (both 31 Dec 2026); 5: Spanish (1 Jan 2027)
+const SETUP_V = "6"; // 3: Portuguese command menu and descriptions; 4: Indonesian (both 31 Dec 2026); 5: Spanish; 6: Turkish (both 1 Jan 2027)
 const DAY = 86400, MONTH = 2592000, YEAR = 365 * 86400, MAX_FILE = 10 * 1024 * 1024;
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
 const now = () => Math.floor(Date.now() / 1000);
@@ -156,6 +156,7 @@ const JOBS = {
   pt: ["Translate the text into natural Brazilian Portuguese. Keep names and numbers.", 2200],
   id: ["Translate the text into natural Indonesian (Bahasa Indonesia). Keep names and numbers.", 2200],
   es: ["Translate the text into natural, neutral Latin American Spanish. Keep names and numbers.", 2200],
+  tr: ["Translate the text into natural Turkish (Türkiye). Keep names and numbers.", 2200],
 };
 export function parseQuiz(raw) {
   const a = raw.indexOf("["), b = raw.lastIndexOf("]"); if (a < 0 || b < a) return [];
@@ -217,11 +218,11 @@ async function run(env, u, chat, n, need, work, freeOk = true, g = null) {
 const langKb = (cur) => kb(LANGS.filter((_, i) => i % 2 === 0).map((_, i) => LANGS.slice(2 * i, 2 * i + 2)).map((r) => r.map((l) => ({ text: (l === cur ? "✓ " : "") + LANG_NAMES[l], callback_data: "l:" + l }))));
 const setLang = async (env, u, chat, l) => { await env.DB.prepare("UPDATE users SET lang=? WHERE id=?").bind(l, u.id).run(); return say(env, chat, T[l].lang); };
 const userError = (text) => Object.assign(new Error("user"), { userText: text });
-// Portuguese, Indonesian and Spanish speakers get both "To <their language>" and "To English": most of what they get is in Portuguese or English,
+// Portuguese, Indonesian, Spanish and Turkish speakers get both "To <their language>" and "To English": most of what they get is in Portuguese or English,
 // and telling the two apart from a few words is guesswork. Everyone else gets one button, Arabic ⇄ English.
 const actions = (t, text) => {
   const arabic = /[\u0600-\u06FF]/.test(text);
-  const own = t === T.pt ? "pt" : t === T.id ? "id" : t === T.es ? "es" : null;
+  const own = t === T.pt ? "pt" : t === T.id ? "id" : t === T.es ? "es" : t === T.tr ? "tr" : null;
   if (own) return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: t.b[own], callback_data: "j:" + own }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }, { text: t.b.en, callback_data: "j:en" }]]);
   return kb([[{ text: t.b.sum, callback_data: "j:sum" }, { text: arabic ? t.b.en : t.b.ar, callback_data: arabic ? "j:en" : "j:ar" }], [{ text: t.b.fix, callback_data: "j:fix" }, { text: t.b.formal, callback_data: "j:formal" }], [{ text: t.b.quiz, callback_data: "j:quiz" }]]);
 };
@@ -318,7 +319,7 @@ async function onGroup(env, m) {
 // The chat id in a guest message may belong to someone else's chat with the bot, so nothing is ever sent to m.chat.
 export const GUEST_MAX = 3900;
 export function guestCut(text, more) { const s = String(text); return s.length <= GUEST_MAX ? s : s.slice(0, GUEST_MAX - more.length - 3).trimEnd() + "…\n\n" + more; }
-const wantsTranslate = (s) => /translat|ترجم|tradu|terjemah/i.test(s || "");
+const wantsTranslate = (s) => /translat|ترجم|tradu|terjemah|[çc]evir|terc[üu]me/i.test(s || "");
 // A few very common Portuguese words and letters. Only used to pick the target when a Portuguese speaker asks for a
 // translation in guest mode, where there is no button: Portuguese text → English, anything else → Portuguese.
 export const looksPt = (s) => /[ãõç]|(?<!\p{L})(não|você|para|com|uma|isso|está|também|obrigad[oa])(?!\p{L})/iu.test(s || "");
@@ -326,7 +327,9 @@ export const looksPt = (s) => /[ãõç]|(?<!\p{L})(não|você|para|com|uma|isso|
 export const looksId = (s) => /(?<!\p{L})(yang|tidak|nggak|enggak|aku|kamu|saya|sudah|belum|bisa|dengan|untuk|besok|terima kasih|tolong|sekarang)(?!\p{L})/iu.test(s || "");
 // The same for Spanish: ñ ¿ ¡ and common words Portuguese spells differently (também/también, obrigado/gracias, amanhã/mañana).
 export const looksEs = (s) => /[ñ¿¡]|(?<!\p{L})(también|gracias|mañana|usted|ustedes|hola|estoy|estás|puedes|pero|cómo|dónde|qué|muy|ahora|hoy|llamar|llámame|nosotros)(?!\p{L})/iu.test(s || "");
-const OWN_GUESS = { pt: looksPt, id: looksId, es: looksEs };
+// The same for Turkish: its own letters (ğ ş ı İ) and very common words.
+export const looksTr = (s) => /[ğışİĞŞ]|(?<!\p{L})(merhaba|selam|teşekkürler|teşekkür ederim|tamam|evet|hayır|yarın|bugün|değil|için|nasılsın|lütfen|şimdi|çok|bir şey|geliyorum|görüşürüz)(?!\p{L})/iu.test(s || "");
+const OWN_GUESS = { pt: looksPt, id: looksId, es: looksEs, tr: looksTr };
 // Arabic text → the reader's own language (English for en/ar readers); their own language → English; anything else →
 // their language (Arabic for en/ar readers).
 export const guestTarget = (lang, s) => { const g = OWN_GUESS[lang];
@@ -472,25 +475,27 @@ async function report(env, d) {
 export const tzText = (m) => `${m < 0 ? "-" : "+"}${Math.floor(Math.abs(m) / 60)}${m % 60 ? ":" + String(Math.abs(m) % 60).padStart(2, "0") : ""}`;
 export function parseTz(s) { const m = /^([+-])(\d{1,2})(?::?(00|15|30|45))?$/.exec((s || "").trim()); if (!m) return null; const v = (Number(m[2]) * 60 + Number(m[3] || 0)) * (m[1] === "-" ? -1 : 1); return v >= -720 && v <= 840 ? v : null; }
 const latin = (s) => s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-// Units and 'daily' in every bot language: 20m / 20 min / 20 minutos / 20 menit / ٢٠ دقيقة, 2h / 2 horas / 2 jam, 3d / 3 dias / 3 días / 3 hari.
+// Units and 'daily' in every bot language: 20m / 20 min / 20 minutos / 20 menit / 20 dk / ٢٠ دقيقة, 2h / 2 horas / 2 jam / 2 saat, 3d / 3 dias / 3 días / 3 hari / 3 gün.
+// Turkish puts "sonra" (after) behind the unit: "20 dakika sonra Ara" = in 20 minutes; "saat 18:30" is a clock time.
 // Clock times take ':' everywhere, '.' as Indonesians write it (08.00) and 'h' as Brazilians do (18h30); '8h' alone stays 8 hours from now.
-const UNIT = { m: 60, min: 60, mins: 60, minute: 60, minutes: 60, minuto: 60, minutos: 60, menit: 60, "د": 60, "دقيقة": 60, "دقيقه": 60, "دقائق": 60, "دقايق": 60,
-  h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, hora: 3600, horas: 3600, jam: 3600, "س": 3600, "ساعة": 3600, "ساعه": 3600, "ساعات": 3600,
-  d: DAY, day: DAY, days: DAY, dia: DAY, dias: DAY, "día": DAY, "días": DAY, hari: DAY, "ي": DAY, "يوم": DAY, "أيام": DAY, "ايام": DAY };
-const UNIT_RE = new RegExp(`^(\\d{1,4})\\s*(${Object.keys(UNIT).sort((a, b) => b.length - a.length).join("|")})\\s+(\\S[\\s\\S]*)$`, "i");
-const DAILY_RE = /^(daily|every\s+day|يوميا|يوميًا|كل\s+يوم|diariamente|todo\s+dia|todos\s+os\s+dias|todos\s+los\s+d[ií]as|cada\s+d[ií]a|setiap\s+hari|tiap\s+hari)\s+/i;
+const UNIT = { m: 60, min: 60, mins: 60, minute: 60, minutes: 60, minuto: 60, minutos: 60, menit: 60, dakika: 60, dk: 60, "د": 60, "دقيقة": 60, "دقيقه": 60, "دقائق": 60, "دقايق": 60,
+  h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600, hora: 3600, horas: 3600, jam: 3600, saat: 3600, "س": 3600, "ساعة": 3600, "ساعه": 3600, "ساعات": 3600,
+  d: DAY, day: DAY, days: DAY, dia: DAY, dias: DAY, "día": DAY, "días": DAY, hari: DAY, "gün": DAY, gun: DAY, "ي": DAY, "يوم": DAY, "أيام": DAY, "ايام": DAY };
+const UNIT_RE = new RegExp(`^(\\d{1,4})\\s*(${Object.keys(UNIT).sort((a, b) => b.length - a.length).join("|")})(?:\\s+sonra)?\\s+(\\S[\\s\\S]*)$`, "i");
+const DAILY_RE = /^(daily|every\s+day|يوميا|يوميًا|كل\s+يوم|diariamente|todo\s+dia|todos\s+os\s+dias|todos\s+los\s+d[ií]as|cada\s+d[ií]a|setiap\s+hari|tiap\s+hari|her\s*g[üu]n)\s+/i;
 // The way people say it without reading the help: 'in 20 min', 'en 2 horas', 'em 10 minutos', 'dalam 2 jam', 'بعد ساعتين',
 // 'half an hour' / 'media hora' / 'meia hora' / 'setengah jam' / 'نص ساعة', 'at 18:30' / 'a las 18:30' / 'às 18h30' / 'jam 08.00' / 'الساعة 8:30',
 // '6pm' / '6:30 p.m.' / '8 م', and 'tomorrow 08:00' / 'mañana' / 'amanhã' / 'besok' / 'بكرة'.
 const REL_PRE = /^(?:in|en|em|dalam|بعد|خلال)\s+/i;
 const WORDS = { "half an hour": 1800, "half hour": 1800, "media hora": 1800, "meia hora": 1800, "setengah jam": 1800, "نص ساعة": 1800, "نص ساعه": 1800, "نصف ساعة": 1800, "نصف ساعه": 1800, "ربع ساعة": 900, "ربع ساعه": 900,
-  "ساعتين": 7200, "ساعتان": 7200, "دقيقتين": 120, "دقيقتان": 120, "يومين": 2 * DAY, "يومان": 2 * DAY };
+  "ساعتين": 7200, "ساعتان": 7200, "دقيقتين": 120, "دقيقتان": 120, "يومين": 2 * DAY, "يومان": 2 * DAY,
+  "yarım saat": 1800, "yarim saat": 1800, "yarım saat sonra": 1800, "yarim saat sonra": 1800, "bir saat sonra": 3600, "bir gün sonra": DAY, "bir gun sonra": DAY };
 // One hour / one day without a number only after 'in' / 'بعد', so '/remind يوم الجمعة …' is not read as a day from now.
 const WORDS1 = { "an hour": 3600, "a day": DAY, "una hora": 3600, "uma hora": 3600, "un día": DAY, "un dia": DAY, "um dia": DAY, "sejam": 3600, "ساعة": 3600, "ساعه": 3600, "دقيقة": 60, "دقيقه": 60, "يوم": DAY };
 const wordRe = (o) => new RegExp(`^(${Object.keys(o).sort((a, b) => b.length - a.length).map((k) => k.replace(/ /g, "\\s+")).join("|")})\\s+(\\S[\\s\\S]*)$`, "i");
 const WORDS_RE = wordRe(WORDS), WORDS1_RE = wordRe(WORDS1), wkey = (w) => w.toLowerCase().replace(/\s+/g, " ");
-const TOMORROW_RE = /^(tomorrow|ma[ñn]ana|amanh[ãa]|besok|بكرة|بكره|غدا|غدًا|غداً)\s+/i;
-const CLOCK_RE = /^(?:(?:at|a\s+las|a\s+la|às|as|jam|pukul|الساعة|الساعه)\s+)?(\d{1,2})(?:(?::|\.|h)(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|ص|م|صباحًا|صباحا|مساءً|مساء)?\s+(\S[\s\S]*)$/i;
+const TOMORROW_RE = /^(tomorrow|ma[ñn]ana|amanh[ãa]|besok|yar[ıi]n|بكرة|بكره|غدا|غدًا|غداً)\s+/i;
+const CLOCK_RE = /^(?:(?:at|a\s+las|a\s+la|às|as|jam|pukul|saat|الساعة|الساعه)\s+)?(\d{1,2})(?:(?::|\.|h)(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|ص|م|صباحًا|صباحا|مساءً|مساء)?\s+(\S[\s\S]*)$/i;
 export function parseReminder(raw, tz, t0) {
   // Every pattern runs on a copy with Latin digits (same length); the text is cut from what the person typed.
   const src = raw.trim(), s0 = latin(src), tail = (m, g) => src.slice(s0.length - m[g].length).trim();
@@ -690,7 +695,7 @@ button.alt{background:var(--card);color:var(--tx)}.small{font-size:14px;color:va
 <script>
 const TX=${safeJson(appTexts(c))};
 const fill=(s,a,b)=>s.replace("{a}",a).replace("{b}",b),$=(i)=>document.getElementById(i),tgw=window.Telegram&&Telegram.WebApp,init=tgw&&tgw.initData;
-const lc=String((tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&tgw.initDataUnsafe.user.language_code)||"").toLowerCase();let L=lc.startsWith("ar")?"ar":lc.startsWith("pt")?"pt":lc.startsWith("id")?"id":lc.startsWith("es")?"es":"en";
+const lc=String((tgw&&tgw.initDataUnsafe&&tgw.initDataUnsafe.user&&tgw.initDataUnsafe.user.language_code)||"").toLowerCase();let L=lc.startsWith("ar")?"ar":lc.startsWith("pt")?"pt":lc.startsWith("id")?"id":lc.startsWith("es")?"es":lc.startsWith("tr")?"tr":"en";
 function lang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}
 async function api(p,b){const r=await fetch("/app/"+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init,...b})});if(!r.ok)throw new Error(r.status);return r.json();}
 function tools(){const ul=$("tools");ul.textContent="";for(const[i,a,b]of TX[L].tools){const li=document.createElement("li"),s=document.createElement("span"),d=document.createElement("div"),t=document.createElement("b"),h=document.createElement("small");s.className="ico";s.textContent=i;t.textContent=a;h.textContent=b;d.append(t,h);li.append(s,d);ul.append(li);}}
