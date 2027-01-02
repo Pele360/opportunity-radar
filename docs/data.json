@@ -1,16 +1,16 @@
 {
-  "date": "2027-01-01",
-  "generated_utc": "2027-01-01T20:54:31.777866+00:00",
+  "date": "2027-01-02",
+  "generated_utc": "2027-01-02T02:00:36.462080+00:00",
   "tonight": "wrong-nebula/sculta",
   "items": [
     {
       "name": "walidboulanouar/freefall",
       "score": 90,
-      "stars": 48701,
-      "velocity": 2864.8,
+      "stars": 48789,
+      "velocity": 2710.5,
       "description": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
       "reasons": [
-        "explosive growth (2865 stars/day)",
+        "explosive growth (2710 stars/day)",
         "rich ecosystem angle (agent, mcp, claude, llm)",
         "very new (early-mover window)"
       ],
@@ -25,11 +25,11 @@
     {
       "name": "saadkamal/opensky",
       "score": 90,
-      "stars": 10289,
-      "velocity": 605.2,
+      "stars": 10322,
+      "velocity": 573.4,
       "description": "The best open-source alternative to OpenAI Skydive for macOS, Windows and Linux. Control your desktop by voice or text with ChatGPT or Gemini Live, or run offline with Ollama and Whisper.",
       "reasons": [
-        "explosive growth (605 stars/day)",
+        "explosive growth (573 stars/day)",
         "rich ecosystem angle (agent, automation, assistant)",
         "very new (early-mover window)"
       ],
@@ -44,8 +44,8 @@
     {
       "name": "future-agi/omega",
       "score": 90,
-      "stars": 8623,
-      "velocity": 392.0,
+      "stars": 8627,
+      "velocity": 392.1,
       "description": "Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)",
       "reasons": [
         "explosive growth (392 stars/day)",
@@ -63,11 +63,11 @@
     {
       "name": "BaaRai/ARTEX",
       "score": 90,
-      "stars": 61742,
-      "velocity": 735.0,
+      "stars": 61907,
+      "velocity": 728.3,
       "description": "Self-hosted autonomous penetration testing platform with replayable proof bundles, deterministic Go verifiers, and isolated sandboxes.",
       "reasons": [
-        "explosive growth (735 stars/day)",
+        "explosive growth (728 stars/day)",
         "rich ecosystem angle (agent, mcp, automation, llm)",
         "no official site yet (gap for guides/tools)"
       ],
@@ -82,11 +82,11 @@
     {
       "name": "erkamyaman/rust-anything",
       "score": 90,
-      "stars": 19102,
-      "velocity": 415.3,
+      "stars": 19130,
+      "velocity": 415.9,
       "description": "Rewrite your app in Rust, piece by piece, checked against the original at every step. Claude Code plugin and skill that also works in Codex and Cursor. Ports TypeScript, JavaScript, Python, Go, Ruby, ",
       "reasons": [
-        "explosive growth (415 stars/day)",
+        "explosive growth (416 stars/day)",
         "rich ecosystem angle (agent, skill, mcp, claude)",
         "very new (early-mover window)"
       ],
@@ -101,8 +101,8 @@
     {
       "name": "microsoft/FreeHand",
       "score": 90,
-      "stars": 15620,
-      "velocity": 347.1,
+      "stars": 15636,
+      "velocity": 347.5,
       "description": "The bitter lesson, applied to agent harnesses: preset workflows help weaker models but hold frontier ones back. Freehand keeps only one bash tool, a ~200-word prompt, a context the model manages itsel",
       "reasons": [
         "explosive growth (347 stars/day)",
@@ -119,11 +119,11 @@
     {
       "name": "PopostAI/popost",
       "score": 90,
-      "stars": 14317,
-      "velocity": 333.0,
+      "stars": 14360,
+      "velocity": 334.0,
       "description": "Remake viral videos and image posts with AI agents. Turn links from 10+ platforms, including TikTok, Instagram, and YouTube, into editable projects. 200+ templates and support for 20+ agents including",
       "reasons": [
-        "explosive growth (333 stars/day)",
+        "explosive growth (334 stars/day)",
         "rich ecosystem angle (agent, skill, claude, template)",
         "very new (early-mover window)"
       ],
@@ -138,11 +138,11 @@
     {
       "name": "erkamyaman/sleepytoken",
       "score": 85,
-      "stars": 3057,
-      "velocity": 127.4,
+      "stars": 3069,
+      "velocity": 127.9,
       "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
       "reasons": [
-        "very fast growth (127 stars/day)",
+        "very fast growth (128 stars/day)",
         "rich ecosystem angle (agent, claude, automation, llm)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -158,11 +158,11 @@
     {
       "name": "wrong-nebula/sculta",
       "score": 85,
-      "stars": 43617,
-      "velocity": 1453.9,
+      "stars": 43701,
+      "velocity": 1456.7,
       "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
       "reasons": [
-        "explosive growth (1454 stars/day)",
+        "explosive growth (1457 stars/day)",
         "ecosystem angle (agent, mcp)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -178,11 +178,11 @@
     {
       "name": "janestreet/agent_skills",
       "score": 85,
-      "stars": 24057,
-      "velocity": 407.7,
+      "stars": 24199,
+      "velocity": 410.2,
       "description": "Agent skills",
       "reasons": [
-        "explosive growth (408 stars/day)",
+        "explosive growth (410 stars/day)",
         "ecosystem angle (agent, skill)",
         "very new (early-mover window)",
         "no official site yet (gap for guides/tools)"
@@ -198,11 +198,11 @@
     {
       "name": "ccch1mneyyy/dsh-Go",
       "score": 80,
-      "stars": 88706,
-      "velocity": 1304.5,
+      "stars": 88841,
+      "velocity": 1306.5,
       "description": "dsh-go \u2014 DeepSeek Harness Claude Code Codex Antigravity\u7b49Agent\u88c5\u8fdb\u53e3\u888b\uff1a\u624b\u673a\u672c\u673a\u8fd0\u884c\uff0c\u4e5f\u80fd\u9065\u63a7\u4f60\u7684\u7535\u8111\u3002",
       "reasons": [
-        "explosive growth (1304 stars/day)",
+        "explosive growth (1306 stars/day)",
         "rich ecosystem angle (agent, claude, llm, plugin)"
       ],
       "ideas": [
@@ -216,8 +216,8 @@
     {
       "name": "patch-gg/pixelfx",
       "score": 80,
-      "stars": 14785,
-      "velocity": 234.7,
+      "stars": 14798,
+      "velocity": 234.9,
       "description": "244 pixel art effects, every one a small piece of code. Plus a Claude Code skill to make your own.",
       "reasons": [
         "explosive growth (235 stars/day)",
