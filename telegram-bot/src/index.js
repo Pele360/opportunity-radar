@@ -7,7 +7,8 @@ import { ICON_JPG } from "./icon.js";
 // Raise SETUP_V when setup() gains a step: a bot already live then runs setup once more on the next visit of its page.
 const SETUP_V = "7"; // 3: Portuguese command menu and descriptions; 4: Indonesian (both 31 Dec 2026); 5: Spanish; 6: Turkish (both 1 Jan 2027); 7: German (2 Jan 2027)
 const DAY = 86400, MONTH = 2592000, YEAR = 365 * 86400, MAX_FILE = 10 * 1024 * 1024;
-const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
+// Cloudflare retired @cf/qwen/qwen3-30b-a3b-fp8 on 20 Nov 2026 (HTTP 410; changelog 5 Nov 2026), so it is no longer tried.
+const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
 const now = () => Math.floor(Date.now() / 1000);
 const today = (t = now()) => new Date(t * 1000).toISOString().slice(0, 10);
 const num = (env, k, d) => { const n = Number(env[k]); return Number.isFinite(n) && n > 0 ? Math.floor(n) : d; };

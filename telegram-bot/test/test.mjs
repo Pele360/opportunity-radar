@@ -66,6 +66,10 @@ ok(ABOUT.en[0].includes("Arabic") && ABOUT.ar[0].includes("بالعربية"), "
 const dup = { update_id: 9000, message: { message_id: 1, from: from(4), chat: chat(4), text: "/start" } }; await send(dup); await send(dup); ok(!calls.length, "duplicate ignored");
 // failure gives the use back, model fallback, thinking stripped, new answer format
 await hush(async () => { ai = async () => { throw new Error("boom"); }; await cb(4, "j:sum", { text: "x" }); }); ok((await user(4)).used === 0 && said().includes("gave your use back"), "refund use");
+// no model Cloudflare has retired (changelog 5 Nov 2026: these answer HTTP 410 since 20 Nov 2026) is ever tried
+{ const RETIRED = ["@cf/qwen/qwen3-30b-a3b-fp8", "@cf/meta/llama-3.1-8b-instruct-fp8", "@cf/qwen/qwq-32b", "@cf/meta/llama-3.2-1b-instruct", "@cf/meta/llama-3.2-3b-instruct", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", "@cf/openai/whisper-tiny-en", "@cf/zai-org/glm-5.2", "@cf/moonshotai/kimi-k2.6"];
+  const seen = []; await hush(async () => { ai = async (m) => { seen.push(m); throw new Error("boom"); }; await cb(4, "j:sum", { text: "x" }); });
+  ok(seen.length >= 2 && new Set(seen).size === seen.length && !seen.some((m) => RETIRED.includes(m)) && seen[0] === "@cf/google/gemma-4-26b-a4b-it", "text models: no retired model, each tried once, Gemma first"); }
 let tried = 0; ai = async () => { if (++tried < 2) throw new Error("x"); return { choices: [{ message: { content: "<think>no</think>FINE" } }] }; }; await cb(4, "j:sum", { text: "x" }); ok(said().includes("FINE") && !said().includes("think"), "fallback model");
 await hush(async () => { ai = async () => { throw new Error("4006: you have used up your daily free allocation of 10,000 neurons"); }; await cb(4, "j:sum", { text: "x" }); }); ok(said().includes("reached its limit") && (await user(4)).used === 1, "full message");
 // two at once never pass the limit
