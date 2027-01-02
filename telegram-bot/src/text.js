@@ -32,7 +32,7 @@ const NAMES = {
   pt: ["portuguese", "portugues", "portugis", "portekizce", "brasil", "brazil", "برتغالي", "البرتغالية", "برتغالية"],
   id: ["in", "indonesian", "indonesia", "indonesio", "bahasa", "bahasa indonesia", "endonezce", "اندونيسي", "الاندونيسية", "اندونيسية"],
   es: ["spanish", "espanol", "castellano", "espanhol", "spanyol", "ispanyolca", "اسباني", "الاسبانية", "اسبانية"],
-  tr: ["turkish", "turkce", "turco", "turki", "bahasa turki", "تركي", "التركية", "تركية"],
+  tr: ["turkish", "turkce", "turk", "turkiye", "turkey", "turkiye turkcesi", "turco", "turki", "bahasa turki", "تركي", "التركية", "تركية"],
 };
 const plain = (s) => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/\u0640/g, "").toLowerCase().trim().replace(/\s+/g, " ");
 export const langFrom = (arg) => { const a = plain(arg); if (!a) return null;
