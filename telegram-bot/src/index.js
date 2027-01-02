@@ -500,6 +500,8 @@ const WORDS1 = { "an hour": 3600, "a day": DAY, "una hora": 3600, "uma hora": 36
 const wordRe = (o) => new RegExp(`^(${Object.keys(o).sort((a, b) => b.length - a.length).map((k) => k.replace(/ /g, "\\s+")).join("|")})\\s+(\\S[\\s\\S]*)$`, "i");
 const WORDS_RE = wordRe(WORDS), WORDS1_RE = wordRe(WORDS1), wkey = (w) => w.toLowerCase().replace(/\s+/g, " ");
 const TOMORROW_RE = /^(tomorrow|ma[ñn]ana|amanh[ãa]|besok|yar[ıi]n|morgen|بكرة|بكره|غدا|غدًا|غداً)\s+/i;
+// 'today 17:00' / 'hoy' / 'hoje' / 'hari ini' / 'bugün' / 'heute' / 'اليوم': today at that time; a time already past today is refused (help text), never moved to tomorrow.
+const TODAY_RE = /^(today|hoy|hoje|hari\s+ini|bug[üu]n|heute|اليوم|النهارده|النهاردة)\s+/i;
 const CLOCK_RE = /^(?:(?:at|a\s+las|a\s+la|às|as|jam|pukul|saat|um|الساعة|الساعه)\s+)?(\d{1,2})(?:(?::|\.|h)(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|uhr|ص|م|صباحًا|صباحا|مساءً|مساء)?\s+(\S[\s\S]*)$/i;
 export function parseReminder(raw, tz, t0) {
   // Every pattern runs on a copy with Latin digits (same length); the text is cut from what the person typed.
@@ -510,7 +512,7 @@ export function parseReminder(raw, tz, t0) {
   if ((m = WORDS_RE.exec(r0))) return rel(WORDS[wkey(m[1])], m);
   if (pre && (m = WORDS1_RE.exec(r0))) return rel(WORDS1[wkey(m[1])], m);
   if (pre) return null;
-  const d = DAILY_RE.exec(s0), tm = d ? null : TOMORROW_RE.exec(s0), rest = d ? s0.slice(d[0].length) : tm ? s0.slice(tm[0].length) : s0;
+  const d = DAILY_RE.exec(s0), tm = d ? null : TOMORROW_RE.exec(s0), td = d || tm ? null : TODAY_RE.exec(s0), w = d || tm || td, rest = w ? s0.slice(w[0].length) : s0;
   m = CLOCK_RE.exec(rest); if (!m) return null;
   let h = Number(m[1]); const min = m[2] === undefined ? 0 : Number(m[2]), ap = (m[3] || "").toLowerCase();
   if (ap === "uhr") {} // German '18 Uhr' / '8:30 Uhr': a 24-hour clock, so '8 Uhr' is 08:00
@@ -518,7 +520,7 @@ export function parseReminder(raw, tz, t0) {
   else if (m[2] === undefined) return null; // '8 Call' alone could be 8 am or 8 pm: ask for 08:00 or 8pm
   if (h > 23 || min > 59) return null;
   const local = t0 + tz * 60, start = local - (local % DAY); let due = start + h * 3600 + min * 60 - tz * 60;
-  if (tm) due += DAY; else if (due <= t0) due += DAY;
+  if (tm) due += DAY; else if (due <= t0) { if (td) return null; due += DAY; }
   return { due, daily: d ? 1 : 0, text: tail(m, 4) };
 }
 const at = (due, tz) => new Date((due + tz * 60) * 1000).toISOString().slice(0, 16).replace("T", " ");
